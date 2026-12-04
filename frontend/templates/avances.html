@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALZADO ARBG | Avances</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-light.png?v=arbg2" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-dark.png?v=arbg2" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=arbg2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=arbg2">
+    <link rel="manifest" href="/manifest.json?v=arbg2">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#f1f5f9] text-[#0b192c] flex flex-col min-h-screen font-sans">
+
+    <!-- Header Estandarizado con Menú -->
+    <header class="bg-[#0b192c] text-[#f1f5f9] h-16 flex items-center px-6 shadow-2xl border-b-2 border-[#1e3a5f] relative z-20">
+        
+        <button id="boton-menu" class="p-2 focus:outline-none hover:text-[#38bdf8] transition rounded-lg hover:bg-[#1e3a5f]">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+            </svg>
+        </button>
+
+        <div class="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+            <img src="/logo-arbg-light.png" alt="Calzado ARBG" class="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0">
+            <h1 class="text-base sm:text-xl font-black uppercase tracking-[0.18em] text-white whitespace-nowrap">CALZADO <span class="text-[#38bdf8]">ARBG</span></h1>
+        </div>
+
+        <nav id="menu-desplegable" class="hidden absolute top-16 left-4 bg-[#0b192c] text-white rounded-sm shadow-2xl w-56 py-2 border border-[#1e3a5f] transition-all">
+            <a href="/" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📊 Panel Principal</a>
+            <a href="/avances" class="block px-5 py-3 text-[#0b192c] font-black bg-[#38bdf8] uppercase tracking-wider text-sm shadow-inner">📋 Avances</a>
+            <a href="/trabajadores" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">👥 Trabajadores</a>
+            <a href="/clientes" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💼 Clientes</a>
+            <a href="/comparacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💵 Comparación</a>
+            {% if request.state.user and request.state.user.es_admin_superior %}
+            <a href="/simulacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💻 Simulación</a>
+            {% endif %}
+            <a href="/productos" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">⭐ Más Vendidos</a>
+            <a href="/asistente" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">🤖 Asistente IA</a>
+        </nav>
+
+        {% include "_menu_soporte.html" %}
+    </header>
+
+    <main class="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        
+        {% if filtro_atrasados %}
+        <!-- BARRA SUPERIOR DE LOTES ATRASADOS POR FECHA DE SALIDA ESTIMADA -->
+        <div class="bg-white p-3.5 sm:p-5 shadow-md border-l-4 border-amber-600 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-black uppercase tracking-widest bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-sm">
+                        ⚠️ Fechas Críticas · Salida Estimada Vencida
+                    </span>
+                </div>
+                <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-[#0b192c] block mt-1.5">
+                    {{ lotes|length }} Lotes Atrasados en Planta · <span class="text-amber-700">{{ "{:,}".format(total_pares_vista or 0) }} pares</span>
+                </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="/"
+                   class="inline-flex items-center bg-[#0b192c] text-[#38bdf8] px-3.5 py-2 text-xs font-black uppercase tracking-wider hover:bg-[#38bdf8] hover:text-[#0b192c] transition rounded-sm shadow-sm">
+                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Panel Principal
+                </a>
+                <a href="/avances"
+                   class="inline-flex items-center bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1] px-3 py-2 text-xs font-black uppercase tracking-wider hover:border-[#38bdf8] transition rounded-sm">
+                    Ver Todos los Avances
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if cliente_retorno %}
+        <!-- BARRA DE RETORNO AL CLIENTE SELECCIONADO -->
+        <div class="bg-white p-3.5 sm:p-4 shadow-md border-l-4 border-[#0b192c] mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-gray-500 block">
+                    Viendo lotes del pedido {{ cliente_retorno.pedido }}
+                </span>
+                <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-[#0b192c]">
+                    Cliente: {{ cliente_retorno.nombre }}
+                </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="/cliente/{{ cliente_retorno.id }}"
+                   class="inline-flex items-center bg-[#0b192c] text-[#38bdf8] px-3.5 py-2 text-xs font-black uppercase tracking-wider hover:bg-[#38bdf8] hover:text-[#0b192c] transition rounded-sm shadow-sm">
+                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Volver al Cliente
+                </a>
+                <a href="/avances"
+                   class="inline-flex items-center bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1] px-3 py-2 text-xs font-black uppercase tracking-wider hover:border-[#38bdf8] transition rounded-sm">
+                    Ver Todos los Avances
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if not cliente_retorno and not filtro_atrasados %}
+        <!-- INVENTARIOS POR DEPARTAMENTO (LOTES Y PARES ACTIVOS COMO EN PANEL PRINCIPAL) -->
+        <section class="mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+                <div class="flex items-center gap-2">
+                    <div class="w-1.5 h-4 bg-[#0b192c]"></div>
+                    <h2 class="text-xs sm:text-sm font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] text-[#0b192c]">
+                        Inventarios por Departamento
+                    </h2>
+                </div>
+                <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                    Toca un área para filtrar sus lotes
+                </span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+                <!-- Recuadro Resumen: Lotes Activos en Planta (igual al Panel Principal) -->
+                <button type="button" onclick="seleccionarEstadoFiltro('EN_PROCESO')" data-depto-card=""
+                        class="card-depto-inv text-left bg-white p-3.5 sm:p-4 border-t-4 border-[#0b192c] shadow-md rounded-sm flex flex-col justify-between hover:shadow-xl transition">
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-1.5">
+                            <span class="text-[9px] sm:text-[10px] font-black text-gray-400 uppercase tracking-wider truncate">Lotes Activos</span>
+                            <span class="text-[8px] font-bold bg-[#0b192c] text-[#38bdf8] px-1.5 py-0.5 rounded-sm uppercase shrink-0">Planta</span>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-black text-[#0b192c] tracking-tight leading-none">
+                            {{ total_lotes_activos_planta }}
+                        </div>
+                        <p class="text-[10px] sm:text-xs font-black text-[#38bdf8] uppercase mt-1">
+                            {{ "{:,}".format(total_pares_activos_planta) }} <span class="font-bold text-gray-500 lowercase">pares en planta</span>
+                        </p>
+                    </div>
+                    <div class="mt-2.5 pt-2 border-t border-[#cbd5e1] flex items-center justify-between text-[9px] font-bold text-gray-400">
+                        <span>En Áreas 10 a 90</span>
+                        <span class="text-[#0b192c] uppercase font-black">Ver Activos ➔</span>
+                    </div>
+                </button>
+
+                <!-- Recuadro por cada Departamento (Lotes y Pares Activos) -->
+                {% for dep in inventarios_depto %}
+                <button type="button" onclick="seleccionarDeptoFiltro('{{ dep.nombre }}')" data-depto-card="{{ dep.nombre }}"
+                        class="card-depto-inv text-left bg-white p-3.5 sm:p-4 border-t-4 border-[#0b192c] shadow-md rounded-sm flex flex-col justify-between hover:shadow-xl transition {% if dep.lotes == 0 %}opacity-65{% endif %}">
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-1.5">
+                            <span class="text-[9px] sm:text-[10px] font-black text-gray-500 uppercase tracking-wider truncate">{{ dep.nombre }}</span>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-black text-[#0b192c] tracking-tight leading-none">
+                            {{ dep.lotes }} <span class="text-[10px] font-bold text-gray-400 uppercase">{% if dep.lotes == 1 %}lote{% else %}lotes{% endif %}</span>
+                        </div>
+                        <p class="text-[10px] sm:text-xs font-black text-[#38bdf8] uppercase mt-1">
+                            {{ "{:,}".format(dep.pares) }} <span class="font-bold text-gray-500 lowercase">pares activos</span>
+                        </p>
+                    </div>
+                    <div class="mt-2.5 pt-2 border-t border-[#cbd5e1] flex items-center justify-between text-[9px] font-bold text-gray-400">
+                        <span>{% if dep.lotes > 0 %}En Proceso{% else %}Sin Lotes{% endif %}</span>
+                        <span class="text-[#0b192c] uppercase font-black">{% if dep.lotes > 0 %}Ver Lotes ➔{% else %}--{% endif %}</span>
+                    </div>
+                </button>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- MÓDULO DE BÚSQUEDA EN TIEMPO REAL Y FILTROS -->
+        <div class="bg-white p-3.5 sm:p-6 shadow-xl border-t-4 border-[#cbd5e1] mb-5">
+            <div class="flex items-center w-full bg-gray-50 border border-[#cbd5e1] px-3.5 py-2.5 sm:py-3 focus-within:border-[#38bdf8] transition-all">
+                <svg class="w-4 h-4 text-gray-400 mr-2.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" id="buscador-avances" value="{{ query }}"
+                       placeholder="BUSCAR POR CLIENTE (O INICIALES), LOTE, PEDIDO, FECHA O ESTADO..."
+                       class="w-full bg-transparent text-xs sm:text-sm font-bold uppercase focus:outline-none"
+                       oninput="filtrarAvances()" onkeyup="filtrarAvances()" autocomplete="off">
+            </div>
+
+            {% if not filtro_atrasados %}
+            <!-- FILTROS RÁPIDOS POR ESTADO -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-3 pt-3 border-t border-[#cbd5e1]">
+                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-[#1e3a5f] mr-1">Estado:</span>
+                <button type="button" onclick="seleccionarEstadoFiltro('')" data-estado-btn=""
+                        class="btn-estado-av px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider rounded-sm transition bg-[#0b192c] text-[#38bdf8]">
+                    Todos ({{ conteo_estados.todos }})
+                </button>
+                <button type="button" onclick="seleccionarEstadoFiltro('EN_PROCESO')" data-estado-btn="EN_PROCESO"
+                        class="btn-estado-av px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider rounded-sm transition bg-[#f1f5f9] text-amber-800 border border-amber-300 hover:bg-amber-50">
+                    ⚙️ En Proceso ({{ conteo_estados.en_proceso }})
+                </button>
+                <button type="button" onclick="seleccionarEstadoFiltro('FACTURADO')" data-estado-btn="FACTURADO"
+                        class="btn-estado-av px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider rounded-sm transition bg-[#f1f5f9] text-emerald-800 border border-emerald-300 hover:bg-emerald-50">
+                    📄 Facturado ({{ conteo_estados.facturado }})
+                </button>
+                <button type="button" onclick="seleccionarEstadoFiltro('TERMINADO')" data-estado-btn="TERMINADO"
+                        class="btn-estado-av px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider rounded-sm transition bg-[#f1f5f9] text-sky-800 border border-sky-300 hover:bg-sky-50">
+                    ✅ Terminado ({{ conteo_estados.terminado }})
+                </button>
+                <button type="button" onclick="seleccionarEstadoFiltro('PEDIDO')" data-estado-btn="PEDIDO"
+                        class="btn-estado-av px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider rounded-sm transition bg-[#f1f5f9] text-gray-700 border border-gray-300 hover:bg-gray-100">
+                    📦 Pedido ({{ conteo_estados.pedido }})
+                </button>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- TARJETA DE LA TABLA -->
+        <div class="bg-white shadow-xl border-t-4 {% if filtro_atrasados %}border-amber-600{% else %}border-[#38bdf8]{% endif %} p-3 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4 sm:mb-6">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-1.5 h-5 sm:h-6 {% if filtro_atrasados %}bg-amber-600{% else %}bg-[#38bdf8]{% endif %}"></div>
+                    <h2 class="text-base sm:text-xl font-black text-[#0b192c] uppercase tracking-[0.15em] sm:tracking-[0.2em]">
+                        {% if filtro_atrasados %}Lotes Atrasados por Salida Estimada{% else %}Órdenes en Producción{% endif %}
+                    </h2>
+                </div>
+                <div id="resumen-filtro-avances" style="display: none;" class="inline-flex items-center gap-2 text-[10px] font-black uppercase bg-[#f1f5f9] border border-[#38bdf8] px-2.5 py-1 rounded-sm text-[#0b192c] w-fit">
+                    <span id="txt-resumen-filtro-avances"></span>
+                    <button type="button" onclick="limpiarFiltrosAvances()" class="text-amber-700 hover:underline ml-1">✕ Quitar</button>
+                </div>
+                {% if filtro_atrasados %}
+                <div class="flex items-center gap-1.5 text-[10px] font-black uppercase">
+                    <span class="text-gray-400 mr-1">Orden:</span>
+                    <button type="button" id="btn-orden-fecha" onclick="ordenarTablaAvances('fecha')"
+                            class="px-2.5 py-1 rounded-sm border bg-[#0b192c] text-[#38bdf8] border-[#0b192c] transition">
+                        📅 Salida Estimada
+                    </button>
+                    <button type="button" id="btn-orden-lote" onclick="ordenarTablaAvances('lote')"
+                            class="px-2.5 py-1 rounded-sm border bg-[#f1f5f9] text-[#0b192c] border-[#cbd5e1] hover:border-[#38bdf8] transition">
+                        🔢 N° Lote
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- TABLA RESPONSIVA QUE NO SE DESLIZA (Ajuste al 100% de la pantalla) -->
+            <div class="w-full">
+                <table class="w-full table-fixed text-left border-collapse">
+                    <thead>
+                        <tr class="bg-[#0b192c] text-[#38bdf8] text-[10px] sm:text-xs uppercase tracking-wider">
+                            {% if filtro_atrasados %}
+                            <th class="py-2.5 px-1.5 sm:p-3 w-[22%] sm:w-[18%]">Lote</th>
+                            <th class="py-2.5 px-1.5 sm:p-3 w-[31%] sm:w-[34%]">Cliente</th>
+                            <th class="py-2.5 px-1 sm:p-3 text-center w-[23%] sm:w-[20%]">Salida Est.</th>
+                            <th class="py-2.5 px-1 sm:p-3 text-center w-[10%] sm:w-[12%]">Pares</th>
+                            <th class="py-2.5 px-1 sm:p-3 text-center w-[14%] sm:w-[16%]">Estado</th>
+                            {% else %}
+                            <th class="py-2.5 px-1.5 sm:p-3 w-[21%] sm:w-[17%]">Lote</th>
+                            <th class="py-2.5 px-1.5 sm:p-3 w-[32%] sm:w-[35%]">Cliente</th>
+                            <th class="py-2.5 px-1 sm:p-3 text-center w-[11%] sm:w-[11%]">Pares</th>
+                            <th class="py-2.5 px-1 sm:p-3 text-center w-[15%] sm:w-[14%]"><span class="sm:hidden">Días</span><span class="hidden sm:inline">En Proceso</span></th>
+                            <th class="py-2.5 px-1 sm:p-3 text-center w-[21%] sm:w-[23%]">Estado</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-avances" class="text-xs sm:text-sm font-medium text-[#0b192c] divide-y divide-[#cbd5e1]">
+                        {% for lote in lotes %}
+                        {% if not lote.es_asignado and (loop.first or lotes[loop.index0 - 1].es_asignado) %}
+                        <tr id="separador-sin-asignar" class="bg-[#e2e8f0] border-y-2 border-[#38bdf8]">
+                            <td colspan="5" class="py-2.5 px-3 text-left">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs sm:text-sm">⏳</span>
+                                        <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-[#1e3a5f]">
+                                            Órdenes Pendientes de Asignar Programa y Lote
+                                        </span>
+                                    </div>
+                                    <span class="text-[9px] sm:text-[10px] font-black text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-sm">
+                                        En Espera
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endif %}
+                        <tr class="hover:bg-[#f8fafc] transition-colors cursor-pointer group fila-lote"
+                            data-cliente="{{ lote.cliente }}"
+                            data-asignado="{{ '1' if lote.es_asignado else '0' }}"
+                            data-proceso="{{ lote.proceso }}"
+                            data-en-proceso="{{ '1' if lote.es_activo_planta else '0' }}"
+                            data-pares="{{ lote.pares }}"
+                            data-fecha-iso="{{ lote.fecha_entrega_iso }}"
+                            data-sort-num="{{ lote._sort_num }}"
+                            data-info="{{ lote.display_id }} {{ lote.cliente }} {{ lote.proceso }} {{ lote.idpedido }} {{ lote.idproductopedido }} {{ lote.lote_id }} {{ lote.fecha_entrega_str }}"
+                            onclick="window.location.href='/lote/{{ lote.lote_id }}{% if cliente_retorno %}?cliente_id={{ cliente_retorno.id }}{% elif filtro_atrasados %}?origen=atrasados{% endif %}'">
+                            <!-- Lote -->
+                            <td class="py-2.5 px-1.5 sm:p-3 font-black text-[11px] sm:text-xs truncate text-[#0b192c]">
+                                {% if lote.es_asignado %}
+                                    <div class="flex flex-col">
+                                        <span>{{ lote.display_id }}</span>
+                                        <span class="text-[8.5px] sm:text-[9px] text-gray-400 font-mono font-bold truncate mt-0.5">
+                                            {{ lote.idproductopedido or lote.idpedido }}
+                                        </span>
+                                    </div>
+                                {% else %}
+                                    <div class="flex flex-col">
+                                        <span class="inline-block text-[8.5px] sm:text-[9.5px] font-black uppercase text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-sm w-fit">
+                                            Sin Asignar
+                                        </span>
+                                        <span class="text-[8.5px] sm:text-[9px] text-gray-400 font-mono font-bold truncate mt-0.5">
+                                            {{ lote.idproductopedido or lote.idpedido }}
+                                        </span>
+                                    </div>
+                                {% endif %}
+                            </td>
+
+                            <!-- Cliente -->
+                            <td class="py-2.5 px-1.5 sm:p-3 text-[11px] sm:text-xs font-bold text-[#1e3a5f] truncate">
+                                {{ lote.cliente }}
+                            </td>
+
+                            {% if filtro_atrasados %}
+                            <!-- Salida Estimada y Días de Atraso -->
+                            <td class="py-2 px-1 sm:p-3 text-center">
+                                <div class="flex flex-col items-center">
+                                    <span class="font-black text-[10px] sm:text-xs text-[#0b192c] whitespace-nowrap">{{ lote.fecha_entrega_str }}</span>
+                                    <span class="text-[8px] sm:text-[9.5px] font-black uppercase text-red-700 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded-sm mt-0.5 whitespace-nowrap">
+                                        -{{ lote.dias_atraso }}d atraso
+                                    </span>
+                                </div>
+                            </td>
+                            {% endif %}
+
+                            <!-- Pares -->
+                            <td class="py-2.5 px-1 sm:p-3 text-center font-black text-[11px] sm:text-xs text-[#38bdf8]">
+                                {{ lote.pares }} <span class="hidden sm:inline text-[10px] text-gray-500 font-bold">prs</span>
+                            </td>
+
+                            {% if not filtro_atrasados %}
+                            <!-- Días en Proceso -->
+                            <td class="py-2.5 px-1 sm:p-3 text-center whitespace-nowrap">
+                                {% if lote.dias_proc_num >= 0 %}
+                                    <span class="inline-block px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[11px] font-black rounded-sm {{ lote.color_dias_proceso }}"
+                                          title="{% if lote.es_activo_planta %}Días hábiles en producción desde inicio{% else %}Días hábiles totales de fabricación{% endif %}">
+                                        <span class="sm:hidden">{{ lote.dias_proc_corto }}</span><span class="hidden sm:inline">{{ lote.dias_proc_largo }}</span>
+                                    </span>
+                                {% else %}
+                                    <span class="text-[10px] sm:text-xs font-bold text-gray-400">--</span>
+                                {% endif %}
+                            </td>
+                            {% endif %}
+
+                            <!-- Estado -->
+                            <td class="py-2.5 px-1 sm:p-3 text-center">
+                                <span class="inline-block px-1.5 sm:px-2 py-0.5 text-[8px] sm:text-[10px] font-black uppercase rounded-sm truncate max-w-full {{ lote.color_estado }}">
+                                    {{ lote.proceso }}
+                                </span>
+                                {% if filtro_atrasados and lote.dias_proc_num >= 0 %}
+                                    <span class="block text-[8px] sm:text-[9px] font-bold text-gray-500 mt-0.5">{{ lote.dias_proc_corto }} en prod.</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <!-- SIN RESULTADOS -->
+                <div id="sin-resultados-avances" class="hidden text-center py-10 text-gray-400 font-bold uppercase text-xs tracking-wider">
+                    No se encontraron órdenes o lotes que coincidan con la búsqueda.
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER ESTANDARIZADO -->
+    <footer class="bg-[#0b192c] text-gray-400 text-center py-4 text-xs border-t border-[#1e3a5f] mt-auto">
+        <p class="font-bold text-gray-300 uppercase tracking-widest text-[10px]">
+            CALZADO ARBG &copy; 2026 &bull; CALZADO INDUSTRIAL Y FINO
+        </p>
+    </footer>
+
+    <script>
+        const boton = document.getElementById('boton-menu');
+        const menu = document.getElementById('menu-desplegable');
+        
+        if (boton && menu) {
+            boton.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!boton.contains(event.target) && !menu.contains(event.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+        }
+
+        function coincideInicialesCliente(nombre, query) {
+            if (!query) return true;
+            const palabras = nombre.toUpperCase().split(/\s+/).filter(Boolean);
+            if (palabras.length === 0) return false;
+
+            // 1. Iniciales juntas sin espacio (ej. "DCF" para "DULCE CASTRO FLORES")
+            const inicialesContinuas = palabras.map(p => p[0]).join('');
+            const querySinEspacios = query.replace(/\s+/g, '').toUpperCase();
+            if (inicialesContinuas.startsWith(querySinEspacios)) {
+                return true;
+            }
+
+            // 2. Prefijos por palabra separados por espacio (ej. "D C F" o "DUL CAS")
+            const tokens = query.toUpperCase().split(/\s+/).filter(Boolean);
+            let idx = 0;
+            for (const tk of tokens) {
+                let hallado = false;
+                while (idx < palabras.length) {
+                    if (palabras[idx].startsWith(tk)) {
+                        hallado = true;
+                        idx++;
+                        break;
+                    }
+                    idx++;
+                }
+                if (!hallado) return false;
+            }
+            return true;
+        }
+
+        let deptoFiltroActual = '';
+        let estadoFiltroActual = '';
+
+        function _actualizarEstilosFiltrosAvances() {
+            document.querySelectorAll('.card-depto-inv').forEach(btn => {
+                const cDep = (btn.getAttribute('data-depto-card') || '').trim().toUpperCase();
+                const activoCard = (deptoFiltroActual && cDep === deptoFiltroActual)
+                    || (!deptoFiltroActual && estadoFiltroActual === 'EN_PROCESO' && cDep === '');
+                if (activoCard) {
+                    btn.classList.add('border-[#38bdf8]', 'ring-2', 'ring-[#38bdf8]');
+                    btn.classList.remove('border-[#0b192c]');
+                } else {
+                    btn.classList.remove('border-[#38bdf8]', 'ring-2', 'ring-[#38bdf8]');
+                    btn.classList.add('border-[#0b192c]');
+                }
+            });
+
+            document.querySelectorAll('.btn-estado-av').forEach(btn => {
+                const bEst = (btn.getAttribute('data-estado-btn') || '').trim().toUpperCase();
+                const activoBtn = (bEst === estadoFiltroActual);
+                if (activoBtn) {
+                    btn.className = 'btn-estado-av px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider rounded-sm transition bg-[#0b192c] text-[#38bdf8] shadow-sm';
+                } else if (bEst === 'EN_PROCESO') {
+                    btn.className = 'btn-estado-av px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider rounded-sm transition bg-[#f1f5f9] text-amber-800 border border-amber-300 hover:bg-amber-50';
+                } else if (bEst === 'FACTURADO') {
+                    btn.className = 'btn-estado-av px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider rounded-sm transition bg-[#f1f5f9] text-emerald-800 border border-emerald-300 hover:bg-emerald-50';
+                } else if (bEst === 'TERMINADO') {
+                    btn.className = 'btn-estado-av px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider rounded-sm transition bg-[#f1f5f9] text-sky-800 border border-sky-300 hover:bg-sky-50';
+                } else if (bEst === 'PEDIDO') {
+                    btn.className = 'btn-estado-av px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider rounded-sm transition bg-[#f1f5f9] text-gray-700 border border-gray-300 hover:bg-gray-100';
+                } else {
+                    btn.className = 'btn-estado-av px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wider rounded-sm transition bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8]';
+                }
+            });
+        }
+
+        function seleccionarDeptoFiltro(deptoNom) {
+            const deptoUp = (deptoNom || '').trim().toUpperCase();
+            if (deptoUp && deptoFiltroActual === deptoUp) {
+                deptoFiltroActual = '';
+                estadoFiltroActual = '';
+            } else if (deptoUp) {
+                deptoFiltroActual = deptoUp;
+                estadoFiltroActual = 'EN_PROCESO';
+            } else {
+                deptoFiltroActual = '';
+                estadoFiltroActual = '';
+            }
+            _actualizarEstilosFiltrosAvances();
+            filtrarAvances();
+        }
+
+        function seleccionarEstadoFiltro(estado) {
+            const estUp = (estado || '').trim().toUpperCase();
+            if (estUp && estadoFiltroActual === estUp && !deptoFiltroActual) {
+                estadoFiltroActual = '';
+            } else {
+                estadoFiltroActual = estUp;
+            }
+            deptoFiltroActual = '';
+            _actualizarEstilosFiltrosAvances();
+            filtrarAvances();
+        }
+
+        function limpiarFiltrosAvances() {
+            const input = document.getElementById('buscador-avances');
+            if (input) input.value = '';
+            deptoFiltroActual = '';
+            estadoFiltroActual = '';
+            _actualizarEstilosFiltrosAvances();
+            filtrarAvances();
+        }
+
+        function filtrarAvances() {
+            const input = document.getElementById('buscador-avances');
+            const query = (input ? input.value : '').trim().toUpperCase();
+            const filas = document.querySelectorAll('.fila-lote');
+            const separadorSinAsignar = document.getElementById('separador-sin-asignar');
+            const sinResultados = document.getElementById('sin-resultados-avances');
+            const resumenBox = document.getElementById('resumen-filtro-avances');
+            const resumenTxt = document.getElementById('txt-resumen-filtro-avances');
+
+            let visibles = 0;
+            let paresVisibles = 0;
+            let sinAsignarVisibles = 0;
+
+            filas.forEach(fila => {
+                const info = (fila.getAttribute('data-info') || '').toUpperCase();
+                const cliente = (fila.getAttribute('data-cliente') || '').toUpperCase();
+                const proceso = (fila.getAttribute('data-proceso') || '').toUpperCase();
+                const enProceso = fila.getAttribute('data-en-proceso') === '1';
+                const pares = parseInt(fila.getAttribute('data-pares') || '0', 10);
+                const esAsignado = fila.getAttribute('data-asignado') === '1';
+
+                let coincideEstado = true;
+                if (estadoFiltroActual === 'EN_PROCESO') {
+                    coincideEstado = enProceso;
+                } else if (estadoFiltroActual === 'PEDIDO') {
+                    coincideEstado = (proceso === 'PEDIDO' || proceso === 'PEDIDOS');
+                } else if (estadoFiltroActual) {
+                    coincideEstado = (proceso === estadoFiltroActual);
+                }
+
+                const coincideDepto = !deptoFiltroActual || (enProceso && proceso === deptoFiltroActual);
+                const coincideTexto = !query || info.includes(query) || coincideInicialesCliente(cliente, query);
+                const coincide = coincideEstado && coincideDepto && coincideTexto;
+                if (coincide) {
+                    fila.style.display = '';
+                    visibles++;
+                    paresVisibles += pares;
+                    if (!esAsignado) sinAsignarVisibles++;
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+
+            if (separadorSinAsignar) {
+                separadorSinAsignar.style.display = (sinAsignarVisibles > 0) ? '' : 'none';
+            }
+
+            if (resumenBox && resumenTxt) {
+                if (deptoFiltroActual || estadoFiltroActual || query) {
+                    const etiqueta = deptoFiltroActual
+                        ? deptoFiltroActual
+                        : (estadoFiltroActual === 'EN_PROCESO' ? 'EN PROCESO' : estadoFiltroActual);
+                    const pref = etiqueta ? `${etiqueta}: ` : '';
+                    resumenTxt.textContent = `${pref}${visibles.toLocaleString('en-US')} lote${visibles === 1 ? '' : 's'} · ${paresVisibles.toLocaleString('en-US')} prs`;
+                    resumenBox.style.display = 'inline-flex';
+                } else {
+                    resumenBox.style.display = 'none';
+                }
+            }
+
+            if (sinResultados) {
+                if (visibles === 0) {
+                    sinResultados.classList.remove('hidden');
+                } else {
+                    sinResultados.classList.add('hidden');
+                }
+            }
+        }
+
+        function ordenarTablaAvances(criterio) {
+            const tbody = document.getElementById('tbody-avances');
+            if (!tbody) return;
+            const filas = Array.from(tbody.querySelectorAll('.fila-lote'));
+            filas.sort((a, b) => {
+                if (criterio === 'lote') {
+                    const numA = parseInt(a.getAttribute('data-sort-num') || '0', 10);
+                    const numB = parseInt(b.getAttribute('data-sort-num') || '0', 10);
+                    return numB - numA;
+                } else {
+                    const fA = a.getAttribute('data-fecha-iso') || '9999-12-31';
+                    const fB = b.getAttribute('data-fecha-iso') || '9999-12-31';
+                    if (fA !== fB) return fA.localeCompare(fB);
+                    const numA = parseInt(a.getAttribute('data-sort-num') || '0', 10);
+                    const numB = parseInt(b.getAttribute('data-sort-num') || '0', 10);
+                    return numB - numA;
+                }
+            });
+            filas.forEach(f => tbody.appendChild(f));
+
+            const btnFecha = document.getElementById('btn-orden-fecha');
+            const btnLote = document.getElementById('btn-orden-lote');
+            if (btnFecha && btnLote) {
+                if (criterio === 'lote') {
+                    btnLote.className = 'px-2.5 py-1 rounded-sm border bg-[#0b192c] text-[#38bdf8] border-[#0b192c] transition';
+                    btnFecha.className = 'px-2.5 py-1 rounded-sm border bg-[#f1f5f9] text-[#0b192c] border-[#cbd5e1] hover:border-[#38bdf8] transition';
+                } else {
+                    btnFecha.className = 'px-2.5 py-1 rounded-sm border bg-[#0b192c] text-[#38bdf8] border-[#0b192c] transition';
+                    btnLote.className = 'px-2.5 py-1 rounded-sm border bg-[#f1f5f9] text-[#0b192c] border-[#cbd5e1] hover:border-[#38bdf8] transition';
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById('buscador-avances');
+            if (input && input.value.trim() !== '') {
+                filtrarAvances();
+            }
+        });
+    </script>
+</body>
+</html>

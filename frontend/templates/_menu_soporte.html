@@ -1,0 +1,940 @@
+<!-- MENÚ SUPERIOR DERECHO: SOPORTE, ACTUALIZACIONES Y CONTACTO (NO HAMBURGUESA) -->
+{% if request.state.user and not request.state.user.es_admin %}
+<style>
+    a[href="/clientes"], a[href^="/cliente/"] { display: none !important; }
+</style>
+{% endif %}
+{% if request.state.user and not request.state.user.es_admin_superior %}
+<style>
+    a[href="/comparacion"] { display: none !important; }
+</style>
+{% endif %}
+<div class="ml-auto relative flex items-center z-30">
+    <button id="boton-menu-soporte" type="button" title="Soporte y Ayuda"
+            class="flex items-center justify-center sm:gap-2 p-2 sm:px-3 sm:py-1.5 rounded-sm bg-[#122640] border border-[#38bdf8]/60 text-[#f1f5f9] hover:bg-[#1e3a5f] hover:border-[#38bdf8] hover:text-[#38bdf8] transition shadow-md focus:outline-none">
+        <svg class="w-5 h-5 sm:w-4 sm:h-4 text-[#38bdf8] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span class="hidden sm:inline text-xs font-black uppercase tracking-widest">Soporte</span>
+        <svg class="hidden sm:block w-3.5 h-3.5 text-[#38bdf8] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
+        </svg>
+    </button>
+
+    <!-- Menú Desplegable Derecho -->
+    <div id="menu-desplegable-soporte"
+         class="hidden absolute right-0 top-12 bg-[#0b192c] text-white rounded-sm shadow-2xl w-60 py-2 border border-[#1e3a5f] transition-all z-50">
+        {% if request.state.user %}
+        <div class="px-4 py-2 border-b border-[#1e3a5f] bg-[#122640]/60 flex items-center justify-between">
+            <span class="text-[10px] font-black uppercase tracking-wider text-gray-300">
+                👤 {{ request.state.user.username }}
+            </span>
+            <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-sm {% if request.state.user.es_admin %}bg-[#38bdf8] text-[#0b192c]{% else %}bg-[#1e3a5f] text-[#38bdf8]{% endif %}">
+                {% if request.state.user.es_admin_superior %}Admin Superior{% elif request.state.user.es_admin %}Administración{% else %}Producción{% endif %}
+            </span>
+        </div>
+        {% endif %}
+        <div class="px-4 py-1.5 border-b border-[#1e3a5f] text-[10px] font-black uppercase tracking-widest text-[#38bdf8]">
+            Centro de Ayuda y Sistema
+        </div>
+        <button type="button" onclick="abrirModalSoporte('reportar')"
+                class="w-full text-left block px-5 py-3 text-gray-200 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-xs font-bold">
+            🛠️ Reportar
+            <span class="block text-[10px] text-gray-400 font-normal normal-case mt-0.5">Ideas, errores o desfases</span>
+        </button>
+        <button type="button" onclick="abrirModalSoporte('actualizaciones')"
+                class="w-full text-left block px-5 py-3 text-gray-200 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-xs font-bold">
+            🚀 Actualizaciones
+            <span class="block text-[10px] text-gray-400 font-normal normal-case mt-0.5">Historial de cambios y fechas</span>
+        </button>
+        <button type="button" onclick="abrirModalSoporte('contacto')"
+                class="w-full text-left block px-5 py-3 text-gray-200 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-xs font-bold">
+            📇 Contacto
+            <span class="block text-[10px] text-gray-400 font-normal normal-case mt-0.5">Datos directos de Equipo Calzado ARBG</span>
+        </button>
+        <button type="button" onclick="abrirModalSoporte('manual')"
+                class="w-full text-left block px-5 py-3 text-gray-200 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-xs font-bold border-t border-[#1e3a5f]/60">
+            📖 Manual de Usuario
+            <span class="block text-[10px] text-gray-400 font-normal normal-case mt-0.5">Guía de qué ver y cómo usar todo</span>
+        </button>
+        <a href="/logout" onclick="localStorage.removeItem('arbg_saved_session'); try { sessionStorage.removeItem('arbg_nav_history'); } catch(_) {}"
+           class="w-full text-left block px-5 py-3 text-red-400 hover:text-white hover:bg-red-900/50 transition-colors uppercase tracking-wider text-xs font-black border-t border-[#1e3a5f]">
+            🚪 Cerrar Sesión
+            <span class="block text-[10px] text-gray-400 font-normal normal-case mt-0.5">Salir de la cuenta en este dispositivo</span>
+        </a>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- MODAL 1: REPORTAR IDEAS, ERRORES O DESFASES               -->
+<!-- ========================================================= -->
+<div id="modal-soporte-reportar" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 overflow-hidden overscroll-contain" onclick="if(event.target===this)cerrarModalesSoporte()">
+    <div class="bg-[#f1f5f9] text-[#0b192c] w-full max-w-lg rounded-sm shadow-2xl border-t-4 border-[#38bdf8] overflow-hidden max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+        <div class="bg-[#0b192c] text-white px-5 py-4 flex items-center justify-between border-b border-[#1e3a5f]">
+            <div>
+                <h3 class="text-sm sm:text-base font-black uppercase tracking-widest text-[#38bdf8]">🛠️ Reportar Idea, Error o Desfase</h3>
+                <p class="text-[11px] text-gray-300 mt-0.5">Se envía automáticamente al correo de Equipo Calzado ARBG para su revisión</p>
+            </div>
+            <button type="button" onclick="cerrarModalesSoporte()" class="text-gray-400 hover:text-white text-xl font-black px-2">&times;</button>
+        </div>
+
+        <form id="form-reporte-sistema" onsubmit="enviarReporteSistema(event)" class="p-5 space-y-4 overflow-y-auto overscroll-contain">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[10px] font-black uppercase tracking-wider text-[#1e3a5f] mb-1">Tipo de Reporte</label>
+                    <select id="rep-tipo" required
+                            class="w-full bg-white border border-[#cbd5e1] p-2.5 text-xs font-bold uppercase text-[#0b192c] focus:outline-none focus:border-[#38bdf8]">
+                        <option value="Error o Falla">⚠️ Error en la página</option>
+                        <option value="Desfase de Datos">📊 Desfase de información</option>
+                        <option value="Idea o Mejora">💡 Idea o nueva función</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black uppercase tracking-wider text-[#1e3a5f] mb-1">Módulo / Página</label>
+                    <input type="text" id="rep-modulo" required
+                           class="w-full bg-white border border-[#cbd5e1] p-2.5 text-xs font-bold uppercase text-[#0b192c] focus:outline-none focus:border-[#38bdf8]">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-black uppercase tracking-wider text-[#1e3a5f] mb-1">Tu Nombre (Opcional)</label>
+                <input type="text" id="rep-usuario" placeholder="Ej. Encargado de Producción / Ventas..."
+                       class="w-full bg-white border border-[#cbd5e1] p-2.5 text-xs font-semibold text-[#0b192c] focus:outline-none focus:border-[#38bdf8]">
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-black uppercase tracking-wider text-[#1e3a5f] mb-1">Descripción detallada</label>
+                <textarea id="rep-mensaje" rows="4" required
+                          placeholder="Describe la idea, el error encontrado o el desfase de datos para solucionarlo..."
+                          class="w-full bg-white border border-[#cbd5e1] p-3 text-xs font-semibold text-[#0b192c] focus:outline-none focus:border-[#38bdf8]"></textarea>
+            </div>
+
+            <div id="rep-alerta" class="hidden p-3 rounded-sm text-xs font-bold"></div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-[#cbd5e1] gap-2">
+                <button type="button" onclick="verReportesGuardados()"
+                        class="text-[11px] font-black uppercase tracking-wider text-[#1e3a5f] hover:text-[#38bdf8] underline">
+                    Ver historial enviado
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="cerrarModalesSoporte()"
+                            class="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-gray-200 text-gray-700 hover:bg-gray-300 rounded-sm transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="btn-enviar-reporte"
+                            class="px-5 py-2 text-xs font-black uppercase tracking-wider bg-[#0b192c] text-[#38bdf8] hover:bg-[#38bdf8] hover:text-[#0b192c] rounded-sm shadow-md transition">
+                        Enviar Reporte ➔
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lista desplegable de reportes registrados -->
+            <div id="contenedor-historial-reportes" class="hidden pt-3 border-t border-[#cbd5e1]">
+                <p class="text-[10px] font-black uppercase tracking-widest text-[#1e3a5f] mb-2">Reportes Registrados Recientemente:</p>
+                <div id="lista-historial-reportes" class="space-y-2 max-h-40 overflow-y-auto text-xs"></div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- MODAL 2: ACTUALIZACIONES DEL SISTEMA CON FECHA            -->
+<!-- ========================================================= -->
+<div id="modal-soporte-actualizaciones" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 overflow-hidden overscroll-contain" onclick="if(event.target===this)cerrarModalesSoporte()">
+    <div class="bg-[#f1f5f9] text-[#0b192c] w-full max-w-2xl rounded-sm shadow-2xl border-t-4 border-[#38bdf8] overflow-hidden max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+        <div class="bg-[#0b192c] text-white px-5 py-4 flex items-center justify-between border-b border-[#1e3a5f]">
+            <div>
+                <h3 class="text-sm sm:text-base font-black uppercase tracking-widest text-[#38bdf8]">🚀 Historial de Actualizaciones</h3>
+                <p class="text-[11px] text-gray-300 mt-0.5">Registro cronológico de mejoras y cambios realizados en Calzado ARBG</p>
+            </div>
+            <button type="button" onclick="cerrarModalesSoporte()" class="text-gray-400 hover:text-white text-xl font-black px-2">&times;</button>
+        </div>
+
+        <div class="p-5 overflow-y-auto overscroll-contain space-y-4 text-xs">
+            {% if request.state.user and request.state.user.es_admin_superior %}
+            <!-- Bloque Día: 24/11/2026 (Exclusivo Admin Superior) -->
+            <div class="bg-white p-4 border-l-4 border-emerald-600 shadow-sm rounded-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#cbd5e1]">
+                    <span class="font-black text-sm text-[#0b192c] uppercase">Actualizaciones del Día · 24 de Noviembre de 2026</span>
+                    <span class="bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-black px-2.5 py-0.5 rounded-sm uppercase">24/11/2026</span>
+                </div>
+                <ul class="list-disc list-inside text-gray-700 space-y-1.5 font-medium">
+                    <li><strong>Nuevo Módulo Exclusivo 💻 Simulación de Producción</strong>: Incorporación del apartado <strong>💻 Simulación</strong> visible exclusivamente para <strong>Admin Superior</strong> para estimar «Si un cliente pide <em>X</em> pares, ¿para cuándo estarían listos?». Ingresando únicamente la cantidad de pares y la fecha de inicio, proyecta los plazos de entrega (<strong>Mínimo, P50, P80, P90 y Máximo</strong>) con fechas estimadas, gráficas de comportamiento y comparativa de escenarios operativos.</li>
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Bloque Día: 22/11/2026 -->
+            <div class="bg-white p-4 border-l-4 {% if request.state.user and request.state.user.es_admin_superior %}border-[#38bdf8]{% else %}border-emerald-600{% endif %} shadow-sm rounded-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#cbd5e1]">
+                    <span class="font-black text-sm text-[#0b192c] uppercase">Actualizaciones del Día · 22 de Noviembre de 2026</span>
+                    <span class="bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-black px-2.5 py-0.5 rounded-sm uppercase">22/11/2026</span>
+                </div>
+                <ul class="list-disc list-inside text-gray-700 space-y-1.5 font-medium">
+                    {% if request.state.user and request.state.user.es_admin_superior %}
+                    <li><strong>Vista Depurada en 💵 Comparación</strong>: Se retiró la tabla redundante de <em>Detalle Comparativo por Semana</em> al pie del tablero para agilizar la consulta directa desde el semáforo semanal, el balance mensual y el desglose detallado de cada semana.</li>
+                    {% endif %}
+                    {% if request.state.user and request.state.user.es_admin %}
+                    <li><strong>Contador Unificado de «Días Emitida» en Notas de Clientes</strong>: En el estado de cuenta de cada cliente y en la vista de <strong>📄 Remisión</strong> se añadió el recuadro <strong>Días Emitida</strong> junto a <strong>Fecha Pago</strong>, mostrando los días transcurridos desde la emisión de cada nota y deteniendo automáticamente el conteo en la fecha en que queda liquidada (retirando el recuadro redundante de <em>Tardó</em>).</li>
+                    {% endif %}
+                    <li><strong>Orden por Secuencia de Operación en Trabajadores</strong>: El listado de trabajadores (en computadora y celular), sus etiquetas de departamento y el filtro desplegable de <strong>Departamento</strong> ahora se ordenan siguiendo el orden real de operación en planta (desde <code>FORRO</code> / <code>CORTE</code> hasta <code>ADORNO</code> y áreas complementarias).</li>
+                    <li><strong>Filtros por Departamento y Periodo Activo en Detalle de Trabajador</strong>: Al consultar a un operador se añadieron filtros por los <strong>departamentos en los que opera</strong> para ver únicamente los pares hechos en el área seleccionada; además, los filtros de <strong>Mes</strong> y <strong>Semana</strong> muestran solo los periodos a partir de su ingreso, se retiró el filtro de <em>Día Específico</em> y se incorporó bloqueo inteligente entre <strong>Mes</strong> y <strong>Semana</strong> (al elegir un mes se despliegan solo sus semanas, y al elegir una semana específica se bloquea el mes correspondiente).</li>
+                    <li><strong>Días Totales en Proceso en Detalle de Lote (Avances)</strong>: En la radiografía de cada lote (dentro de <strong>Progreso de Fabricación</strong> y <strong>Tiempos de Producción</strong>) se añadió el indicador de <strong>Días Totales en Proceso</strong> con el tiempo acumulado total del lote en fabricación.</li>
+                </ul>
+            </div>
+
+            <!-- Bloque Día: 16/11/2026 -->
+            <div class="bg-white p-4 border-l-4 border-[#38bdf8] shadow-sm rounded-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#cbd5e1]">
+                    <span class="font-black text-sm text-[#0b192c] uppercase">Actualizaciones del Día · 16 de Noviembre de 2026</span>
+                    <span class="bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-black px-2.5 py-0.5 rounded-sm uppercase">16/11/2026</span>
+                </div>
+                <ul class="list-disc list-inside text-gray-700 space-y-1.5 font-medium">
+                    {% if request.state.user and request.state.user.es_admin_superior %}
+                    <li><strong>Nuevo Módulo Exclusivo 💵 Comparación (Salió vs Entró)</strong>: Incorporación del comparativo financiero semanal visible exclusivamente para <strong>Admin Superior</strong>. Presenta un tablero tipo semáforo con calendario fabril semanal de <strong>Jueves a Miércoles</strong> donde el <code>100%</code> corresponde al dinero que salió de fábrica y la barra muestra lo cobrado en la misma semana, con selector de <strong>Orden</strong>, selector por <strong>Año</strong> (<code>2024</code>, <code>2025</code>, <code>2026</code>), filtros del semáforo, balance mensual y vista detallada al hacer clic en cualquier semana comparando lado a lado <strong>Lo que Salió</strong> contra <strong>Lo que Entró</strong>.</li>
+                    <li><strong>Respaldo Provisional Automático en Comparación</strong>: Cuando la semana en curso aún no cuenta con cierre semanal registrado, el sistema calcula automáticamente un monto y conteo de pares provisional a partir de los despachos diarios capturados y lo identifica con la etiqueta <strong>Provisional</strong>, reemplazándolo en automático al capturarse el cierre oficial.</li>
+                    {% endif %}
+                    {% if request.state.user and request.state.user.es_admin %}
+                    <li><strong>Fecha de Pago, Días Tardados y Filtros en Estado de Cuenta (Clientes)</strong>: En el historial de notas de cada cliente se añadieron las columnas <strong>Fecha Pago</strong> (enseguida de la emisión) y <strong>Días Tardó</strong> verificada contra el cobro o liquidación real de cada nota; además se agregaron filtros rápidos para las notas (<strong>Pendientes</strong>, <strong>Abono Parcial</strong> y <strong>Liquidadas</strong>) y se ajustó la tabla al ancho completo de pantalla sin deslizamiento horizontal hacia los lados.</li>
+                    {% endif %}
+                    <li><strong>Días en Proceso y Filtros por Estado en Avances</strong>: En <em>Avances</em> (Órdenes en Producción) se agregó la columna <strong>En Proceso</strong> con los días transcurridos de cada lote y botones de filtro rápido para consultar por estatus (<strong>⚙️ En Proceso</strong>, <strong>📄 Facturado</strong>, <strong>✅ Terminado</strong> y <strong>📦 Pedido</strong>).</li>
+                    <li><strong>Botón Flotante «← Atrás» para Navegación en Aplicación (PWA)</strong>: Incorporación de un botón flotante de regreso en las vistas internas para facilitar volver atrás al utilizar Calzado ARBG instalado como aplicación en celular o computadora.</li>
+                    <li><strong>Ancho Unificado en Todos los Módulos</strong>: Se estandarizó el tamaño horizontal máximo (<code>max-w-7xl</code>) y el espaciado en todos los apartados para evitar cambios de escala al navegar entre módulos.</li>
+                </ul>
+            </div>
+
+            <!-- Bloque Día: 09/11/2026 -->
+            <div class="bg-white p-4 border-l-4 border-[#38bdf8] shadow-sm rounded-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#cbd5e1]">
+                    <span class="font-black text-sm text-[#0b192c] uppercase">Actualizaciones del Día · 09 de Noviembre de 2026</span>
+                    <span class="bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-black px-2.5 py-0.5 rounded-sm uppercase">09/11/2026</span>
+                </div>
+                <ul class="list-disc list-inside text-gray-700 space-y-1.5 font-medium">
+                    <li><strong>Consulta Directa de Lotes Atrasados desde «Fechas Críticas» (Panel Principal ➔ Avances)</strong>: Al hacer clic en el recuadro de <strong>Fechas Críticas</strong> del Panel Principal, el sistema despliega todos los lotes atrasados tomando en cuenta su <strong>Fecha de Salida Estimada</strong>, mostrando la columna de <em>Salida Est.</em>, la etiqueta con los días exactos de atraso (<code>-Xd atraso</code>) y selectores para ordenar por <strong>📅 Salida Estimada (Más atrasados)</strong> o por <strong>🔢 N° Lote / Programa</strong>.</li>
+                    {% if request.state.user and request.state.user.es_admin %}
+                    <li><strong>Diseño Oficial de Nota de Remisión y Ajuste Móvil</strong>: Rediseño integral de la <strong>📄 Nota de Remisión</strong> con el formato administrativo oficial (encabezado gris <code>#808080</code>, tipografías corporativas, logos oficiales de <strong>Calzado ARBG</strong> ampliados a ambos lados, formato contable con signo <code>$</code> alineado a la izquierda, tabla estructurada de 10 renglones y recuadro de Pagaré con línea de firma), adaptada al 100% de la pantalla del teléfono sin deslizamiento horizontal.</li>
+                    <li><strong>Desglose Real de Partidas, Estilos y Lotes en Notas de Remisión</strong>: En cada remisión se muestra la <strong>Cantidad</strong> exacta de pares, el <strong>Concepto</strong> técnico completo (modelo/piel/forro/suela/horma/tacón), el <strong>Lote</strong> en formato oficial de 8 dígitos (con enlace directo a su avance) y su <strong>Precio Unitario e Importe</strong> reales.</li>
+                    <li><strong>Navegación Contextual por Niveles (Cliente ➔ Avances ➔ Detalle de Lote)</strong>: El botón superior <strong>«← Volver al Cliente»</strong> ahora se muestra únicamente cuando se ingresa a partir de un cliente; además, al abrir los avances de un pedido (ej. <code>PA-0069</code>) e ingresar al detalle de uno de sus lotes, el botón superior regresa primero a <strong>«← Volver a los Avances»</strong> del pedido y desde ahí permite retornar al cliente.</li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- Bloque Día: 06/11/2026 -->
+            <div class="bg-white p-4 border-l-4 border-[#38bdf8] shadow-sm rounded-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#cbd5e1]">
+                    <span class="font-black text-sm text-[#0b192c] uppercase">Actualizaciones del Día · 06 de Noviembre de 2026</span>
+                    <span class="bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-black px-2.5 py-0.5 rounded-sm uppercase">06/11/2026</span>
+                </div>
+                <ul class="list-disc list-inside text-gray-700 space-y-1.5 font-medium">
+                    {% if request.state.user and request.state.user.es_admin_superior %}
+                    <li><strong>Indicadores Financieros Globales y Filtro por Año en Cartera y Detalle de Clientes</strong>: Restauración de los recuadros ejecutivos (<em>Total Ventas</em>, <em>Total Pagado</em> y <em>Saldo Pendiente por Cobrar</em> en Cartera de Clientes; <em>Total Vendido (Notas)</em>, <em>Total Pagado (Abonos)</em>, <em>Saldo Pendiente</em> y <em>Pares Pedidos</em> en Detalle de Cliente) con selector dinámico por año (<code>📆 Año 2026</code> seleccionado por defecto y <code>🌐 General</code>).</li>
+                    {% endif %}
+                    {% if request.state.user and request.state.user.es_admin %}
+                    <li><strong>Vista Oficial de Notas de Remisión y Orden de Cobranza en Clientes</strong>: Incorporación del botón <strong>📄 Remisión</strong> en cada nota del cliente para visualizar el documento oficial de remisión (desglose de lotes con enlace directo a su avance, precios unitarios, total con letra, abonos y pagaré), mostrando nuevamente todas las notas ordenadas como: <strong>1° Saldo Pendiente (arriba) ➔ 2° Abono Parcial (en medio) ➔ 3° Liquidadas (al final)</strong> y cuadradas al centavo.</li>
+                    <li><strong>Botón «← Volver al Cliente» en Avances y Detalle de Lote</strong>: Al consultar <strong>Ver Avances</strong> de un pedido o abrir el detalle de un lote desde el expediente de un cliente, ahora se incluye un botón superior para regresar directamente al cliente que se estaba revisando.</li>
+                    {% endif %}
+                    <li><strong>Cuadre de Total de Pares Producidos y Radar Semanal en Trabajadores</strong>: El recuadro de <em>Total Pares Producidos (Acumulado anual 2026)</em> y el indicador de <em>Total Semana</em> en el Radar ahora contabilizan exclusivamente los pares terminados en <strong>Adorno</strong> del año en curso (evitando sumar múltiples veces el mismo par por cada operación), además de retirar el botón redundante <em>Actualizar</em> en los filtros del Radar Semanal.</li>
+                    <li><strong>Depuración de Filtros Anuales (2026 en adelante)</strong>: Se retiraron los botones de filtro de <code>2025</code> y años anteriores en los selectores anuales, conservando únicamente del año en curso (<code>2026</code>) en adelante y <code>General</code>.</li>
+                </ul>
+            </div>
+
+            <!-- Bloque Día: 31/10/2026 -->
+            <div class="bg-white p-4 border-l-4 border-[#38bdf8] shadow-sm rounded-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#cbd5e1]">
+                    <span class="font-black text-sm text-[#0b192c] uppercase">Actualizaciones del Día · 31 de Octubre de 2026</span>
+                    <span class="bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-black px-2.5 py-0.5 rounded-sm uppercase">31/10/2026</span>
+                </div>
+                <ul class="list-disc list-inside text-gray-700 space-y-1.5 font-medium">
+                    <li><strong>Filtros por Año y «General» en Más Vendidos{% if request.state.user and request.state.user.es_admin %} e Historial de Clientes{% endif %}</strong>: Se añadieron filtros por año (con el año en curso seleccionado por defecto y adaptación automática para años posteriores) en <em>Más Vendidos</em>{% if request.state.user and request.state.user.es_admin %} y en el <em>Historial de Pares Pedidos</em> del cliente, destacando el total anual comprado y el <strong>👑 Mes con Mayor Compra</strong>{% endif %}.</li>
+                    <li><strong>Detección Inteligente de Semana Activa en Panel Principal y Radar</strong>: Se optimizó el cálculo semanal para ignorar semanas futuras sin actividad, garantizando que <em>Pares Terminados (Adorno)</em> y <em>Menor Avance Semanal</em> muestren siempre la semana activa real.</li>
+                    <li><strong>Depuración de Lotes Activos y Módulo de Avances</strong>: En <em>Avances</em> y en el conteo de <em>Lotes Activos</em> del Panel Principal se ocultaron los pedidos de 2025 y años anteriores, contabilizando únicamente órdenes activas del año en curso y corrigiendo el ordenamiento de programas.</li>
+                    {% if request.state.user and request.state.user.es_admin %}
+                    <li><strong>Simplificación de Cartera y Detalle de Clientes</strong>: Se ajustó el padrón comercial y el filtro de vendedores (<code>PA</code>, <code>PB</code>, <code>PC</code>), dejando en el detalle del cliente el enfoque directo en el <strong>Saldo Pendiente</strong> y sus notas registradas.</li>
+                    {% if request.state.user.es_admin_superior %}
+                    <li><strong>Control de Acceso por Rol con Sesión Persistente</strong>: Implementación de inicio de sesión persistente por perfil y niveles de acceso diferenciados.</li>
+                    {% else %}
+                    <li><strong>Sesión Persistente</strong>: Implementación de inicio de sesión persistente para mantener tu sesión activa de forma cómoda y segura.</li>
+                    {% endif %}
+                    {% endif %}
+                    <li><strong>Logo Oficial Adaptativo en Pestaña y Acceso Directo Móvil</strong>: Incorporación del logo oficial de Calzado ARBG sin fondo en las pestañas de todos los módulos (adaptable a tema claro/oscuro) e ícono de alta definición al crear el acceso directo en celulares.</li>
+                </ul>
+            </div>
+
+            <!-- Bloque Día: 24/10/2026 -->
+            <div class="bg-white p-4 border-l-4 border-[#38bdf8] shadow-sm rounded-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#cbd5e1]">
+                    <span class="font-black text-sm text-[#0b192c] uppercase">Actualizaciones del Día · 24 de Octubre de 2026</span>
+                    <span class="bg-[#f1f5f9] text-[#0b192c] border border-[#38bdf8] text-[10px] font-black px-2.5 py-0.5 rounded-sm uppercase">24/10/2026</span>
+                </div>
+                <ul class="list-disc list-inside text-gray-700 space-y-1.5 font-medium">
+                    <li><strong>Cuadre de Cantidades de Corte en Semáforo Semanal</strong>: Se corrigió el cálculo del departamento de <code>CORTE</code> en el <em>Semáforo de Cumplimiento de Meta Semanal</em> para sumar las áreas de <code>FORRO</code> y <code>CORTE</code> (excluyendo <code>CORTE SUELA</code>), cuadrando con los totales semanales reales de planta.</li>
+                    <li><strong>Semáforo de Progreso de Fabricación con Color Fijo y Fecha por Departamento</strong>: Ahora la gráfica de departamentos marca en <strong>verde</strong> el primer día hábil, en <strong>amarillo</strong> el segundo día y en <strong>rojo</strong> si supera los 2 días, conservando fijo el color y la fecha con que pasó cada departamento.</li>
+                    {% if request.state.user and request.state.user.es_admin %}
+                    <li><strong>Cuadre de Nombres e IDs Contables de Clientes (112-XX-XXX)</strong>: Se actualizó el directorio comercial para mostrar el nombre completo de cada cliente junto con su código contable normalizado.</li>
+                    <li><strong>Filtro de Cartera por Vendedor (PA, PB, PC)</strong>: Se incorporó en <em>Cartera de Clientes</em> el filtro por vendedor (<code>PA</code>, <code>PB</code> y <code>PC</code>) con actualización dinámica de métricas de ventas, pagos y saldos pendientes.</li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- Bloque Día: 19/10/2026 -->
+            <div class="bg-white p-4 border-l-4 border-[#38bdf8] shadow-sm rounded-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#cbd5e1]">
+                    <span class="font-black text-sm text-[#0b192c] uppercase">Actualizaciones del Día · 19 de Octubre de 2026</span>
+                    <span class="bg-[#f1f5f9] text-[#0b192c] border border-[#38bdf8] text-[10px] font-black px-2.5 py-0.5 rounded-sm uppercase">19/10/2026</span>
+                </div>
+                <ul class="list-disc list-inside text-gray-700 space-y-1.5 font-medium">
+                    <li><strong>Cálculo de Días Hábiles en Progreso de Fabricación</strong>: Se excluyeron los sábados y domingos del conteo de días por departamento en el semáforo de lotes y en la barra de progreso de fabricación, contabilizando únicamente días hábiles (lunes a viernes).</li>
+                    <li><strong>Orden de Lotes Más Recientes en Panel Principal</strong>: Se sincronizó el cálculo numérico de programa y lote en el Panel Principal para mostrar siempre los 5 lotes más recientes introducidos en planta (del más nuevo al más antiguo).</li>
+                    <li><strong>Botón de Soporte Compacto en Celular</strong>: En pantallas móviles ahora se muestra únicamente el símbolo de soporte arriba a la derecha para dejar completamente libre el título central de cada vista.</li>
+                </ul>
+            </div>
+
+            <!-- Bloque Día: 18/10/2026 -->
+            <div class="bg-white p-4 border-l-4 border-[#38bdf8] shadow-sm rounded-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#cbd5e1]">
+                    <span class="font-black text-sm text-[#0b192c] uppercase">Actualizaciones del Día · 18 de Octubre de 2026</span>
+                    <span class="bg-amber-50 text-amber-900 border border-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded-sm uppercase">18/10/2026</span>
+                </div>
+                <ul class="list-disc list-inside text-gray-700 space-y-1.5 font-medium">
+                    <li><strong>Orden Secuencial de Lotes/Programas en Avances</strong>: En el apartado de <strong>Órdenes en Producción</strong> se ajustó el ordenamiento para mostrar estrictamente los programas y lotes del más reciente añadido al más antiguo (sin desacomodar lotes de un mismo programa que provienen de pedidos con distinta fecha).</li>
+                </ul>
+            </div>
+
+            <!-- Bloque Día: 17/10/2026 -->
+            <div class="bg-white p-4 border-l-4 border-[#38bdf8] shadow-sm rounded-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#cbd5e1]">
+                    <span class="font-black text-sm text-[#0b192c] uppercase">Actualizaciones del Día · 17 de Octubre de 2026</span>
+                    <span class="bg-amber-50 text-amber-900 border border-amber-300 text-[10px] font-black px-2.5 py-0.5 rounded-sm uppercase">17/10/2026</span>
+                </div>
+                <ul class="list-disc list-inside text-gray-700 space-y-1.5 font-medium">
+                    <li><strong>Manual de Usuario en Soporte</strong>: Se añadió el apartado interactivo <strong>4. Manual de Usuario</strong> dentro del menú de Soporte para consultar paso a paso qué información muestra, qué se puede ver y cómo se utiliza cada módulo del sistema.</li>
+                    <li><strong>Buscador en Tiempo Real en Avances</strong>: La barra de búsqueda ahora filtra los lotes, pedidos, estados y clientes (incluyendo iniciales) de forma instantánea conforme se va escribiendo, igual que en el módulo de Clientes.</li>
+                    <li><strong>Panel Principal (Vista Móvil)</strong>: Las sugerencias rápidas debajo del buscador de lotes quedan fijas y ajustadas a la pantalla sin deslizarse horizontalmente.</li>
+                    <li><strong>Menú Superior Derecho de Soporte</strong>: Incorporación de los apartados <strong>Reportar</strong> (registro de ideas, errores o desfases), <strong>Actualizaciones</strong> (historial por día), <strong>Contacto directo (Equipo Calzado ARBG)</strong> y <strong>Manual de Usuario</strong>.</li>
+                    {% if request.state.user and request.state.user.es_admin %}
+                    <li><strong>Cartera de Clientes y Estado de Cuenta</strong>: Sincronización en tiempo real de los <strong>181 clientes</strong>, notas emitidas, fechas de vencimiento, abonos realizados, fechas de pago, descuentos aplicados, cuentas bancarias y saldos pendientes, cuadrado con los pedidos de producción.</li>
+                    <li><strong>Diseño de Estado de Cuenta</strong>: Limpieza de encabezados e ID de cliente, y ajuste de los recuadros de estatus (<em>Pagada</em>, <em>Liquidada c/Desc</em>, <em>Abono Parcial</em>, <em>Anticipo</em>, <em>Pendiente</em>) en una sola línea sin cortes.</li>
+                    {% endif %}
+                    <li><strong>Búsqueda por iniciales en Avances</strong>: Permite buscar clientes escribiendo las iniciales de su nombre (ej. <em>DCF</em> para Dulce Castro Flores).</li>
+                    <li><strong>Top 10 en Más Vendidos</strong>: Ampliación a Top 10 en Tipos de Piel, Grabados, Estilos y nuevo apartado de <strong>Top 10 Conjuntos Armados</strong>.</li>
+                    <li><strong>Semáforo de Estado en Avances</strong>: El color del recuadro de departamento/estado coincide dinámicamente con el color de la barra de progreso del lote.</li>
+                    <li><strong>Meta de 2 días por área</strong>: Actualización del parámetro de alerta de retraso de 5 días a <strong>2 días por departamento</strong> en todo el sistema.</li>
+                    <li><strong>Orden cronológico en Trabajadores</strong>: La tabla de desglose diario y la gráfica de producción por operador ordenan los registros cronológicamente por fecha real.</li>
+                    <li><strong>Identificador de Pedido bajo el Lote</strong>: En la tabla de Avances se muestra el número de pedido debajo del número de lote.</li>
+                </ul>
+            </div>
+
+            <!-- Bloque Base: Lanzamiento -->
+            <div class="bg-white p-4 border-l-4 border-[#1e3a5f] shadow-sm rounded-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#cbd5e1]">
+                    <span class="font-black text-sm text-[#0b192c] uppercase">Lanzamiento Base Calzado ARBG v2.0 (ERP Fabril)</span>
+                    <span class="bg-gray-100 text-gray-700 border border-gray-300 text-[10px] font-black px-2.5 py-0.5 rounded-sm uppercase">15/10/2026</span>
+                </div>
+                <ul class="list-disc list-inside text-gray-700 space-y-1.5 font-medium">
+                    <li>Implementación inicial del Panel Principal ejecutivo, Avances de Lotes en Planta, Destajos de Trabajadores, Catálogo de Clientes, Productos Más Vendidos y Asistente Analítico IA.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="bg-white px-5 py-3 border-t border-[#cbd5e1] text-right">
+            <button type="button" onclick="cerrarModalesSoporte()"
+                    class="px-5 py-2 text-xs font-black uppercase tracking-wider bg-[#0b192c] text-[#38bdf8] hover:bg-[#38bdf8] hover:text-[#0b192c] rounded-sm transition">
+                Cerrar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- MODAL 3: CONTACTO DIRECTO (Equipo Calzado ARBG)                          -->
+<!-- ========================================================= -->
+<div id="modal-soporte-contacto" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 overflow-hidden overscroll-contain" onclick="if(event.target===this)cerrarModalesSoporte()">
+    <div class="bg-[#f1f5f9] text-[#0b192c] w-full max-w-md rounded-sm shadow-2xl border-t-4 border-[#38bdf8] overflow-hidden" onclick="event.stopPropagation()">
+        <div class="bg-[#0b192c] text-white px-5 py-4 flex items-center justify-between border-b border-[#1e3a5f]">
+            <h3 class="text-sm sm:text-base font-black uppercase tracking-widest text-[#38bdf8]">📇 Contacto de Soporte</h3>
+            <button type="button" onclick="cerrarModalesSoporte()" class="text-gray-400 hover:text-white text-xl font-black px-2">&times;</button>
+        </div>
+
+        <div class="p-6 text-center space-y-5">
+            <!-- Equipo Calzado ARBG hasta arriba -->
+            <div class="bg-[#0b192c] text-white py-5 px-4 rounded-sm shadow-lg border border-[#1e3a5f]">
+                <span class="text-[10px] font-black uppercase tracking-[0.25em] text-[#38bdf8] block mb-1">Desarrollador y Soporte del Sistema</span>
+                <h2 class="text-3xl sm:text-4xl font-black tracking-[0.2em] text-white">Equipo Calzado ARBG</h2>
+            </div>
+
+            <!-- Teléfono -->
+            <div class="bg-white p-4 rounded-sm shadow-sm border border-[#cbd5e1] text-left flex items-center justify-between gap-3">
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-widest text-gray-400 block">Teléfono / WhatsApp</span>
+                    <a href="tel:4770000100" class="text-base sm:text-lg font-black text-[#0b192c] hover:text-[#38bdf8] transition">
+                        4770000100
+                    </a>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <a href="tel:4770000100"
+                       class="px-3 py-1.5 bg-[#0b192c] text-[#38bdf8] text-[10px] font-black uppercase tracking-wider rounded-sm hover:bg-[#38bdf8] hover:text-[#0b192c] transition">
+                        Llamar
+                    </a>
+                    
+                </div>
+            </div>
+
+            <!-- Correo Electrónico -->
+            <div class="bg-white p-4 rounded-sm shadow-sm border border-[#cbd5e1] text-left flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <span class="text-[10px] font-black uppercase tracking-widest text-gray-400 block">Correo Electrónico</span>
+                    <a href="mailto:soporte@calzado-arbg.mx" class="text-xs sm:text-sm font-black text-[#0b192c] hover:text-[#38bdf8] transition break-all">
+                        soporte@calzado-arbg.mx
+                    </a>
+                </div>
+                <a href="mailto:soporte@calzado-arbg.mx?subject=Soporte%20Calzado%20ARBG"
+                   class="shrink-0 px-3 py-1.5 bg-[#0b192c] text-[#38bdf8] text-[10px] font-black uppercase tracking-wider rounded-sm hover:bg-[#38bdf8] hover:text-[#0b192c] transition">
+                    Enviar Correo
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white px-5 py-3 border-t border-[#cbd5e1] text-right">
+            <button type="button" onclick="cerrarModalesSoporte()"
+                    class="px-5 py-2 text-xs font-black uppercase tracking-wider bg-[#0b192c] text-[#38bdf8] hover:bg-[#38bdf8] hover:text-[#0b192c] rounded-sm transition">
+                Cerrar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- MODAL 4: MANUAL DE USUARIO DEL CALZADO ARBG                 -->
+<!-- ========================================================= -->
+<div id="modal-soporte-manual" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 overflow-hidden overscroll-contain" onclick="if(event.target===this)cerrarModalesSoporte()">
+    <div class="bg-[#f1f5f9] text-[#0b192c] w-full max-w-3xl rounded-sm shadow-2xl border-t-4 border-[#38bdf8] overflow-hidden max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+        <div class="bg-[#0b192c] text-white px-5 py-4 flex items-center justify-between border-b border-[#1e3a5f]">
+            <div>
+                <h3 class="text-sm sm:text-base font-black uppercase tracking-widest text-[#38bdf8]">📖 Manual de Usuario · Calzado ARBG</h3>
+                <p class="text-[11px] text-gray-300 mt-0.5">Guía práctica de todo lo que puedes ver, buscar y utilizar en cada módulo</p>
+            </div>
+            <button type="button" onclick="cerrarModalesSoporte()" class="text-gray-400 hover:text-white text-xl font-black px-2">&times;</button>
+        </div>
+
+        <div class="p-5 overflow-y-auto overscroll-contain space-y-4 text-xs">
+            <!-- Introducción rápida -->
+            <div class="bg-[#0b192c] text-[#f1f5f9] p-4 rounded-sm border-l-4 border-[#38bdf8] shadow-sm">
+                <p class="font-black uppercase tracking-wider text-[#38bdf8] text-[11px] mb-1">💡 ¿Cómo navegar por el sistema?</p>
+                <p class="text-gray-200 leading-relaxed">
+                    Usa el botón superior izquierdo <strong class="text-white">☰ Módulos</strong> para cambiar entre las secciones principales del sistema, el botón flotante inferior <strong class="text-white">← Atrás</strong> para volver rápidamente desde la app móvil/PWA, y el botón superior derecho <strong class="text-[#38bdf8]">Soporte ▾</strong> para reportar detalles, ver actualizaciones o abrir esta guía en cualquier momento.
+                </p>
+            </div>
+
+            <!-- 1. Panel Principal -->
+            <div class="bg-white p-4 border-l-4 border-[#1e3a5f] shadow-sm rounded-sm space-y-2">
+                <div class="flex items-center justify-between border-b border-[#cbd5e1] pb-1.5">
+                    <span class="font-black text-sm uppercase text-[#0b192c]">1. 🏠 Panel Principal (Inicio)</span>
+                    <a href="/" class="text-[10px] font-black uppercase px-2.5 py-1 bg-[#0b192c] text-[#38bdf8] rounded-sm hover:bg-[#38bdf8] hover:text-[#0b192c] transition">Ir al módulo ➔</a>
+                </div>
+                <p class="text-gray-700 font-medium">Es la vista ejecutiva de la fábrica en tiempo real. Aquí puedes:</p>
+                <ul class="list-disc list-inside text-gray-700 space-y-1 font-medium">
+                    <li><strong>Ver 4 tarjetas de indicadores (KPIs)</strong>: Total de lotes y pares activos en planta, recuadro interactivo de <strong>Fechas Críticas</strong> (haz clic sobre él para ver todos los lotes atrasados según su fecha de salida estimada), avance de la meta semanal de <strong>Adorno</strong> y detección automática del <strong>Cuello de Botella</strong> (el departamento con menor producción de la semana).</li>
+                    <li><strong>Buscador Rápido de Lotes</strong>: Escribe cualquier lote (ej. <em>2601-1</em>), orden (ej. <em>L2600001</em>) o nombre de cliente para saltar directo a su estado.</li>
+                    <li><strong>Últimos 5 Lotes Introducidos</strong>: Tabla rápida con los lotes más recientes ingresados a planta; haz clic en <strong>Auditar Lote</strong> para ver su radiografía completa.</li>
+                </ul>
+            </div>
+
+            <!-- 2. Avances de Lotes y Detalle de Lote -->
+            <div class="bg-white p-4 border-l-4 border-amber-600 shadow-sm rounded-sm space-y-2">
+                <div class="flex items-center justify-between border-b border-[#cbd5e1] pb-1.5">
+                    <span class="font-black text-sm uppercase text-[#0b192c]">2. 📦 Avances de Lotes y Radiografía de Lote</span>
+                    <a href="/avances" class="text-[10px] font-black uppercase px-2.5 py-1 bg-[#0b192c] text-[#38bdf8] rounded-sm hover:bg-[#38bdf8] hover:text-[#0b192c] transition">Ir al módulo ➔</a>
+                </div>
+                <p class="text-gray-700 font-medium">Muestra todos los lotes de producción y el área exacta en la que se encuentran:</p>
+                <ul class="list-disc list-inside text-gray-700 space-y-1 font-medium">
+                    <li><strong>Búsqueda en Tiempo Real y Filtros por Estado / Atrasados</strong>: Conforme escribes en la barra, la tabla se filtra al instante por número de lote, número de pedido, estilo, departamento, nombre del cliente o por <strong>iniciales del cliente</strong>. En la vista normal puedes filtrar rápidamente por <strong>⚙️ En Proceso, 📄 Facturado, ✅ Terminado o 📦 Pedido</strong> y ver en la columna <strong>En Proceso</strong> los días que lleva cada lote; también puedes abrir <strong>Lotes Atrasados por Fecha de Salida Estimada</strong> ordenando por fecha estimada o por número de lote.</li>
+                    <li><strong>Significado del Semáforo de Colores</strong>:
+                        <span class="inline-block px-1.5 py-0.5 bg-green-100 text-green-800 border border-green-300 rounded-sm text-[10px] font-black">VERDE</span> Terminado/Facturado o etapa completada ·
+                        <span class="inline-block px-1.5 py-0.5 bg-yellow-100 text-yellow-800 border border-yellow-300 rounded-sm text-[10px] font-black">AMARILLO</span> En proceso dentro de la meta (máximo 2 días en el área) ·
+                        <span class="inline-block px-1.5 py-0.5 bg-red-100 text-red-800 border border-red-300 rounded-sm text-[10px] font-black">ROJO</span> Estancado (lleva más de <strong>2 días</strong> en ese departamento).
+                    </li>
+                    <li><strong>Al abrir un Lote (Ver Detalles)</strong>: Puedes ver su barra de avance por las 9 áreas (<em>Corte, Preliminares, Bordado, Pespunte, Jareta, Montado, Adorno, Preacabado y Terminado</em>), el total de <strong>Días Totales en Proceso</strong> junto con sus tiempos de producción, la tabla con la <strong>curva de numeración por tallas</strong> y todos los demás lotes que pertenecen al mismo pedido.</li>
+                </ul>
+            </div>
+
+            <!-- 3. Producción y Trabajadores -->
+            <div class="bg-white p-4 border-l-4 border-blue-700 shadow-sm rounded-sm space-y-2">
+                <div class="flex items-center justify-between border-b border-[#cbd5e1] pb-1.5">
+                    <span class="font-black text-sm uppercase text-[#0b192c]">3. 👷 Producción y Trabajadores</span>
+                    <a href="/trabajadores" class="text-[10px] font-black uppercase px-2.5 py-1 bg-[#0b192c] text-[#38bdf8] rounded-sm hover:bg-[#38bdf8] hover:text-[#0b192c] transition">Ir al módulo ➔</a>
+                </div>
+                <p class="text-gray-700 font-medium">Monitoreo en tiempo real del rendimiento y avance diario de planta. Cuenta con dos pestañas principales:</p>
+                <ul class="list-disc list-inside text-gray-700 space-y-1 font-medium">
+                    <li><strong>Pestaña Por Trabajador</strong>: El listado de operadores y el selector de departamento siguen el <strong>orden de operación de fábrica</strong>; filtra por departamento o nombre para ver jornadas, promedio y pares por trabajador. Al dar clic en un trabajador puedes filtrar por los <strong>departamentos en los que opera</strong> (además de año, mes o semana), donde los selectores de <strong>Mes</strong> y <strong>Semana</strong> muestran únicamente los periodos desde su ingreso con filtro y bloqueo inteligente entre ambos, junto con su gráfica de evolución diaria y el desglose cronológico de cada lote que trabajó.</li>
+                    <li><strong>Pestaña Por Departamento</strong>: Muestra el semáforo de metas semanales por área, comparativa de pares producidos y gráficas de rezago acumulado.</li>
+                </ul>
+            </div>
+
+            {% if request.state.user and request.state.user.es_admin %}
+            <!-- 4. Clientes y Estado de Cuenta -->
+            <div class="bg-white p-4 border-l-4 border-emerald-700 shadow-sm rounded-sm space-y-2">
+                <div class="flex items-center justify-between border-b border-[#cbd5e1] pb-1.5">
+                    <span class="font-black text-sm uppercase text-[#0b192c]">4. 🤝 Clientes y Estado de Cuenta</span>
+                    <a href="/clientes" class="text-[10px] font-black uppercase px-2.5 py-1 bg-[#0b192c] text-[#38bdf8] rounded-sm hover:bg-[#38bdf8] hover:text-[#0b192c] transition">Ir al módulo ➔</a>
+                </div>
+                <p class="text-gray-700 font-medium">Control integral del directorio comercial, estados de cuenta y cobranza:</p>
+                <ul class="list-disc list-inside text-gray-700 space-y-1 font-medium">
+                    {% if request.state.user.es_admin_superior %}
+                    <li><strong>Resumen Financiero y Filtros por Año</strong>: Consulta los recuadros de <em>Total Ventas</em>, <em>Total Pagado</em> y <em>Saldo Pendiente por Cobrar</em> filtrando por año (<code>2026</code> por defecto o <code>General</code>) y por vendedor (<code>PA</code>, <code>PB</code>, <code>PC</code>), además del buscador instantáneo.</li>
+                    {% else %}
+                    <li><strong>Padrón de Cartera y Filtros</strong>: Filtra la cartera por vendedor (<code>PA</code>, <code>PB</code>, <code>PC</code>) y utiliza el buscador instantáneo por nombre, código contable o ciudad para localizar cualquier cliente y su saldo pendiente.</li>
+                    {% endif %}
+                    <li><strong>Estado de Cuenta y Notas de Remisión</strong>: Al entrar a un cliente se muestran todas sus notas ordenadas por prioridad (<strong>1° Saldo Pendiente ➔ 2° Abono Parcial ➔ 3° Liquidadas</strong>), con filtros rápidos por estatus, sus recuadros de <strong>Días Emitida</strong> (conteo desde la emisión que se detiene automáticamente al registrarse el pago) y <strong>Fecha Pago</strong> ajustados en pantalla completa sin desplazamiento horizontal. Haz clic en <strong>📄 Remisión</strong> para abrir el formato oficial de la Nota de Remisión (con logos de Calzado ARBG, desglose real de estilos, lotes con enlace directo, precios unitarios, importe y pagaré ajustable a móvil).</li>
+                    <li><strong>Trazabilidad de Pedidos y Retorno por Nivel</strong>: Revisa su historial de pares pedidos por mes/año y haz clic en <strong>Ver Avances</strong>; si entras al detalle de un lote de ese pedido, el botón superior <strong>← Volver a los Avances</strong> te regresará al listado del pedido y desde ahí podrás pulsar <strong>← Volver al Cliente</strong>.</li>
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if request.state.user and request.state.user.es_admin_superior %}
+            <!-- 5. Comparación Financiera Semanal -->
+            <div class="bg-white p-4 border-l-4 border-[#38bdf8] shadow-sm rounded-sm space-y-2">
+                <div class="flex items-center justify-between border-b border-[#cbd5e1] pb-1.5">
+                    <span class="font-black text-sm uppercase text-[#0b192c]">5. 💵 Comparación Semanal (Salió vs Entró)</span>
+                    <a href="/comparacion" class="text-[10px] font-black uppercase px-2.5 py-1 bg-[#0b192c] text-[#38bdf8] rounded-sm hover:bg-[#38bdf8] hover:text-[#0b192c] transition">Ir al módulo ➔</a>
+                </div>
+                <p class="text-gray-700 font-medium">Control comparativo exclusivo de Dirección para evaluar la recuperación semanal de efectivo frente a lo despachado:</p>
+                <ul class="list-disc list-inside text-gray-700 space-y-1 font-medium">
+                    <li><strong>Semáforo de Cumplimiento Semanal</strong>: Cada tarjeta representa una semana fabril de <strong>jueves a miércoles</strong> (inicio jueves, cierre miércoles), donde el <strong>100%</strong> es el dinero que salió de fábrica y la barra muestra el dinero ingresado en esa misma semana (<strong>Verde ≥100%</strong>, <strong>Amarillo 30%-99%</strong>, <strong>Rojo &lt;30%</strong>).</li>
+                    <li><strong>Filtros de Orden, Año y Semáforo</strong>: Alterna el orden cronológico, selecciona el <strong>Año</strong> de consulta en el encabezado o filtra semanas por color del semáforo.</li>
+                    <li><strong>Desglose Detallado al Clic</strong>: Haz clic sobre cualquier tarjeta semanal para abrir la comparativa lado a lado con todas las entregas/notas salidas (lotes y pares) contra todos los ingresos/depósitos recibidos en esa semana.</li>
+                    <li><strong>Etiqueta «Provisional» en Semanas en Curso</strong>: Si una semana abierta todavía no tiene registrado su cierre oficial de salidas, la tarjeta y el desglose muestran la etiqueta <span class="inline-block px-1.5 py-0.5 bg-sky-100 text-sky-900 border border-sky-300 rounded-sm text-[10px] font-black uppercase">Provisional</span> usando la suma temporal de entregas diarias y notas valorizadas hasta ese corte; al guardarse el cierre semanal oficial se actualiza en automático sin intervención.</li>
+                </ul>
+            </div>
+
+            <!-- 6. Simulación de Producción (Exclusiva Admin Superior) -->
+            <div class="bg-white p-4 border-l-4 border-[#0b192c] shadow-sm rounded-sm space-y-2">
+                <div class="flex items-center justify-between border-b border-[#cbd5e1] pb-1.5">
+                    <span class="font-black text-sm uppercase text-[#0b192c]">6. 💻 Simulación de Producción</span>
+                    <a href="/simulacion" class="text-[10px] font-black uppercase px-2.5 py-1 bg-[#0b192c] text-[#38bdf8] rounded-sm hover:bg-[#38bdf8] hover:text-[#0b192c] transition">Ir al módulo ➔</a>
+                </div>
+                <p class="text-gray-700 font-medium">Herramienta exclusiva de Dirección para proyectar plazos y fechas estimadas de entrega según la carga de trabajo:</p>
+                <ul class="list-disc list-inside text-gray-700 space-y-1 font-medium">
+                    <li><strong>Panorama Actual de Carga</strong>: Visualiza los pares en curso por departamento, el ritmo operativo actual y los posibles cuellos de botella.</li>
+                    <li><strong>Consulta Rápida (X Pares y Fecha de Inicio)</strong>: Basta con capturar la cantidad de pares (<code>X</code>) y la fecha de inicio deseada para calcular el pronóstico al instante.</li>
+                    <li><strong>Percentiles, Fechas y Escenarios</strong>: Muestra los tiempos estimados (<strong>Mínimo, Mediana P50, P80 Recomendada, P90 Segura y Máximo</strong>) con fechas calendario, gráfica de tiempos y comparativa entre escenarios operativos (<em>Base, Saturación, Refuerzo +25% y Prioridad Urgente</em>).</li>
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Productos Más Vendidos -->
+            {% set num_prod = 7 if (request.state.user and request.state.user.es_admin_superior) else (5 if (request.state.user and request.state.user.es_admin) else 4) %}
+            <div class="bg-white p-4 border-l-4 border-purple-700 shadow-sm rounded-sm space-y-2">
+                <div class="flex items-center justify-between border-b border-[#cbd5e1] pb-1.5">
+                    <span class="font-black text-sm uppercase text-[#0b192c]">{{ num_prod }}. 🏆 Productos Más Vendidos</span>
+                    <a href="/productos" class="text-[10px] font-black uppercase px-2.5 py-1 bg-[#0b192c] text-[#38bdf8] rounded-sm hover:bg-[#38bdf8] hover:text-[#0b192c] transition">Ir al módulo ➔</a>
+                </div>
+                <p class="text-gray-700 font-medium">Estadísticas comerciales basadas en el total de pares y pedidos registrados en el sistema:</p>
+                <ul class="list-disc list-inside text-gray-700 space-y-1 font-medium">
+                    <li><strong>Filtro por Año y Acumulado General</strong>: Arriba muestra el volumen total analizado (pares y pedidos); cambia al instante entre un año específico (ej. <code>📆 Año 2026</code>) o el historial completo en <strong>🌐 General (Todos)</strong>.</li>
+                    <li><strong>Tarjetas de Líderes #1 y Pestañas por Categoría</strong>: Visualiza en la parte superior la <strong>Piel #1</strong>, <strong>Bordado #1</strong>, <strong>Estilo #1</strong> y <strong>Conjunto Armado #1</strong> con sus pares y porcentaje, y usa las pestañas para ver todo junto (<strong>📊 Ver Todos</strong>) o filtrar solo una categoría (<strong>Piel</strong>, <strong>Bordados</strong>, <strong>Estilos</strong> o <strong>Conjuntos Completos</strong> con combinación de estilo + piel + bordado + suela).</li>
+                    <li><strong>Desglose por Punto (Talla) y Punto Estrella</strong>: En cada producto del <strong>Top 10</strong> puedes ver su posición, porcentaje de participación y barra comparativa, además de su <strong>★ Pto Líder</strong> y la cuadrícula de pares y porcentaje por numeración (<code>PTO</code>) para saber exactamente qué corridas tienen mayor demanda.</li>
+                </ul>
+            </div>
+
+            <!-- Asistente IA -->
+            <div class="bg-white p-4 border-l-4 border-[#38bdf8] shadow-sm rounded-sm space-y-2">
+                <div class="flex items-center justify-between border-b border-[#cbd5e1] pb-1.5">
+                    <span class="font-black text-sm uppercase text-[#0b192c]">{{ num_prod + 1 }}. 🤖 Asistente IA de Planta</span>
+                    <a href="/asistente" class="text-[10px] font-black uppercase px-2.5 py-1 bg-[#0b192c] text-[#38bdf8] rounded-sm hover:bg-[#38bdf8] hover:text-[#0b192c] transition">Ir al módulo ➔</a>
+                </div>
+                <p class="text-gray-700 font-medium">Chat inteligente conectado en tiempo real a la operación de la fábrica (solo lectura, sin modificar datos):</p>
+                <ul class="list-disc list-inside text-gray-700 space-y-1 font-medium">
+                    <li><strong>Preguntas Rápidas con un Clic</strong>: Presiona cualquiera de los botones sugeridos arriba del chat (<em>Lotes estancados +2 días</em>, <em>Top 5 clientes por pares</em>, <em>Pares por departamento</em>, <em>Producto más vendido</em>{% if request.state.user and request.state.user.es_admin %} o <em>Clientes con saldo pendiente</em>{% endif %}) para consultar de inmediato sin escribir.</li>
+                    <li><strong>Consultas Libres en Lenguaje Natural</strong>: Escribe preguntas directas como <em>"¿Dónde está el lote 2601-1?"</em>, <em>"¿Cuántos lotes hay en pespunte?"</em>, <em>"¿Quién produjo más pares esta semana?"</em>{% if request.state.user and request.state.user.es_admin %}, <em>"¿Cuánto saldo pendiente tiene tal cliente?"</em> o <em>"¿Qué abonos han caído este mes?"</em>{% endif %} y pulsa <strong>Consultar →</strong>.</li>
+                    <li><strong>Respuestas Ejecutivas y Tablas de Registros</strong>: El asistente entrega un resumen concreto con cifras y nombres clave, acompañado de una tabla de resultados (hasta <code>20</code> registros visibles en pantalla) cuando la pregunta devuelve un listado.</li>
+                    <li><strong>Modo Solo Lectura y Reinicio de Chat</strong>: El asistente opera exclusivamente en modo consulta de lectura, sin modificar registros en el sistema. Usa el botón superior <strong>Limpiar Chat</strong> cuando desees iniciar una conversación nueva.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="bg-white px-5 py-3 border-t border-[#cbd5e1] flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-gray-500">¿Tienes alguna duda adicional? Usa el apartado 1. Reportar o 3. Contacto</span>
+            <button type="button" onclick="cerrarModalesSoporte()"
+                    class="px-5 py-2 text-xs font-black uppercase tracking-wider bg-[#0b192c] text-[#38bdf8] hover:bg-[#38bdf8] hover:text-[#0b192c] rounded-sm transition">
+                Entendido
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const btnSoporte = document.getElementById('boton-menu-soporte');
+        const menuSoporte = document.getElementById('menu-desplegable-soporte');
+
+        if (btnSoporte && menuSoporte) {
+            btnSoporte.addEventListener('click', (e) => {
+                e.stopPropagation();
+                menuSoporte.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!btnSoporte.contains(e.target) && !menuSoporte.contains(e.target)) {
+                    menuSoporte.classList.add('hidden');
+                }
+            });
+        }
+    })();
+
+    window.arbgBloquearScrollFondo = function() {
+        if (document.body.dataset.arbgScrollLocked === '1') return;
+        const scrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+        const scrollbarGap = Math.max(window.innerWidth - document.documentElement.clientWidth, 0);
+        document.body.dataset.arbgScrollLocked = '1';
+        document.body.dataset.arbgScrollY = String(scrollY);
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${scrollY}px`;
+        document.body.style.left = '0';
+        document.body.style.right = '0';
+        document.body.style.width = '100%';
+        if (scrollbarGap > 0) {
+            document.body.style.paddingRight = `${scrollbarGap}px`;
+        }
+    };
+
+    window.arbgLiberarScrollFondo = function() {
+        const modales = [
+            'modal-remision',
+            'modal-detalle-semana',
+            'modal-soporte-reportar',
+            'modal-soporte-actualizaciones',
+            'modal-soporte-contacto',
+            'modal-soporte-manual'
+        ];
+        const hayOtroAbierto = modales.some(id => {
+            const el = document.getElementById(id);
+            return el && !el.classList.contains('hidden');
+        });
+        if (hayOtroAbierto || document.body.dataset.arbgScrollLocked !== '1') return;
+
+        const scrollY = parseInt(document.body.dataset.arbgScrollY || '0', 10) || 0;
+        delete document.body.dataset.arbgScrollLocked;
+        delete document.body.dataset.arbgScrollY;
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.left = '';
+        document.body.style.right = '';
+        document.body.style.width = '';
+        document.body.style.paddingRight = '';
+        window.scrollTo(0, scrollY);
+    };
+
+    function abrirModalSoporte(tipo) {
+        const menuSoporte = document.getElementById('menu-desplegable-soporte');
+        if (menuSoporte) menuSoporte.classList.add('hidden');
+
+        cerrarModalesSoporte();
+        if (tipo === 'reportar') {
+            const inputModulo = document.getElementById('rep-modulo');
+            if (inputModulo && !inputModulo.value) {
+                inputModulo.value = document.title.replace('CALZADO ARBG | ', '') + ' (' + window.location.pathname + ')';
+            }
+            document.getElementById('modal-soporte-reportar').classList.remove('hidden');
+        } else if (tipo === 'actualizaciones') {
+            document.getElementById('modal-soporte-actualizaciones').classList.remove('hidden');
+        } else if (tipo === 'contacto') {
+            document.getElementById('modal-soporte-contacto').classList.remove('hidden');
+        } else if (tipo === 'manual') {
+            document.getElementById('modal-soporte-manual').classList.remove('hidden');
+        }
+        window.arbgBloquearScrollFondo();
+    }
+
+    function cerrarModalesSoporte() {
+        ['modal-soporte-reportar', 'modal-soporte-actualizaciones', 'modal-soporte-contacto', 'modal-soporte-manual'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        });
+        window.arbgLiberarScrollFondo();
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            const haySoporteAbierto = ['modal-soporte-reportar', 'modal-soporte-actualizaciones', 'modal-soporte-contacto', 'modal-soporte-manual']
+                .some(id => {
+                    const el = document.getElementById(id);
+                    return el && !el.classList.contains('hidden');
+                });
+            if (haySoporteAbierto) cerrarModalesSoporte();
+        }
+    });
+
+    async function enviarReporteSistema(e) {
+        e.preventDefault();
+        const btn = document.getElementById('btn-enviar-reporte');
+        const alerta = document.getElementById('rep-alerta');
+        const tipo = document.getElementById('rep-tipo').value;
+        const modulo = document.getElementById('rep-modulo').value;
+        const usuario = document.getElementById('rep-usuario').value;
+        const mensaje = document.getElementById('rep-mensaje').value;
+
+        btn.disabled = true;
+        btn.textContent = 'ENVIANDO...';
+        alerta.classList.add('hidden');
+
+        try {
+            // 1. Guardar en el servidor y enviar desde backend
+            const resp = await fetch('/api/reportar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tipo, modulo, usuario, mensaje })
+            });
+            const data = await resp.json();
+
+            // Registro almacenado localmente en la base de datos
+
+            if (data.exito) {
+                alerta.className = 'p-3 rounded-sm text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300';
+                alerta.textContent = '✅ ' + data.mensaje;
+                alerta.classList.remove('hidden');
+                document.getElementById('rep-mensaje').value = '';
+            } else {
+                alerta.className = 'p-3 rounded-sm text-xs font-bold bg-red-50 text-red-800 border border-red-300';
+                alerta.textContent = '❌ ' + (data.mensaje || 'Error al registrar el reporte.');
+                alerta.classList.remove('hidden');
+            }
+        } catch (err) {
+            alerta.className = 'p-3 rounded-sm text-xs font-bold bg-red-50 text-red-800 border border-red-300';
+            alerta.textContent = '❌ Error de conexión al enviar el reporte.';
+            alerta.classList.remove('hidden');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Enviar Reporte ➔';
+        }
+    }
+
+    async function verReportesGuardados() {
+        const cont = document.getElementById('contenedor-historial-reportes');
+        const lista = document.getElementById('lista-historial-reportes');
+        if (!cont.classList.contains('hidden')) {
+            cont.classList.add('hidden');
+            return;
+        }
+        cont.classList.remove('hidden');
+        lista.innerHTML = '<p class="text-gray-400">Cargando reportes...</p>';
+        try {
+            const r = await fetch('/api/reportes');
+            const d = await r.json();
+            if (!d.reportes || d.reportes.length === 0) {
+                lista.innerHTML = '<p class="text-gray-400 uppercase font-bold text-[10px]">No hay reportes registrados todavía.</p>';
+                return;
+            }
+            lista.innerHTML = d.reportes.slice(0, 15).map(rep => `
+                <div class="bg-white p-2.5 border border-[#cbd5e1] rounded-sm">
+                    <div class="flex justify-between font-black text-[10px] uppercase text-[#1e3a5f]">
+                        <span>${rep.tipo} · ${rep.modulo}</span>
+                        <span>${rep.fecha}</span>
+                    </div>
+                    <p class="text-xs text-[#0b192c] mt-1 font-medium">${rep.mensaje}</p>
+                </div>
+            `).join('');
+        } catch (_) {
+            lista.innerHTML = '<p class="text-red-600 text-[10px] font-bold">No se pudo cargar el historial.</p>';
+        }
+    }
+
+    // Respaldar la sesión activa en el almacenamiento local del dispositivo
+    (function guardarSesionEnDispositivo() {
+        const match = document.cookie.match(/(?:^|;\s*)arbg_session=([^;]+)/);
+        if (match && match[1]) {
+            try {
+                localStorage.setItem('arbg_saved_session', decodeURIComponent(match[1]));
+            } catch (_) {}
+        }
+    })();
+
+    // Actualizar automáticamente el icono de la pestaña según el tema claro/oscuro en PC
+    // y garantizar que en teléfonos el acceso directo siempre use el logo oscuro sobre fondo claro
+    (function configurarFaviconAdaptativo() {
+        const esMovil = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+
+        if (!document.querySelector('link[rel="apple-touch-icon"]')) {
+            const touchLink = document.createElement('link');
+            touchLink.rel = 'apple-touch-icon';
+            touchLink.sizes = '180x180';
+            touchLink.href = '/apple-touch-icon.png?v=arbg2';
+            document.head.appendChild(touchLink);
+        }
+        if (!document.querySelector('link[rel="manifest"]')) {
+            const manifestLink = document.createElement('link');
+            manifestLink.rel = 'manifest';
+            manifestLink.href = '/manifest.json?v=arbg2';
+            document.head.appendChild(manifestLink);
+        }
+
+        if (esMovil) {
+            // En teléfono eliminamos el icono blanco transparente para que el acceso directo
+            // en pantalla principal nunca se vea blanco sobre blanco
+            document.querySelectorAll('link[href*="favicon-dark"]').forEach(el => el.remove());
+            let mobileIcon = document.getElementById('arbg-favicon-dinamico');
+            if (!mobileIcon) {
+                mobileIcon = document.createElement('link');
+                mobileIcon.id = 'arbg-favicon-dinamico';
+                mobileIcon.rel = 'icon';
+                mobileIcon.type = 'image/png';
+                mobileIcon.sizes = '192x192';
+                document.head.appendChild(mobileIcon);
+            }
+            mobileIcon.href = '/icon-192.png?v=arbg2';
+            return;
+        }
+
+        function aplicarFavicon() {
+            const esOscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const href = esOscuro ? '/favicon-dark.png?v=arbg2' : '/favicon-light.png?v=arbg2';
+            document.querySelectorAll('link[rel*="icon"]:not(#arbg-favicon-dinamico)').forEach(el => el.remove());
+            let link = document.getElementById('arbg-favicon-dinamico');
+            if (!link) {
+                link = document.createElement('link');
+                link.id = 'arbg-favicon-dinamico';
+                link.rel = 'icon';
+                link.type = 'image/png';
+                link.sizes = '32x32';
+                document.head.appendChild(link);
+            }
+            link.href = href;
+        }
+        aplicarFavicon();
+        if (window.matchMedia) {
+            const mq = window.matchMedia('(prefers-color-scheme: dark)');
+            if (mq.addEventListener) {
+                mq.addEventListener('change', aplicarFavicon);
+            } else if (mq.addListener) {
+                mq.addListener(aplicarFavicon);
+            }
+        }
+    })();
+
+    // Navegación atrás global para modo Aplicación (PWA standalone) y móvil/PC
+    (function inicializarBotonRegresarGlobal() {
+        const KEY_STACK = 'arbg_nav_history';
+        const KEY_BACKING = 'arbg_nav_backing';
+        const pathname = window.location.pathname || '/';
+        const fullUrl = pathname + (window.location.search || '');
+
+        function cargarStack() {
+            try {
+                const raw = sessionStorage.getItem(KEY_STACK);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function guardarStack(arr) {
+            try {
+                sessionStorage.setItem(KEY_STACK, JSON.stringify(arr.slice(-30)));
+            } catch (_) {}
+        }
+
+        function obtenerFallback(p) {
+            if (p.startsWith('/cliente/')) return '/clientes';
+            if (p.startsWith('/trabajador/')) return '/trabajadores';
+            if (p.startsWith('/lote/')) return '/avances';
+            return '/';
+        }
+
+        let stack = cargarStack();
+        const veniaDeBack = sessionStorage.getItem(KEY_BACKING) === '1';
+        try { sessionStorage.removeItem(KEY_BACKING); } catch (_) {}
+
+        if (pathname === '/') {
+            stack = ['/'];
+        } else if (pathname !== '/login' && pathname !== '/logout') {
+            if (!veniaDeBack) {
+                if (stack.length === 0) {
+                    const fb = obtenerFallback(pathname);
+                    if (fb !== pathname) stack.push(fb);
+                }
+                const prevUrl = stack[stack.length - 1] || '';
+                const prevPath = prevUrl.split('?')[0];
+                const idxExistente = stack.indexOf(fullUrl);
+                if (idxExistente !== -1) {
+                    // Si el usuario regresó mediante un enlace interno a un paso anterior, recortar historial
+                    stack = stack.slice(0, idxExistente + 1);
+                } else if (
+                    prevPath === pathname
+                    && !fullUrl.includes('cliente_id=')
+                    && !prevUrl.includes('cliente_id=')
+                    && !fullUrl.includes('filtro=')
+                    && !prevUrl.includes('filtro=')
+                ) {
+                    // Cambios de filtros dentro del mismo módulo: mantener 1 paso atrás hacia la vista previa
+                    stack[stack.length - 1] = fullUrl;
+                } else {
+                    stack.push(fullUrl);
+                }
+            } else {
+                const idxActual = stack.lastIndexOf(fullUrl);
+                if (idxActual !== -1) {
+                    stack = stack.slice(0, idxActual + 1);
+                } else if (stack[stack.length - 1] !== fullUrl) {
+                    stack.push(fullUrl);
+                }
+            }
+        }
+        guardarStack(stack);
+
+        window.arbgRegresarAtras = function(fallbackUrl) {
+            const p = window.location.pathname || '/';
+            const cur = cargarStack();
+            if (cur.length > 1) {
+                cur.pop();
+                const destino = cur[cur.length - 1];
+                guardarStack(cur);
+                try { sessionStorage.setItem(KEY_BACKING, '1'); } catch (_) {}
+                if (destino && destino !== (p + (window.location.search || ''))) {
+                    window.location.href = destino;
+                    return;
+                }
+            }
+            if (fallbackUrl) {
+                try { sessionStorage.setItem(KEY_BACKING, '1'); } catch (_) {}
+                window.location.href = fallbackUrl;
+                return;
+            }
+            const fb = obtenerFallback(p);
+            if (window.history.length > 1 && document.referrer && document.referrer.startsWith(window.location.origin) && !document.referrer.includes('/login')) {
+                try { sessionStorage.setItem(KEY_BACKING, '1'); } catch (_) {}
+                window.history.back();
+                return;
+            }
+            window.location.href = fb;
+        };
+
+        // Insertar botón Atrás en el encabezado de todas las subpáginas (sin afectar Panel Principal ni duplicar en detalle_lote)
+        if (pathname !== '/' && !pathname.startsWith('/lote/') && !pathname.startsWith('/login')) {
+            const header = document.querySelector('header');
+            const btnMenu = document.getElementById('boton-menu');
+            if (header && btnMenu && !document.getElementById('arbg-btn-regresar')) {
+                header.classList.remove('px-6');
+                header.classList.add('px-3', 'sm:px-6');
+
+                const btnBack = document.createElement('button');
+                btnBack.id = 'arbg-btn-regresar';
+                btnBack.type = 'button';
+                btnBack.title = 'Regresar atrás';
+                btnBack.setAttribute('aria-label', 'Regresar atrás');
+                btnBack.className = 'ml-1.5 sm:ml-2.5 flex items-center justify-center sm:gap-1.5 p-1.5 px-2 sm:px-3 sm:py-1.5 rounded-sm bg-[#122640] border border-[#38bdf8]/60 text-[#f1f5f9] hover:bg-[#1e3a5f] hover:border-[#38bdf8] hover:text-[#38bdf8] transition shadow-md focus:outline-none shrink-0';
+                btnBack.innerHTML = `
+                    <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#38bdf8] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                    <span class="hidden sm:inline text-xs font-black uppercase tracking-widest">Atrás</span>
+                `;
+                btnBack.addEventListener('click', () => window.arbgRegresarAtras());
+                btnMenu.insertAdjacentElement('afterend', btnBack);
+            }
+        }
+    })();
+</script>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALZADO ARBG | Detalle de Lote</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-light.png?v=arbg2" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-dark.png?v=arbg2" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=arbg2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=arbg2">
+    <link rel="manifest" href="/manifest.json?v=arbg2">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#f1f5f9] text-[#0b192c] flex flex-col min-h-screen font-sans">
+
+    <!-- Header Estandarizado -->
+    <header class="bg-[#0b192c] text-[#f1f5f9] h-16 flex items-center px-3 sm:px-6 shadow-2xl border-b-2 border-[#1e3a5f] relative z-20">
+        <a id="arbg-btn-regresar-lote"
+           href="{% if origen_atrasados %}/avances?filtro=atrasados{% elif cliente_retorno and detalle.idpedido and detalle.idpedido != 'N/A' %}/avances?q={{ detalle.idpedido }}&cliente_id={{ cliente_retorno.id }}{% else %}/avances{% endif %}"
+           {% if not origen_atrasados and not (cliente_retorno and detalle.idpedido and detalle.idpedido != 'N/A') %}onclick="if (window.arbgRegresarAtras) { event.preventDefault(); window.arbgRegresarAtras(this.href); }"{% endif %}
+           title="Regresar atrás"
+           class="flex items-center justify-center sm:gap-1.5 p-1.5 px-2 sm:px-3 sm:py-1.5 rounded-sm bg-[#122640] border border-[#38bdf8]/60 text-[#f1f5f9] hover:bg-[#1e3a5f] hover:border-[#38bdf8] hover:text-[#38bdf8] transition shadow-md shrink-0">
+            <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#38bdf8] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+            <span class="hidden sm:inline text-xs font-black uppercase tracking-widest">Atrás</span>
+        </a>
+        <div class="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2 text-center">
+            <h1 class="text-sm sm:text-xl font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] text-white">
+                {% if detalle.es_asignado %}
+                LOTE <span class="text-[#38bdf8]">{{ detalle.display_id }}</span>
+                {% else %}
+                <span class="text-amber-400">SIN ASIGNAR</span> <span class="text-xs sm:text-sm text-gray-300">({{ detalle.idproductopedido }})</span>
+                {% endif %}
+            </h1>
+        </div>
+
+        {% include "_menu_soporte.html" %}
+    </header>
+
+    <main class="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        
+        {% if origen_atrasados %}
+        <!-- BARRA DE RETORNO A LOTES ATRASADOS (FECHAS CRÍTICAS) -->
+        <div class="bg-white p-3.5 sm:p-4 shadow-md border-l-4 border-amber-600 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-amber-700 block">
+                    ⚠️ Consulta desde Fechas Críticas
+                </span>
+                <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-[#0b192c]">
+                    Salida Estimada: {{ detalle.fecha_entrega }}
+                </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="/avances?filtro=atrasados"
+                   class="inline-flex items-center bg-[#0b192c] text-[#38bdf8] px-3.5 py-2 text-xs font-black uppercase tracking-wider hover:bg-[#38bdf8] hover:text-[#0b192c] transition rounded-sm shadow-sm">
+                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Volver a Lotes Atrasados
+                </a>
+                <a href="/"
+                   class="inline-flex items-center bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1] px-3 py-2 text-xs font-black uppercase tracking-wider hover:border-[#38bdf8] transition rounded-sm">
+                    Panel Principal
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if cliente_retorno %}
+        <!-- BARRA DE RETORNO A LOS AVANCES DEL PEDIDO -->
+        <div class="bg-white p-3.5 sm:p-4 shadow-md border-l-4 border-[#0b192c] mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-gray-500 block">
+                    Trazabilidad de Pedido {{ detalle.idpedido }}
+                </span>
+                <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-[#0b192c]">
+                    Cliente: {{ cliente_retorno.nombre }}
+                </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="/avances?q={{ detalle.idpedido }}&cliente_id={{ cliente_retorno.id }}"
+                   class="inline-flex items-center bg-[#0b192c] text-[#38bdf8] px-3.5 py-2 text-xs font-black uppercase tracking-wider hover:bg-[#38bdf8] hover:text-[#0b192c] transition rounded-sm shadow-sm">
+                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Volver a los Avances
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- BANNER DE ORDEN SIN ASIGNAR -->
+        {% if not detalle.es_asignado %}
+        <div class="mb-6 bg-amber-50 border-l-4 border-amber-500 p-4 rounded-sm shadow-md flex items-start gap-3">
+            <span class="text-2xl">⏳</span>
+            <div>
+                <p class="text-xs sm:text-sm font-black text-amber-900 uppercase">Orden pendiente de asignar programa y lote</p>
+                <p class="text-xs text-amber-800 mt-0.5">
+                    Este producto forma parte del pedido <strong>{{ detalle.idpedido }}</strong> (Identificador: <span class="font-mono font-bold">{{ detalle.idproductopedido }}</span>). Se encuentra en estado <strong>{{ detalle.proceso }}</strong> y se visualizará en la línea de producción una vez que se le asigne número de programa y lote.
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- TARJETA 1: PROGRESO DE FABRICACIÓN (Semáforo) -->
+        <div class="bg-white shadow-xl border-t-4 border-[#38bdf8] p-4 sm:p-8 mb-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+                <!-- Título principal -->
+                <div class="flex items-center gap-3">
+                    <div class="w-1.5 sm:w-2 h-6 sm:h-8 bg-[#38bdf8]"></div>
+                    <h2 class="text-lg sm:text-2xl font-black text-[#0b192c] uppercase tracking-[0.2em]">
+                        Progreso de Fabricación
+                    </h2>
+                </div>
+                <!-- Etiquetas de días totales en proceso y meta estándar -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+                    <div class="px-4 py-2 border-l-4 {% if detalle.dias_proc_num >= 0 %}{{ detalle.color_dias_proceso }}{% else %}bg-[#f8fafc] border-[#cbd5e1] text-gray-500{% endif %} text-left sm:text-right">
+                        <span class="text-[10px] sm:text-xs font-black uppercase tracking-widest block opacity-80">Días Totales en Proceso</span>
+                        <span class="text-xs sm:text-sm font-black uppercase tracking-wider block">{{ detalle.dias_proc_largo }}</span>
+                        {% if detalle.dias_proc_sub %}
+                        <span class="text-[9px] font-bold uppercase opacity-75 block">{{ detalle.dias_proc_sub }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="bg-[#f8fafc] px-4 py-2 border-l-4 border-[#0b192c] text-left sm:text-right">
+                        <span class="text-[10px] sm:text-xs font-black text-gray-500 uppercase tracking-widest block">Estándar ARBG</span>
+                        <span class="text-xs sm:text-sm font-bold text-[#0b192c]">META: <span class="text-[#38bdf8]">2 DÍAS</span> / ÁREA</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Gráfica de Semáforo con barras -->
+            <div class="flex flex-col gap-5 mt-4">
+                {% for d in grafica %}
+                <div class="flex items-center justify-between group">
+                    <!-- Nombre del depto -->
+                    <div class="w-1/4 sm:w-1/5">
+                        <span class="text-[10px] sm:text-sm font-black text-gray-400 uppercase tracking-widest group-hover:text-[#0b192c] transition-colors">{{ d.nombre }}</span>
+                    </div>
+                    <!-- Barra visual -->
+                    <div class="flex-1 px-2 sm:px-4">
+                        <div class="h-3 sm:h-4 w-full bg-gray-100 relative overflow-hidden rounded-sm">
+                            <div class="absolute top-0 left-0 h-full w-full {{ d.color_barra }} transform origin-left transition-transform duration-1000"></div>
+                        </div>
+                    </div>
+                    <!-- Estado y Fecha -->
+                    <div class="w-1/3 sm:w-1/4 text-right">
+                        <span class="text-[10px] sm:text-xs font-black uppercase {{ d.color_texto }} block whitespace-nowrap">{{ d.estado }}</span>
+                        {% if d.fecha %}
+                        <span class="text-[9px] sm:text-[10px] font-bold text-gray-500 block">{{ d.fecha }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- TARJETA 2: TIEMPOS DE PRODUCCIÓN -->
+        <div class="bg-white shadow-xl border-t-4 border-[#0b192c] p-4 sm:p-8 mb-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-1.5 sm:w-2 h-6 sm:h-8 bg-[#0b192c]"></div>
+                <h2 class="text-lg sm:text-2xl font-black text-[#0b192c] uppercase tracking-[0.2em]">
+                    Tiempos de Producción
+                </h2>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="border border-[#cbd5e1] p-4">
+                    <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Inició a Producir</span>
+                    <span class="text-sm font-bold text-[#0b192c]">{{ detalle.fecha_inicio }}</span>
+                </div>
+                <div class="border border-[#cbd5e1] p-4">
+                    <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Salida Estimada</span>
+                    <span class="text-sm font-bold text-[#0b192c]">{{ detalle.fecha_entrega }}</span>
+                </div>
+                <div class="border border-[#cbd5e1] p-4 {% if detalle.fecha_salida != 'Pendiente' and detalle.fecha_salida != 'Cancelado' %}bg-green-50 border-green-200{% endif %}">
+                    <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Salida Real de Fábrica</span>
+                    <span class="text-sm font-black uppercase tracking-widest {% if detalle.fecha_salida != 'Pendiente' and detalle.fecha_salida != 'Cancelado' %}text-green-600{% else %}text-[#38bdf8]{% endif %}">
+                        {{ detalle.fecha_salida }}
+                    </span>
+                </div>
+                <div class="border p-4 {% if detalle.dias_proc_num >= 0 %}{{ detalle.color_dias_proceso }}{% else %}border-[#cbd5e1]{% endif %}">
+                    <span class="text-[10px] font-black uppercase tracking-widest block mb-1 {% if detalle.dias_proc_num < 0 %}text-gray-400{% else %}opacity-80{% endif %}">Días Totales en Proceso</span>
+                    <span class="text-sm font-black uppercase tracking-wider block">{{ detalle.dias_proc_largo }}</span>
+                    {% if detalle.dias_proc_sub %}
+                    <span class="text-[10px] font-bold uppercase opacity-75 block mt-0.5">{{ detalle.dias_proc_sub }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- TARJETA 3: ESPECIFICACIONES -->
+        <div class="bg-white shadow-xl border-t-4 border-[#0b192c] p-4 sm:p-8 mb-8">
+            <h2 class="text-lg sm:text-xl font-black text-[#0b192c] uppercase tracking-[0.2em] border-l-8 border-[#38bdf8] pl-4 mb-6">Especificaciones</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                <div class="bg-gray-50 p-4 border border-[#cbd5e1]">
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Cliente</p>
+                    <p class="font-bold text-[#0b192c] text-sm">{{ detalle.cliente }}</p>
+                </div>
+                <div class="bg-gray-50 p-4 border border-[#cbd5e1]">
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Pedido</p>
+                    <p class="font-bold text-[#0b192c] text-sm">{{ detalle.idpedido }}</p>
+                </div>
+                <div class="bg-gray-50 p-4 border border-[#cbd5e1]">
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Estado del Producto</p>
+                    <span class="inline-block px-2.5 py-1 text-xs font-black uppercase rounded-sm {{ detalle.color_estado }}">
+                        {{ detalle.proceso }}
+                    </span>
+                </div>
+                <div class="bg-gray-50 p-4 border border-[#cbd5e1] lg:col-span-1">
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Estilo</p>
+                    <p class="font-bold text-[#0b192c] text-sm">{{ detalle.estilo }}</p>
+                </div>
+                <div class="bg-gray-50 p-4 border border-[#cbd5e1]">
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Pares de este Lote</p>
+                    <p class="font-black text-lg text-[#38bdf8]">{{ detalle.total_pares }} <span class="text-xs text-gray-500 font-bold">PRS</span></p>
+                </div>
+                <div class="bg-gray-50 p-4 border border-[#cbd5e1]">
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Pares Totales del Pedido</p>
+                    <p class="font-black text-lg text-[#0b192c]">{{ detalle.pares_pedido }} <span class="text-xs text-gray-500 font-bold">PRS</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TARJETA 4: CURVA DE NUMERACIÓN POR PUNTO DEL LOTE -->
+        <div class="bg-white shadow-xl border-t-4 border-[#38bdf8] p-4 sm:p-8 mb-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 border-b border-[#cbd5e1] pb-4 gap-2">
+                <h2 class="text-lg sm:text-xl font-black text-[#0b192c] uppercase tracking-[0.2em] border-l-8 border-[#0b192c] pl-4">Numeración por Punto</h2>
+                <div class="flex items-center gap-4">
+                    <p class="text-xs sm:text-sm font-black text-gray-500 uppercase tracking-widest">
+                        Total Lote: <span class="text-lg sm:text-xl text-[#38bdf8]">{{ detalle.total_pares }}</span> PRS
+                    </p>
+                    <span class="text-gray-300">|</span>
+                    <p class="text-xs sm:text-sm font-black text-gray-500 uppercase tracking-widest">
+                        Total Pedido: <span class="text-lg sm:text-xl text-[#0b192c]">{{ detalle.pares_pedido }}</span> PRS
+                    </p>
+                </div>
+            </div>
+            
+            <!-- VISTA HORIZONTAL PARA DESKTOP / TABLET -->
+            <div class="hidden sm:block overflow-x-auto">
+                <table class="w-full text-center border border-[#cbd5e1]">
+                    <thead>
+                        <tr class="bg-[#0b192c] text-[#38bdf8]">
+                            <th class="p-2 sm:p-3 border-r border-[#1e3a5f] font-black text-[10px] sm:text-xs">TALLA</th>
+                            {% for talla, cantidad in detalle.numeracion.items() %}
+                            <th class="p-2 sm:p-3 border-r border-[#1e3a5f] font-bold text-xs sm:text-base whitespace-nowrap">{{ talla }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="bg-white text-[#0b192c]">
+                            <td class="p-2 sm:p-3 border-r border-[#cbd5e1] font-black text-[10px] sm:text-xs bg-gray-50">PARES</td>
+                            {% for talla, cantidad in detalle.numeracion.items() %}
+                            <td class="p-2 sm:p-3 border-r border-[#cbd5e1] font-black text-sm sm:text-lg whitespace-nowrap {% if cantidad > 0 %}text-[#0b192c]{% else %}text-gray-300{% endif %}">{{ cantidad }}</td>
+                            {% endfor %}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- VISTA DE TABLA ADAPTADA PARA CELULAR (Mismo diseño de fábrica, sin deslizamiento horizontal) -->
+            <div class="sm:hidden flex flex-col gap-3">
+                {% for chunk in detalle.numeracion_chunks %}
+                <div class="border border-[#cbd5e1] rounded-sm overflow-hidden shadow-sm">
+                    <table class="w-full table-fixed text-center">
+                        <thead>
+                            <tr class="bg-[#0b192c] text-[#38bdf8]">
+                                <th class="w-14 py-2 border-r border-[#1e3a5f] font-black text-[10px] tracking-wider uppercase">TALLA</th>
+                                {% for talla, cantidad in chunk %}
+                                <th class="py-2 border-r border-[#1e3a5f] font-bold text-xs">{{ talla }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white text-[#0b192c]">
+                                <td class="w-14 py-2 border-r border-[#cbd5e1] font-black text-[10px] bg-gray-50 tracking-wider uppercase">PARES</td>
+                                {% for talla, cantidad in chunk %}
+                                <td class="py-2 border-r border-[#cbd5e1] font-black text-xs sm:text-sm {% if cantidad > 0 %}text-[#0b192c]{% else %}text-gray-300{% endif %}">{{ cantidad }}</td>
+                                {% endfor %}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- TARJETA 5: PRODUCTOS DEL PEDIDO (DE ESTE CLIENTE) -->
+        {% if productos_pedido and productos_pedido|length > 0 %}
+        <div class="bg-white shadow-xl border-t-4 border-[#0b192c] p-4 sm:p-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 border-b border-[#cbd5e1] pb-4 gap-2">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-[#0b192c] uppercase tracking-[0.2em] border-l-8 border-[#38bdf8] pl-4">
+                        Productos del Pedido ({{ detalle.idpedido }})
+                    </h2>
+                    <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider pl-6 mt-1">
+                        Cliente: {{ detalle.cliente }}
+                    </p>
+                </div>
+                <p class="text-xs sm:text-sm font-black text-gray-500 uppercase tracking-widest">
+                    Total Pedido: <span class="text-xl sm:text-2xl text-[#38bdf8]">{{ detalle.pares_pedido }}</span> PRS
+                </p>
+            </div>
+            
+            <!-- VISTA DE TABLA PARA DESKTOP (Sin deslizamiento horizontal) -->
+            <div class="hidden sm:block w-full">
+                <table class="w-full table-fixed text-left border-collapse">
+                    <thead>
+                        <tr class="bg-[#0b192c] text-[#38bdf8] text-[10px] sm:text-xs uppercase tracking-widest">
+                            <th class="p-3 w-[18%]">Lote</th>
+                            <th class="p-3 w-[44%]">Estilo / Descripción</th>
+                            <th class="p-3 text-center w-[12%]">Pares</th>
+                            <th class="p-3 text-center w-[16%]">Estado</th>
+                            <th class="p-3 text-right w-[10%]">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-xs sm:text-sm font-medium text-[#0b192c]">
+                        {% for prod in productos_pedido %}
+                        <tr class="border-b border-[#cbd5e1] transition-colors {% if prod.es_actual %}bg-[#f8fafc] font-bold{% else %}hover:bg-[#f8fafc]{% endif %}">
+                            <td class="p-3 font-black whitespace-nowrap">
+                                {% if prod.es_asignado %}
+                                    <span>{{ prod.display_id }}</span>
+                                    {% if prod.es_actual %}
+                                    <span class="ml-1 text-[9px] bg-[#38bdf8] text-[#0b192c] px-1.5 py-0.5 rounded-sm uppercase">Actual</span>
+                                    {% endif %}
+                                    <span class="text-[9px] text-gray-400 font-mono block truncate">{{ prod.idproductopedido }}</span>
+                                {% else %}
+                                    <span class="inline-block text-[9px] font-black uppercase text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-sm">Sin Asignar</span>
+                                    {% if prod.es_actual %}
+                                    <span class="ml-1 text-[9px] bg-[#38bdf8] text-[#0b192c] px-1.5 py-0.5 rounded-sm uppercase">Actual</span>
+                                    {% endif %}
+                                    <span class="text-[9px] text-gray-400 font-mono block truncate">{{ prod.idproductopedido }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-3 break-words whitespace-normal leading-snug">{{ prod.estilo }}</td>
+                            <td class="p-3 text-center font-black text-[#38bdf8] whitespace-nowrap">{{ prod.cantidad }} <span class="text-[10px] text-gray-500 font-bold">prs</span></td>
+                            <td class="p-3 text-center whitespace-nowrap">
+                                <span class="inline-block px-2 py-0.5 text-[9px] sm:text-[10px] font-black uppercase rounded-sm {{ prod.color_estado }}">
+                                    {{ prod.proceso }}
+                                </span>
+                            </td>
+                            <td class="p-3 text-right whitespace-nowrap">
+                                {% if not prod.es_actual %}
+                                <a href="/lote/{{ prod.lote_id }}{% if cliente_retorno %}?cliente_id={{ cliente_retorno.id }}{% elif origen_atrasados %}?origen=atrasados{% endif %}" class="inline-block bg-[#cbd5e1] text-[#0b192c] px-2 py-1 text-[9px] sm:text-[10px] font-black uppercase rounded-sm hover:bg-[#38bdf8] transition-colors">Ver ➔</a>
+                                {% else %}
+                                <span class="text-[9px] sm:text-[10px] font-black text-gray-400 uppercase">Viendo</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- VISTA DE TARJETAS PARA CELULAR (Sin scroll horizontal) -->
+            <div class="sm:hidden space-y-3">
+                {% for prod in productos_pedido %}
+                <div class="border border-[#cbd5e1] p-3.5 {% if prod.es_actual %}bg-[#f8fafc] border-[#38bdf8]{% else %}bg-[#f1f5f9]{% endif %} rounded-sm shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="font-black text-xs text-[#0b192c] uppercase">
+                            {% if prod.es_asignado %}
+                                Lote: {{ prod.display_id }}
+                                <span class="text-[9px] text-gray-400 font-mono">({{ prod.idproductopedido }})</span>
+                            {% else %}
+                                <span class="text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-sm text-[9px] font-black">Sin Asignar</span>
+                                <span class="text-[9px] text-gray-400 font-mono">({{ prod.idproductopedido }})</span>
+                            {% endif %}
+                            {% if prod.es_actual %}
+                            <span class="ml-1 text-[8px] bg-[#38bdf8] text-[#0b192c] px-1 py-0.5 rounded-sm uppercase">Actual</span>
+                            {% endif %}
+                        </span>
+                        <span class="inline-block px-2 py-0.5 text-[9px] font-black uppercase rounded-sm {{ prod.color_estado }}">
+                            {{ prod.proceso }}
+                        </span>
+                    </div>
+
+                    <div class="text-xs font-semibold text-[#1e3a5f] uppercase mb-2">
+                        {{ prod.estilo }}
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-[#cbd5e1]">
+                        <span class="font-black text-xs text-[#38bdf8]">
+                            {{ prod.cantidad }} <span class="text-[10px] text-gray-500 font-bold uppercase">pares</span>
+                        </span>
+                        {% if not prod.es_actual %}
+                        <a href="/lote/{{ prod.lote_id }}{% if cliente_retorno %}?cliente_id={{ cliente_retorno.id }}{% elif origen_atrasados %}?origen=atrasados{% endif %}" class="bg-[#0b192c] text-[#38bdf8] px-2.5 py-1 text-[10px] font-black uppercase rounded-sm">
+                            Ver ➔
+                        </a>
+                        {% else %}
+                        <span class="text-[9px] font-black text-gray-400 uppercase">Lote Actual</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </main>
+
+    <!-- FOOTER ESTANDARIZADO -->
+    <footer class="bg-[#0b192c] text-gray-400 text-center py-4 text-xs border-t border-[#1e3a5f] mt-auto">
+        <p class="font-bold text-gray-300 uppercase tracking-widest text-[10px]">
+            CALZADO ARBG &copy; 2026 &bull; CALZADO INDUSTRIAL Y FINO
+        </p>
+    </footer>
+</body>
+</html>

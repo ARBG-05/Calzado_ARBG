@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALZADO ARBG | Cartera de Clientes y Saldos</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-light.png?v=arbg2" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-dark.png?v=arbg2" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=arbg2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=arbg2">
+    <link rel="manifest" href="/manifest.json?v=arbg2">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#f1f5f9] text-[#0b192c] flex flex-col min-h-screen font-sans">
+
+    <!-- Header Estandarizado -->
+    <header class="bg-[#0b192c] text-[#f1f5f9] h-16 flex items-center px-6 shadow-2xl border-b-2 border-[#1e3a5f] relative z-20">
+        <button id="boton-menu" class="p-2 focus:outline-none hover:text-[#38bdf8] transition rounded-lg hover:bg-[#1e3a5f]">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+            </svg>
+        </button>
+
+        <div class="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+            <img src="/logo-arbg-light.png" alt="Calzado ARBG" class="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0">
+            <h1 class="text-base sm:text-xl font-black uppercase tracking-[0.18em] text-white whitespace-nowrap">CALZADO <span class="text-[#38bdf8]">ARBG</span></h1>
+        </div>
+
+        <nav id="menu-desplegable" class="hidden absolute top-16 left-4 bg-[#0b192c] text-white rounded-sm shadow-2xl w-56 py-2 border border-[#1e3a5f] transition-all">
+            <a href="/" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📊 Panel Principal</a>
+            <a href="/avances" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📋 Avances</a>
+            <a href="/trabajadores" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">👥 Trabajadores</a>
+            <a href="/clientes" class="block px-5 py-3 text-[#0b192c] font-black bg-[#38bdf8] uppercase tracking-wider text-sm shadow-inner">💼 Clientes</a>
+            <a href="/comparacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💵 Comparación</a>
+            {% if request.state.user and request.state.user.es_admin_superior %}
+            <a href="/simulacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💻 Simulación</a>
+            {% endif %}
+            <a href="/productos" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">⭐ Más Vendidos</a>
+            <a href="/asistente" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">🤖 Asistente IA</a>
+        </nav>
+
+        {% include "_menu_soporte.html" %}
+    </header>
+
+    <main class="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        
+        <!-- ENCABEZADO Y RESUMEN -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 pb-4 border-b border-[#cbd5e1] gap-4">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-black text-[#0b192c] uppercase tracking-wider">Cartera de Clientes</h2>
+                <p class="text-xs sm:text-sm text-[#1e3a5f] opacity-80 uppercase tracking-widest mt-1">
+                    Directorio comercial, notas, pagos y saldos
+                </p>
+            </div>
+
+            {% if request.state.user and request.state.user.es_admin_superior %}
+            <!-- FILTRO POR AÑO Y GENERAL (SOLO ADMIN SUPERIOR, PREDETERMINADO AÑO EN CURSO) -->
+            <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-black uppercase tracking-widest text-[#1e3a5f] mr-1">Periodo:</span>
+                {% for a in anios_cartera %}
+                <a href="/clientes?anio={{ a }}{% if vendedor_activo and vendedor_activo != 'todos' %}&vendedor={{ vendedor_activo }}{% endif %}{% if query %}&q={{ query }}{% endif %}"
+                   class="px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-sm transition shadow-sm {% if (a|string) == (anio_activo|string) %}bg-[#0b192c] text-[#38bdf8]{% else %}bg-white text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8]{% endif %}">
+                    📆 Año {{ a }}
+                </a>
+                {% endfor %}
+                <a href="/clientes?anio=todos{% if vendedor_activo and vendedor_activo != 'todos' %}&vendedor={{ vendedor_activo }}{% endif %}{% if query %}&q={{ query }}{% endif %}"
+                   class="px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-sm transition shadow-sm {% if anio_activo == 'todos' %}bg-[#0b192c] text-[#38bdf8]{% else %}bg-white text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8]{% endif %}">
+                    🌐 General
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if request.state.user and request.state.user.es_admin_superior %}
+        <!-- TARJETAS KPI DE CARTERA (EXCLUSIVAS PARA ADMIN SUPERIOR) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white p-5 shadow-lg border-l-4 border-[#38bdf8]">
+                <p class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">
+                    Total Ventas {% if anio_activo != 'todos' %}({{ anio_activo }}){% else %}(General){% endif %}
+                </p>
+                <p id="kpi-total-vendido" class="text-xl sm:text-2xl font-black text-[#0b192c]">
+                    ${{ "{:,.2f}".format(resumen_general.total_vendido_cartera or 0) }}
+                </p>
+                <p class="text-[10px] text-gray-500 font-bold uppercase mt-1">
+                    Facturación acumulada en notas {% if anio_activo != 'todos' %}del año {{ anio_activo }}{% else %}de todos los años{% endif %}
+                </p>
+            </div>
+
+            <div class="bg-white p-5 shadow-lg border-l-4 border-emerald-600">
+                <p class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">
+                    Total Pagado {% if anio_activo != 'todos' %}({{ anio_activo }}){% else %}(General){% endif %}
+                </p>
+                <p id="kpi-total-pagado" class="text-xl sm:text-2xl font-black text-emerald-700">
+                    ${{ "{:,.2f}".format(resumen_general.total_pagado_cartera or 0) }}
+                </p>
+                <p id="kpi-sub-descuentos" class="text-[10px] text-gray-500 font-bold uppercase mt-1">
+                    Desc. aplicados: ${{ "{:,.2f}".format(resumen_general.total_descuentos_cartera or 0) }}
+                </p>
+            </div>
+
+            <div class="bg-white p-5 shadow-lg border-l-4 border-amber-600">
+                <p class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">
+                    Saldo Pendiente por Cobrar {% if anio_activo != 'todos' %}({{ anio_activo }}){% else %}(General){% endif %}
+                </p>
+                <p id="kpi-saldo-pendiente" class="text-xl sm:text-2xl font-black text-amber-700">
+                    ${{ "{:,.2f}".format(resumen_general.saldo_pendiente_cartera or 0) }}
+                </p>
+                <p id="kpi-sub-saldo" class="text-[10px] text-gray-500 font-bold uppercase mt-1">
+                    Cuentas activas por liquidar ({{ clientes_con_saldo }} cliente{% if clientes_con_saldo != 1 %}s{% endif %})
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- BARRA DE BÚSQUEDA Y FILTROS RÁPIDOS -->
+        <div class="bg-white p-4 sm:p-6 shadow-xl border-t-4 border-[#cbd5e1] mb-6 space-y-3">
+            <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                <div class="flex items-center flex-1 bg-gray-50 border border-[#cbd5e1] px-3.5 py-3 focus-within:border-[#38bdf8] transition-all">
+                    <svg class="w-4 h-4 text-gray-400 mr-2.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input type="text" id="buscador-cliente" value="{{ query }}"
+                           placeholder="BUSCAR POR CLIENTE (O INICIALES), CIUDAD, ESTADO, #CÓDIGO O TELÉFONO..." 
+                           class="w-full bg-transparent text-xs sm:text-sm font-bold uppercase focus:outline-none"
+                           oninput="filtrarClientes()" onkeyup="filtrarClientes()">
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="setFiltroSaldo('todos')" id="filtro-todos"
+                            class="px-3 py-2 text-[11px] font-black uppercase tracking-wider rounded-sm bg-[#0b192c] text-[#38bdf8] transition">
+                        Todos (<span id="cnt-saldo-todos">{{ total_clientes }}</span>)
+                    </button>
+                    <button type="button" onclick="setFiltroSaldo('con_saldo')" id="filtro-con_saldo"
+                            class="px-3 py-2 text-[11px] font-black uppercase tracking-wider rounded-sm bg-[#f1f5f9] text-amber-800 border border-amber-300 hover:bg-amber-50 transition">
+                        Con Saldo (<span id="cnt-saldo-con">{{ clientes_con_saldo }}</span>)
+                    </button>
+                    <button type="button" onclick="setFiltroSaldo('sin_saldo')" id="filtro-sin_saldo"
+                            class="px-3 py-2 text-[11px] font-black uppercase tracking-wider rounded-sm bg-[#f1f5f9] text-emerald-800 border border-emerald-300 hover:bg-emerald-50 transition">
+                        Liquidados (<span id="cnt-saldo-sin">{{ total_clientes - clientes_con_saldo }}</span>)
+                    </button>
+                </div>
+            </div>
+
+            <!-- FILTRO POR VENDEDOR (PA, PB, PC) -->
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#cbd5e1]">
+                <span class="text-[11px] font-black uppercase tracking-widest text-[#1e3a5f] mr-1">Vendedor:</span>
+                <button type="button" onclick="setFiltroVendedor('todos')" id="filtro-vend-todos"
+                        class="px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-sm bg-[#0b192c] text-[#38bdf8] transition">
+                    Todos ({{ total_clientes }})
+                </button>
+                <button type="button" onclick="setFiltroVendedor('PA')" id="filtro-vend-PA"
+                        class="px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-sm bg-[#f1f5f9] text-[#0b192c] border border-[#38bdf8] hover:bg-[#e2e8f0] transition">
+                    PA ({{ conteo_vendedores.PA }})
+                </button>
+                <button type="button" onclick="setFiltroVendedor('PB')" id="filtro-vend-PB"
+                        class="px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-sm bg-[#f1f5f9] text-[#0b192c] border border-[#38bdf8] hover:bg-[#e2e8f0] transition">
+                    PB ({{ conteo_vendedores.PB }})
+                </button>
+                <button type="button" onclick="setFiltroVendedor('PC')" id="filtro-vend-PC"
+                        class="px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-sm bg-[#f1f5f9] text-[#0b192c] border border-[#38bdf8] hover:bg-[#e2e8f0] transition">
+                    PC ({{ conteo_vendedores.PC }})
+                </button>
+            </div>
+        </div>
+
+        <!-- TABLA Y TARJETAS DE CLIENTES -->
+        <div class="bg-white shadow-xl border-t-4 border-[#38bdf8] p-4 sm:p-6 mb-8">
+            <!-- VISTA DE TABLA PARA DESKTOP -->
+            <div class="hidden sm:block overflow-x-auto">
+                <table class="w-full text-left border-collapse" id="tabla-clientes">
+                    <thead>
+                        <tr class="border-b-2 border-[#0b192c] text-xs font-black uppercase tracking-widest text-[#0b192c]">
+                            <th class="py-3 px-3">Cliente</th>
+                            <th class="py-3 px-3">Ubicación</th>
+                            <th class="py-3 px-3 text-center">Notas / Pedidos</th>
+                            <th class="py-3 px-3 text-right">Total Vendido</th>
+                            <th class="py-3 px-3 text-right">Total Pagado</th>
+                            <th class="py-3 px-3 text-right">Saldo Pendiente</th>
+                            <th class="py-3 px-3 text-right">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#cbd5e1] text-xs sm:text-sm">
+                        {% for c in clientes %}
+                        <tr class="hover:bg-[#f1f5f9] transition fila-cliente" 
+                            data-nombre="{{ c.nombre }}"
+                            data-vendedor="{{ c.vendedor_grupo }}"
+                            data-saldo="{{ c.saldo_pendiente }}"
+                            data-vendido="{{ c.total_vendido }}"
+                            data-pagado="{{ c.total_pagado }}"
+                            data-descuento="{{ c.total_descuento }}"
+                            data-pares="{{ c.total_pares }}"
+                            data-info="{{ c.nombre }} {{ c.ciudad }} {{ c.estado }} {{ c.codigo }} {{ c.telefono }} {{ c.contacto }} {{ c.vendedor_grupo }}">
+                            
+                            <!-- Nombre y Código -->
+                            <td class="py-3.5 px-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-[#0b192c] uppercase">{{ c.nombre }}</span>
+                                    {% if c.vendedor_grupo %}
+                                        <span class="bg-[#0b192c] text-[#38bdf8] text-[9px] font-black px-1.5 py-0.5 rounded-sm uppercase tracking-wider shrink-0">
+                                            {{ c.vendedor_grupo }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <div class="text-[10px] text-[#1e3a5f] opacity-75 uppercase tracking-wider font-semibold mt-0.5">
+                                    {% if c.codigo %}Cód: {{ c.codigo }}{% endif %}
+                                    {% if c.telefono %} · Tel: {{ c.telefono }}{% endif %}
+                                </div>
+                            </td>
+
+                            <!-- Ubicación -->
+                            <td class="py-3.5 px-3">
+                                <div class="text-xs text-[#0b192c] font-semibold uppercase">{{ c.ciudad or 'N/A' }}</div>
+                                {% if c.estado %}
+                                    <div class="text-[10px] text-gray-500 uppercase">{{ c.estado }}</div>
+                                {% endif %}
+                            </td>
+
+                            <!-- Notas y Pedidos en BD -->
+                            <td class="py-3.5 px-3 text-center whitespace-nowrap">
+                                <div class="flex flex-col items-center gap-1">
+                                    <span class="inline-block whitespace-nowrap bg-[#f1f5f9] border border-[#38bdf8] text-[#0b192c] text-[10px] font-black px-2 py-0.5 uppercase tracking-wider rounded-sm">
+                                        {{ c.total_notas }} notas
+                                    </span>
+                                    {% if c.total_pares > 0 %}
+                                        <span class="text-[10px] text-gray-500 font-bold uppercase whitespace-nowrap">
+                                            {{ c.total_pedidos }} ped · {{ "{:,}".format(c.total_pares) }} prs
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <!-- Total Vendido -->
+                            <td class="py-3.5 px-3 text-right font-bold text-xs sm:text-sm text-[#0b192c] whitespace-nowrap">
+                                ${{ "{:,.2f}".format(c.total_vendido) }}
+                            </td>
+
+                            <!-- Total Pagado -->
+                            <td class="py-3.5 px-3 text-right font-bold text-xs sm:text-sm text-emerald-700 whitespace-nowrap">
+                                ${{ "{:,.2f}".format(c.total_pagado) }}
+                                {% if c.total_descuento > 0 %}
+                                    <div class="text-[9px] text-sky-700 font-bold uppercase">Desc: ${{ "{:,.2f}".format(c.total_descuento) }}</div>
+                                {% endif %}
+                            </td>
+
+                            <!-- Saldo Pendiente -->
+                            <td class="py-3.5 px-3 text-right whitespace-nowrap">
+                                {% if c.saldo_pendiente > 0.05 %}
+                                    <div class="font-black text-xs sm:text-sm text-amber-700">${{ "{:,.2f}".format(c.saldo_pendiente) }}</div>
+                                    <div class="text-[9px] font-bold uppercase text-amber-600">{{ c.notas_pendientes }} nota(s) pend.</div>
+                                {% elif c.saldo_pendiente < -0.05 %}
+                                    <div class="font-black text-xs sm:text-sm text-sky-700">-${{ "{:,.2f}".format(c.saldo_pendiente|abs) }}</div>
+                                    <div class="text-[9px] font-bold uppercase text-sky-600">Saldo a favor</div>
+                                {% else %}
+                                    <span class="inline-block whitespace-nowrap bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-black px-2.5 py-0.5 uppercase tracking-wider rounded-sm">
+                                        Liquidado
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Botón Detalles -->
+                            <td class="py-3.5 px-3 text-right">
+                                <a href="/cliente/{{ c.idcliente }}" 
+                                   class="inline-block bg-[#0b192c] text-[#38bdf8] px-3 sm:px-4 py-1.5 text-xs font-black uppercase tracking-wider hover:bg-[#38bdf8] hover:text-[#0b192c] transition shadow-sm rounded-sm">
+                                    Detalles
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- VISTA DE TARJETAS PARA CELULAR -->
+            <div class="sm:hidden space-y-3" id="tarjetas-clientes">
+                {% for c in clientes %}
+                <div class="border border-[#cbd5e1] p-3.5 bg-[#f1f5f9] hover:border-[#38bdf8] transition-all rounded-sm shadow-sm tarjeta-cliente-mobile"
+                     data-nombre="{{ c.nombre }}"
+                     data-vendedor="{{ c.vendedor_grupo }}"
+                     data-saldo="{{ c.saldo_pendiente }}"
+                     data-info="{{ c.nombre }} {{ c.ciudad }} {{ c.estado }} {{ c.codigo }} {{ c.telefono }} {{ c.contacto }} {{ c.vendedor_grupo }}">
+                    
+                    <div class="flex items-start justify-between gap-2 mb-1.5">
+                        <div class="font-black text-sm text-[#0b192c] uppercase leading-tight flex items-center gap-1.5 flex-wrap">
+                            <span>{{ c.nombre }}</span>
+                            {% if c.vendedor_grupo %}
+                                <span class="bg-[#0b192c] text-[#38bdf8] text-[9px] font-black px-1.5 py-0.5 rounded-sm uppercase tracking-wider shrink-0">
+                                    {{ c.vendedor_grupo }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        {% if c.saldo_pendiente > 0.05 %}
+                            <span class="bg-amber-50 border border-amber-300 text-amber-800 text-[9px] font-black px-2 py-0.5 uppercase tracking-wider rounded-sm shrink-0">
+                                Debe ${{ "{:,.0f}".format(c.saldo_pendiente) }}
+                            </span>
+                        {% elif c.saldo_pendiente < -0.05 %}
+                            <span class="bg-sky-50 border border-sky-300 text-sky-800 text-[9px] font-black px-2 py-0.5 uppercase tracking-wider rounded-sm shrink-0">
+                                A favor ${{ "{:,.0f}".format(c.saldo_pendiente|abs) }}
+                            </span>
+                        {% else %}
+                            <span class="bg-emerald-50 border border-emerald-300 text-emerald-800 text-[9px] font-black px-2 py-0.5 uppercase tracking-wider rounded-sm shrink-0">
+                                Liquidado
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="text-[11px] text-gray-500 uppercase font-semibold mb-2">
+                        {{ c.ciudad or 'Sin ciudad' }}{% if c.estado %}, {{ c.estado }}{% endif %}
+                        {% if c.codigo %} · Cód: {{ c.codigo }}{% endif %}
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-xs py-2 border-t border-b border-[#cbd5e1] my-2">
+                        <div>
+                            <span class="text-[9px] font-black uppercase tracking-wider text-gray-400 block">Vendido</span>
+                            <span class="font-black text-xs text-[#0b192c] block mt-0.5">${{ "{:,.0f}".format(c.total_vendido) }}</span>
+                        </div>
+                        <div>
+                            <span class="text-[9px] font-black uppercase tracking-wider text-gray-400 block">Pagado</span>
+                            <span class="font-bold text-xs text-emerald-700 block mt-0.5">${{ "{:,.0f}".format(c.total_pagado) }}</span>
+                        </div>
+                        <div>
+                            <span class="text-[9px] font-black uppercase tracking-wider text-gray-400 block">Saldo</span>
+                            <span class="font-black text-xs {% if c.saldo_pendiente > 0 %}text-amber-700{% else %}text-gray-400{% endif %} block mt-0.5">
+                                ${{ "{:,.0f}".format(c.saldo_pendiente) }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-[10px] font-bold text-gray-500 uppercase">
+                            {{ c.total_notas }} notas{% if c.total_pares > 0 %} · {{ "{:,}".format(c.total_pares) }} prs{% endif %}
+                        </span>
+                        <a href="/cliente/{{ c.idcliente }}" 
+                           class="bg-[#0b192c] text-[#38bdf8] px-3 py-1.5 text-xs font-black uppercase tracking-wider hover:bg-[#38bdf8] hover:text-[#0b192c] transition rounded-sm shadow-sm">
+                            Ver Detalles ➔
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- SIN RESULTADOS -->
+            <div id="sin-resultados-clientes" class="hidden text-center py-10 text-gray-400 font-bold uppercase text-xs tracking-wider">
+                No se encontraron clientes que coincidan con la búsqueda.
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER ESTANDARIZADO -->
+    <footer class="bg-[#0b192c] text-gray-400 text-center py-4 text-xs border-t border-[#1e3a5f] mt-auto">
+        <p class="font-bold text-gray-300 uppercase tracking-widest text-[10px]">
+            CALZADO ARBG &copy; 2026 &bull; CALZADO INDUSTRIAL Y FINO
+        </p>
+    </footer>
+
+    <script>
+        const botonMenu = document.getElementById('boton-menu');
+        const menuDesplegable = document.getElementById('menu-desplegable');
+        let filtroSaldoActual = 'todos';
+        let filtroVendedorActual = '{{ vendedor_activo or "todos" }}';
+        
+        botonMenu.addEventListener('click', () => {
+            menuDesplegable.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!botonMenu.contains(e.target) && !menuDesplegable.contains(e.target)) {
+                menuDesplegable.classList.add('hidden');
+            }
+        });
+
+        function fmtMoneda(val) {
+            const num = Number(val || 0);
+            const absStr = Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return (num < -0.005 ? '-$' : '$') + absStr;
+        }
+
+        function setFiltroSaldo(modo) {
+            filtroSaldoActual = modo;
+            const botones = ['todos', 'con_saldo', 'sin_saldo'];
+            botones.forEach(b => {
+                const el = document.getElementById('filtro-' + b);
+                if (!el) return;
+                if (b === modo) {
+                    el.className = 'px-3 py-2 text-[11px] font-black uppercase tracking-wider rounded-sm bg-[#0b192c] text-[#38bdf8] transition';
+                } else if (b === 'con_saldo') {
+                    el.className = 'px-3 py-2 text-[11px] font-black uppercase tracking-wider rounded-sm bg-[#f1f5f9] text-amber-800 border border-amber-300 hover:bg-amber-50 transition';
+                } else if (b === 'sin_saldo') {
+                    el.className = 'px-3 py-2 text-[11px] font-black uppercase tracking-wider rounded-sm bg-[#f1f5f9] text-emerald-800 border border-emerald-300 hover:bg-emerald-50 transition';
+                } else {
+                    el.className = 'px-3 py-2 text-[11px] font-black uppercase tracking-wider rounded-sm bg-[#f1f5f9] text-[#0b192c] border border-[#38bdf8] transition';
+                }
+            });
+            filtrarClientes();
+        }
+
+        function setFiltroVendedor(vendedor) {
+            filtroVendedorActual = vendedor;
+            const vendedores = ['todos', 'PA', 'PB', 'PC'];
+            vendedores.forEach(v => {
+                const el = document.getElementById('filtro-vend-' + v);
+                if (!el) return;
+                if (v === vendedor) {
+                    el.className = 'px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-sm bg-[#0b192c] text-[#38bdf8] transition';
+                } else {
+                    el.className = 'px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-sm bg-[#f1f5f9] text-[#0b192c] border border-[#38bdf8] hover:bg-[#e2e8f0] transition';
+                }
+            });
+            filtrarClientes();
+        }
+
+        function coincidePrefijoNombre(nombre, query) {
+            if (!query) return true;
+            const palabrasNombre = nombre.toUpperCase().split(/\s+/).filter(Boolean);
+            const tokensBusqueda = query.toUpperCase().split(/\s+/).filter(Boolean);
+            if (tokensBusqueda.length === 0) return true;
+            let idxPalabra = 0;
+            for (const tk of tokensBusqueda) {
+                let encontrado = false;
+                while (idxPalabra < palabrasNombre.length) {
+                    if (palabrasNombre[idxPalabra].startsWith(tk)) {
+                        encontrado = true;
+                        idxPalabra++;
+                        break;
+                    }
+                    idxPalabra++;
+                }
+                if (!encontrado) return false;
+            }
+            return true;
+        }
+
+        function filtrarClientes() {
+            const query = document.getElementById('buscador-cliente').value.trim().toUpperCase();
+            const filas = document.querySelectorAll('.fila-cliente');
+            const tarjetas = document.querySelectorAll('.tarjeta-cliente-mobile');
+            let visibles = 0;
+
+            let totalVendedor = 0;
+            let conSaldoVendedor = 0;
+            let sumVendido = 0;
+            let sumPagado = 0;
+            let sumDescuento = 0;
+            let sumSaldo = 0;
+            let sumPares = 0;
+
+            const coincideVendedor = (elem) => {
+                if (filtroVendedorActual === 'todos') return true;
+                const vend = (elem.getAttribute('data-vendedor') || '').toUpperCase();
+                return vend === filtroVendedorActual;
+            };
+
+            const coincide = (elem) => {
+                if (!coincideVendedor(elem)) return false;
+                const saldo = parseFloat(elem.getAttribute('data-saldo') || '0');
+                if (filtroSaldoActual === 'con_saldo' && saldo <= 0) return false;
+                if (filtroSaldoActual === 'sin_saldo' && saldo > 0) return false;
+                if (!query) return true;
+
+                const info = (elem.getAttribute('data-info') || '').toUpperCase();
+                const nombre = (elem.getAttribute('data-nombre') || '').toUpperCase();
+                return info.includes(query) || coincidePrefijoNombre(nombre, query);
+            };
+
+            filas.forEach(fila => {
+                if (coincideVendedor(fila)) {
+                    totalVendedor++;
+                    const s = parseFloat(fila.getAttribute('data-saldo') || '0');
+                    if (s > 0) {
+                        conSaldoVendedor++;
+                    }
+                    sumSaldo += s;
+                    sumVendido += parseFloat(fila.getAttribute('data-vendido') || '0');
+                    sumPagado += parseFloat(fila.getAttribute('data-pagado') || '0');
+                    sumDescuento += parseFloat(fila.getAttribute('data-descuento') || '0');
+                    sumPares += parseInt(fila.getAttribute('data-pares') || '0', 10);
+                }
+
+                if (coincide(fila)) {
+                    fila.style.display = '';
+                    visibles++;
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+
+            tarjetas.forEach(tarjeta => {
+                if (coincide(tarjeta)) {
+                    tarjeta.style.display = '';
+                } else {
+                    tarjeta.style.display = 'none';
+                }
+            });
+
+            // Actualizar contadores y tarjetas KPI según el vendedor seleccionado
+            const elCntTodos = document.getElementById('cnt-saldo-todos');
+            const elCntCon = document.getElementById('cnt-saldo-con');
+            const elCntSin = document.getElementById('cnt-saldo-sin');
+            if (elCntTodos) elCntTodos.textContent = totalVendedor;
+            if (elCntCon) elCntCon.textContent = conSaldoVendedor;
+            if (elCntSin) elCntSin.textContent = totalVendedor - conSaldoVendedor;
+
+            const kpiCli = document.getElementById('kpi-total-clientes');
+            const kpiSubCli = document.getElementById('kpi-sub-clientes');
+            const kpiVend = document.getElementById('kpi-total-vendido');
+            const kpiPag = document.getElementById('kpi-total-pagado');
+            const kpiDesc = document.getElementById('kpi-sub-descuentos');
+            const kpiSal = document.getElementById('kpi-saldo-pendiente');
+            const kpiSubSal = document.getElementById('kpi-sub-saldo');
+            if (kpiCli) kpiCli.textContent = totalVendedor;
+            if (kpiSubCli) kpiSubCli.textContent = `${conSaldoVendedor} con saldo activo · ${sumPares.toLocaleString('en-US')} pares BD`;
+            if (kpiVend) kpiVend.textContent = fmtMoneda(sumVendido);
+            if (kpiPag) kpiPag.textContent = fmtMoneda(sumPagado);
+            if (kpiDesc) kpiDesc.textContent = `Desc. aplicados: ${fmtMoneda(sumDescuento)}`;
+            if (kpiSal) kpiSal.textContent = fmtMoneda(sumSaldo);
+            if (kpiSubSal) kpiSubSal.textContent = `Cuentas activas por liquidar (${conSaldoVendedor} cliente${conSaldoVendedor === 1 ? '' : 's'})`;
+
+            const sinRes = document.getElementById('sin-resultados-clientes');
+            if (visibles === 0) {
+                sinRes.classList.remove('hidden');
+            } else {
+                sinRes.classList.add('hidden');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (filtroVendedorActual !== 'todos' || document.getElementById('buscador-cliente').value.trim() !== '') {
+                setFiltroVendedor(filtroVendedorActual);
+            }
+        });
+    </script>
+</body>
+</html>

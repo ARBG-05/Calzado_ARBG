@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALZADO ARBG | Panel Principal</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-light.png?v=arbg2" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-dark.png?v=arbg2" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=arbg2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=arbg2">
+    <link rel="manifest" href="/manifest.json?v=arbg2">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#f1f5f9] text-[#0b192c] flex flex-col min-h-screen font-sans antialiased">
+
+    <!-- BARRA SUPERIOR (HEADER) -->
+    <header class="bg-[#0b192c] text-[#f1f5f9] h-16 flex items-center px-6 shadow-2xl border-b-2 border-[#1e3a5f] relative z-20">
+        <!-- Botón Menú Móvil -->
+        <button id="boton-menu" class="p-2 focus:outline-none hover:text-[#38bdf8] transition rounded-lg hover:bg-[#1e3a5f]">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+            </svg>
+        </button>
+
+        <!-- Logotipo Central -->
+        <div class="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+            <img src="/logo-arbg-light.png" alt="Calzado ARBG" class="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0">
+            <h1 class="text-base sm:text-xl font-black uppercase tracking-[0.18em] text-white whitespace-nowrap">CALZADO <span class="text-[#38bdf8]">ARBG</span></h1>
+        </div>
+
+        <!-- Menú Desplegable Estandarizado -->
+        <nav id="menu-desplegable" class="hidden absolute top-16 left-4 bg-[#0b192c] text-white rounded-sm shadow-2xl w-56 py-2 border border-[#1e3a5f] transition-all z-50">
+            <a href="/" class="block px-5 py-3 text-[#0b192c] font-black bg-[#38bdf8] uppercase tracking-wider text-sm shadow-inner">📊 Panel Principal</a>
+            <a href="/avances" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📋 Avances</a>
+            <a href="/trabajadores" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">👥 Trabajadores</a>
+            {% if not request.state.user or request.state.user.es_admin %}
+            <a href="/clientes" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💼 Clientes</a>
+            {% endif %}
+            {% if not request.state.user or request.state.user.es_admin_superior %}
+            <a href="/comparacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💵 Comparación</a>
+            {% endif %}
+            {% if request.state.user and request.state.user.es_admin_superior %}
+            <a href="/simulacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💻 Simulación</a>
+            {% endif %}
+            <a href="/productos" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">⭐ Más Vendidos</a>
+            <a href="/asistente" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">🤖 Asistente IA</a>
+        </nav>
+
+        {% include "_menu_soporte.html" %}
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3.5 sm:p-6 lg:p-8 space-y-6 sm:space-y-8">
+
+        <!-- 1. BUSCADOR RÁPIDO DE LOTES -->
+        <section class="bg-white p-4 sm:p-6 shadow-xl border-t-4 border-[#38bdf8] rounded-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-1.5 h-4 bg-[#38bdf8]"></div>
+                    <h2 class="text-xs sm:text-sm font-black uppercase tracking-[0.2em] text-[#0b192c]">
+                        Buscador Rápido de Lotes
+                    </h2>
+                </div>
+                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider hidden sm:inline">
+                    Redirección directa a Avances
+                </span>
+            </div>
+
+            <form action="/avances" method="GET" class="relative flex items-center">
+                <div class="absolute left-3.5 text-[#38bdf8] pointer-events-none">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <input 
+                    type="text" 
+                    name="q" 
+                    placeholder="Escribe programa-lote (ej. 26363-8), cliente o proceso..." 
+                    class="w-full bg-[#f1f5f9] border-2 border-[#cbd5e1] focus:border-[#38bdf8] text-[#0b192c] rounded-sm py-3 pl-11 pr-24 text-xs sm:text-sm font-bold placeholder:text-gray-400 placeholder:font-normal focus:outline-none transition shadow-inner"
+                    autocomplete="off"
+                    required
+                >
+                <button 
+                    type="submit" 
+                    class="absolute right-1.5 bg-[#0b192c] hover:bg-[#1e3a5f] text-[#38bdf8] px-3 sm:px-5 py-2 rounded-sm text-xs font-black uppercase tracking-wider transition shadow-md"
+                >
+                    Buscar
+                </button>
+            </form>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2.5 text-[10px] font-semibold text-gray-400">
+                <span class="font-bold text-gray-500 uppercase tracking-wider">Sugerencias:</span>
+                <a href="/avances?q=CORTE" class="hover:text-[#38bdf8] transition">#CORTE</a>
+                <span>•</span>
+                <a href="/avances?q=PESPUNTE" class="hover:text-[#38bdf8] transition">#PESPUNTE</a>
+                <span>•</span>
+                <a href="/avances?q=JARETA" class="hover:text-[#38bdf8] transition">#JARETA</a>
+                <span>•</span>
+                <a href="/avances?q=MONTADO" class="hover:text-[#38bdf8] transition">#MONTADO</a>
+                <span>•</span>
+                <a href="/avances?q=ADORNO" class="hover:text-[#38bdf8] transition">#ADORNO</a>
+            </div>
+        </section>
+
+        <!-- 2. GRID 2x2 DE KPIS EN VIVO (MOBILE 2x2, DESKTOP 4 COLS) -->
+        <section>
+            <div class="flex items-center justify-between mb-3 px-1">
+                <div class="flex items-center gap-2">
+                    <div class="w-1.5 h-4 bg-[#0b192c]"></div>
+                    <h2 class="text-xs sm:text-sm font-black uppercase tracking-[0.2em] text-[#0b192c]">
+                        Indicadores Clave de Producción
+                    </h2>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                
+                <!-- KPI 1: TOTAL LOTES ACTIVOS (POSTGRESQL) -->
+                <div class="bg-white p-3.5 sm:p-5 border-t-4 border-[#0b192c] shadow-md rounded-sm flex flex-col justify-between hover:shadow-xl transition">
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-1.5">
+                            <span class="text-[9px] sm:text-[10px] font-black text-gray-400 uppercase tracking-wider">Lotes Activos</span>
+                            <span class="text-[8px] sm:text-[9px] font-bold bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1] px-1.5 py-0.5 rounded-sm">Base de Datos</span>
+                        </div>
+                        <div class="text-2xl sm:text-4xl font-black text-[#0b192c] tracking-tight">
+                            {{ kpis.lotes_activos }}
+                        </div>
+                        <p class="text-[10px] sm:text-xs font-black text-[#38bdf8] uppercase mt-0.5">
+                            {{ kpis.pares_activos }} <span class="font-bold text-gray-500 lowercase">pares en planta</span>
+                        </p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-[#cbd5e1] flex items-center justify-between text-[9px] font-bold text-gray-400">
+                        <span>En Áreas 10 a 90</span>
+                        <span class="text-[#0b192c] uppercase font-black">En Proceso</span>
+                    </div>
+                </div>
+
+                <!-- KPI 2: ALERTAS DE ENTREGA (POSTGRESQL) -->
+                <a href="/avances?filtro=atrasados" class="bg-white p-3.5 sm:p-5 border-t-4 border-amber-600 shadow-md rounded-sm flex flex-col justify-between hover:shadow-xl hover:border-amber-500 transition group cursor-pointer block">
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-1.5">
+                            <span class="text-[9px] sm:text-[10px] font-black text-amber-700 uppercase tracking-wider group-hover:underline">Fechas Críticas</span>
+                            <span class="text-[8px] sm:text-[9px] font-black bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded-sm">Alerta</span>
+                        </div>
+                        <div class="text-2xl sm:text-4xl font-black text-amber-600 tracking-tight">
+                            {{ kpis.lotes_atrasados }}
+                        </div>
+                        <p class="text-[10px] sm:text-xs font-black text-gray-600 mt-0.5">
+                            Atrasados <span class="text-[9px] font-bold text-gray-400">• {{ kpis.lotes_proximos }} prox (7d)</span>
+                        </p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-[#cbd5e1] flex items-center justify-between text-[9px] font-bold text-gray-400">
+                        <span>Salida Estimada</span>
+                        <span class="text-amber-700 font-black uppercase group-hover:underline">Ver Atrasados ➔</span>
+                    </div>
+                </a>
+
+                <!-- KPI 3: PROGRESO SEMANAL ADORNO (EN VIVO BD) -->
+                <div class="bg-white p-3.5 sm:p-5 border-t-4 border-[#38bdf8] shadow-md rounded-sm flex flex-col justify-between hover:shadow-xl transition">
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-1.5">
+                            <span class="text-[9px] sm:text-[10px] font-black text-gray-400 uppercase tracking-wider truncate">Terminados (Adorno)</span>
+                            <span class="text-[8px] sm:text-[9px] font-bold bg-[#f1f5f9] text-[#38bdf8] border border-[#38bdf8]/30 px-1.5 py-0.5 rounded-sm uppercase tracking-wider">{{ kpis.semana_nombre }}</span>
+                        </div>
+                        <div class="text-2xl sm:text-4xl font-black text-[#0b192c] tracking-tight">
+                            {{ kpis.adorno_pares }} <span class="text-xs sm:text-sm font-bold text-gray-400 lowercase">/ {{ kpis.meta_semanal }} prs</span>
+                        </div>
+                        <!-- Barra de Progreso Semanal -->
+                        <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden mt-2">
+                            <div class="h-full {% if kpis.adorno_pct >= 100 %}bg-emerald-500{% elif kpis.adorno_pct >= 30 %}bg-[#38bdf8]{% else %}bg-red-500{% endif %} transition-all duration-1000" style="width: {{ kpis.adorno_pct_clamped }}%;"></div>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-[#cbd5e1] flex items-center justify-between text-[9px] font-bold text-gray-400">
+                        <span>Meta de Fábrica</span>
+                        <span class="font-black {% if kpis.adorno_pct >= 100 %}text-emerald-600{% elif kpis.adorno_pct >= 30 %}text-[#38bdf8]{% else %}text-red-600{% endif %}">
+                            {{ kpis.adorno_pct }}%
+                        </span>
+                    </div>
+                </div>
+
+                <!-- KPI 4: CUELLO DE BOTELLA (EN VIVO BD) -->
+                <div class="bg-white p-3.5 sm:p-5 border-t-4 border-red-500 shadow-md rounded-sm flex flex-col justify-between hover:shadow-xl transition">
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-1.5">
+                            <span class="text-[9px] sm:text-[10px] font-black text-red-600 uppercase tracking-wider">Menor Avance</span>
+                            <span class="text-[8px] sm:text-[9px] font-black bg-red-50 text-red-600 border border-red-200 px-1.5 py-0.5 rounded-sm animate-pulse">Rezago</span>
+                        </div>
+                        <div class="text-lg sm:text-2xl font-black text-red-600 tracking-tight uppercase truncate">
+                            {{ kpis.cuello_depto }}
+                        </div>
+                        <p class="text-[10px] sm:text-xs font-black text-gray-600 mt-0.5">
+                            {{ kpis.cuello_pares }} pares <span class="text-[9px] font-bold text-red-500">({{ kpis.cuello_pct }}%)</span>
+                        </p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-[#cbd5e1] flex items-center justify-between text-[9px] font-bold text-gray-400">
+                        <span>Cuello de Botella</span>
+                        <a href="/trabajadores?tab=radar" class="text-red-600 font-black hover:underline uppercase">Radar ➔</a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3. MENÚ DE MÓDULOS PRINCIPALES -->
+        <section>
+            <div class="flex items-center justify-between mb-3 px-1">
+                <div class="flex items-center gap-2">
+                    <div class="w-1.5 h-4 bg-[#38bdf8]"></div>
+                    <h2 class="text-xs sm:text-sm font-black uppercase tracking-[0.2em] text-[#0b192c]">
+                        Módulos Principales del Sistema
+                    </h2>
+                </div>
+                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider hidden sm:inline">
+                    Acceso Centralizado
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+                
+                <!-- Tarjeta 1: Avances de Producción -->
+                <a href="/avances" class="bg-white p-5 border-t-4 border-[#0b192c] shadow-md hover:shadow-xl transition group block rounded-sm relative">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-2xl">📋</span>
+                    </div>
+                    <h3 class="font-black text-[#0b192c] text-sm uppercase tracking-wider group-hover:text-[#38bdf8] transition">
+                        Avances de Producción
+                    </h3>
+                    <p class="text-xs text-gray-500 font-medium mt-1 leading-relaxed">
+                        Seguimiento por lote, semáforo de días de estancia por departamento y orden de fabricación.
+                    </p>
+                    <div class="mt-4 pt-2 border-t border-[#cbd5e1] flex items-center justify-between text-[11px] font-black text-[#0b192c] group-hover:text-[#38bdf8] transition">
+                        <span>Ver Avances</span>
+                        <span>➔</span>
+                    </div>
+                </a>
+
+                <!-- Tarjeta 2: Trabajadores y Departamentos -->
+                <a href="/trabajadores" class="bg-white p-5 border-t-4 border-[#38bdf8] shadow-md hover:shadow-xl transition group block rounded-sm relative">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-2xl">👷</span>
+                    </div>
+                    <h3 class="font-black text-[#0b192c] text-sm uppercase tracking-wider group-hover:text-[#38bdf8] transition">
+                        Trabajadores y Radar
+                    </h3>
+                    <p class="text-xs text-gray-500 font-medium mt-1 leading-relaxed">
+                        Control individual de pares, semáforo de meta semanal (1,000 prs) y cuellos de botella por área.
+                    </p>
+                    <div class="mt-4 pt-2 border-t border-[#cbd5e1] flex items-center justify-between text-[11px] font-black text-[#0b192c] group-hover:text-[#38bdf8] transition">
+                        <span>Ver Radar y Operadores</span>
+                        <span>➔</span>
+                    </div>
+                </a>
+
+                {% if not request.state.user or request.state.user.es_admin %}
+                <!-- Tarjeta 3: Cartera de Clientes -->
+                <a href="/clientes" class="bg-white p-5 border-t-4 border-[#0b192c] shadow-md hover:shadow-xl transition group block rounded-sm relative">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-2xl">💼</span>
+                    </div>
+                    <h3 class="font-black text-[#0b192c] text-sm uppercase tracking-wider group-hover:text-[#38bdf8] transition">
+                        Cartera de Clientes
+                    </h3>
+                    <p class="text-xs text-gray-500 font-medium mt-1 leading-relaxed">
+                        Volumen de compras, historial de pedidos entregados, facturación y saldos por cobrar.
+                    </p>
+                    <div class="mt-4 pt-2 border-t border-[#cbd5e1] flex items-center justify-between text-[11px] font-black text-[#0b192c] group-hover:text-[#38bdf8] transition">
+                        <span>Ver Clientes</span>
+                        <span>➔</span>
+                    </div>
+                </a>
+                {% endif %}
+
+                {% if not request.state.user or request.state.user.es_admin_superior %}
+                <!-- Tarjeta 4: Comparación Semanal (Exclusiva Admin Superior) -->
+                <a href="/comparacion" class="bg-white p-5 border-t-4 border-[#0b192c] shadow-md hover:shadow-xl transition group block rounded-sm relative">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-2xl">💵</span>
+                    </div>
+                    <h3 class="font-black text-[#0b192c] text-sm uppercase tracking-wider group-hover:text-[#38bdf8] transition">
+                        Comparación
+                    </h3>
+                    <p class="text-xs text-gray-500 font-medium mt-1 leading-relaxed">
+                        Semáforo semanal comparando el dinero que salió de fábrica contra el dinero que ingresó.
+                    </p>
+                    <div class="mt-4 pt-2 border-t border-[#cbd5e1] flex items-center justify-between text-[11px] font-black text-[#0b192c] group-hover:text-[#38bdf8] transition">
+                        <span>Ver Comparación</span>
+                        <span>➔</span>
+                    </div>
+                </a>
+                {% endif %}
+
+                {% if request.state.user and request.state.user.es_admin_superior %}
+                <!-- Tarjeta 5: Simulación de Producción (Exclusiva Admin Superior) -->
+                <a href="/simulacion" class="bg-white p-5 border-t-4 border-[#38bdf8] shadow-md hover:shadow-xl transition group block rounded-sm relative">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-2xl">💻</span>
+                    </div>
+                    <h3 class="font-black text-[#0b192c] text-sm uppercase tracking-wider group-hover:text-[#38bdf8] transition">
+                        Simulación
+                    </h3>
+                    <p class="text-xs text-gray-500 font-medium mt-1 leading-relaxed">
+                        Proyección de días y fechas estimadas de entrega para nuevos pedidos según la cantidad solicitada.
+                    </p>
+                    <div class="mt-4 pt-2 border-t border-[#cbd5e1] flex items-center justify-between text-[11px] font-black text-[#0b192c] group-hover:text-[#38bdf8] transition">
+                        <span>Simular Pedido</span>
+                        <span>➔</span>
+                    </div>
+                </a>
+                {% endif %}
+
+                <!-- Tarjeta 6: Productos Más Vendidos -->
+                <a href="/productos" class="bg-white p-5 border-t-4 border-[#38bdf8] shadow-md hover:shadow-xl transition group block rounded-sm relative">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-2xl">⭐</span>
+                    </div>
+                    <h3 class="font-black text-[#0b192c] text-sm uppercase tracking-wider group-hover:text-[#38bdf8] transition">
+                        Productos Más Vendidos
+                    </h3>
+                    <p class="text-xs text-gray-500 font-medium mt-1 leading-relaxed">
+                        Ranking de calzado estrella, curva de numeración por punto y ficha técnica de materiales.
+                    </p>
+                    <div class="mt-4 pt-2 border-t border-[#cbd5e1] flex items-center justify-between text-[11px] font-black text-[#0b192c] group-hover:text-[#38bdf8] transition">
+                        <span>Ver Catálogo Líder</span>
+                        <span>➔</span>
+                    </div>
+                </a>
+
+                <!-- Tarjeta 7: Asistente Inteligente IA -->
+                <a href="/asistente" class="bg-white p-5 border-t-4 border-[#1e3a5f] shadow-md hover:shadow-xl transition group block rounded-sm relative {% if not request.state.user or request.state.user.es_admin_superior %}sm:col-span-2 lg:col-span-3{% elif request.state.user.es_admin %}sm:col-span-2 lg:col-span-2{% else %}sm:col-span-1 lg:col-span-3{% endif %}">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-2xl">🤖</span>
+                    </div>
+                    <h3 class="font-black text-[#0b192c] text-sm uppercase tracking-wider group-hover:text-[#38bdf8] transition">
+                        Asistente Inteligente IA Gemini
+                    </h3>
+                    <p class="text-xs text-gray-500 font-medium mt-1 leading-relaxed">
+                        Consultas en lenguaje natural conectadas a la base de datos de calzado, análisis de producción y auditoría de pedidos.
+                    </p>
+                    <div class="mt-4 pt-2 border-t border-[#cbd5e1] flex items-center justify-between text-[11px] font-black text-[#0b192c] group-hover:text-[#38bdf8] transition">
+                        <span>Iniciar Consulta con Asistente</span>
+                        <span>➔</span>
+                    </div>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- 4. RESUMEN INFERIOR: 5 LOTES MÁS URGENTES / RECIENTES -->
+        <section class="bg-white shadow-xl border-t-4 border-[#0b192c] p-4 sm:p-6 lg:p-8 rounded-sm">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 border-b border-[#cbd5e1] pb-4 gap-2">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-1.5 h-5 bg-[#0b192c]"></div>
+                        <h2 class="text-base sm:text-lg font-black uppercase tracking-[0.2em] text-[#0b192c]">
+                            Lotes Recientes
+                        </h2>
+                    </div>
+                    <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider pl-3.5 mt-0.5">
+                        Lotes recientes con entregas inmediatas en planta
+                    </p>
+                </div>
+                <a href="/avances" class="text-xs font-black text-[#38bdf8] hover:text-[#0b192c] uppercase tracking-wider transition flex items-center gap-1">
+                    Ver Todos los Lotes ➔
+                </a>
+            </div>
+
+            <!-- VISTA TABLA PARA DESKTOP / TABLET -->
+            <div class="hidden sm:block overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-[#0b192c] text-[#38bdf8] text-[10px] sm:text-xs uppercase tracking-widest">
+                            <th class="p-3">Lote</th>
+                            <th class="p-3">Cliente</th>
+                            <th class="p-3">Estilo</th>
+                            <th class="p-3 text-center">Pares</th>
+                            <th class="p-3 text-center">Proceso</th>
+                            <th class="p-3 text-center">Fecha Entrega</th>
+                            <th class="p-3 text-right">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-xs sm:text-sm font-medium text-[#0b192c]">
+                        {% for lote in lotes_recientes %}
+                        <tr class="border-b border-[#cbd5e1] hover:bg-[#f1f5f9] transition-colors">
+                            <td class="p-3 font-black whitespace-nowrap">
+                                {{ lote.display_id }}
+                            </td>
+                            <td class="p-3 font-bold text-gray-700 truncate max-w-[160px]">{{ lote.cliente }}</td>
+                            <td class="p-3 text-gray-600 truncate max-w-[180px]">{{ lote.estilo }}</td>
+                            <td class="p-3 text-center font-black text-[#38bdf8] whitespace-nowrap">
+                                {{ lote.cantidad }} <span class="text-[10px] text-gray-400 font-bold">prs</span>
+                            </td>
+                            <td class="p-3 text-center whitespace-nowrap">
+                                <span class="inline-block px-2.5 py-0.5 text-[9px] sm:text-[10px] font-black uppercase rounded-sm {{ lote.color_estado }}">
+                                    {{ lote.proceso }}
+                                </span>
+                            </td>
+                            <td class="p-3 text-center whitespace-nowrap">
+                                <span class="font-bold text-xs block text-[#0b192c]">{{ lote.fechaentrega_str }}</span>
+                                <span class="text-[9px] font-black uppercase {% if lote.es_atrasado %}text-red-600{% elif lote.es_urgente %}text-amber-600{% else %}text-gray-400{% endif %}">
+                                    {{ lote.dias_str }}
+                                </span>
+                            </td>
+                            <td class="p-3 text-right whitespace-nowrap">
+                                <a href="/lote/{{ lote.numorden }}" class="inline-block bg-[#0b192c] hover:bg-[#38bdf8] hover:text-[#0b192c] text-[#38bdf8] px-3 py-1.5 text-[10px] font-black uppercase rounded-sm transition shadow-sm">
+                                    Ver Detalle ➔
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- VISTA TARJETAS ADAPTADAS PARA CELULAR (SIN SCROLL HORIZONTAL) -->
+            <div class="sm:hidden space-y-3">
+                {% for lote in lotes_recientes %}
+                <div class="border border-[#cbd5e1] p-3.5 bg-[#f1f5f9] rounded-sm shadow-sm space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-black text-sm text-[#0b192c] uppercase tracking-wider">
+                            LOTE {{ lote.display_id }}
+                        </span>
+                        <span class="inline-block px-2 py-0.5 text-[9px] font-black uppercase rounded-sm {{ lote.color_estado }}">
+                            {{ lote.proceso }}
+                        </span>
+                    </div>
+
+                    <div class="text-xs font-bold text-gray-700">
+                        {{ lote.cliente }}
+                    </div>
+
+                    <div class="text-[11px] font-medium text-gray-500 uppercase truncate">
+                        {{ lote.estilo }}
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-[#cbd5e1]">
+                        <div>
+                            <span class="text-xs font-black text-[#38bdf8]">{{ lote.cantidad }} PRS</span>
+                            <span class="text-[9px] font-bold text-gray-400 block">
+                                Entrega: {{ lote.fechaentrega_str }} ({{ lote.dias_str }})
+                            </span>
+                        </div>
+                        <a href="/lote/{{ lote.numorden }}" class="bg-[#0b192c] text-[#38bdf8] px-3 py-1.5 text-[10px] font-black uppercase rounded-sm shadow-sm">
+                            Detalles ➔
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER ESTANDARIZADO -->
+    <footer class="bg-[#0b192c] text-gray-400 text-center py-4 text-xs border-t border-[#1e3a5f] mt-8">
+        <p class="font-bold text-gray-300 uppercase tracking-widest text-[10px]">
+            CALZADO ARBG &copy; 2026 &bull; CALZADO INDUSTRIAL Y FINO
+        </p>
+    </footer>
+
+    <!-- SCRIPT MENÚ HAMBURGUESA -->
+    <script>
+        const botonMenu = document.getElementById('boton-menu');
+        const menuDesplegable = document.getElementById('menu-desplegable');
+        
+        botonMenu.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menuDesplegable.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!botonMenu.contains(e.target) && !menuDesplegable.contains(e.target)) {
+                menuDesplegable.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

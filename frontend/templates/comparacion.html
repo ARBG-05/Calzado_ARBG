@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALZADO ARBG | Comparación Financiera Semanal</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-light.png?v=arbg2" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-dark.png?v=arbg2" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=arbg2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=arbg2">
+    <link rel="manifest" href="/manifest.json?v=arbg2">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#f1f5f9] text-[#0b192c] flex flex-col min-h-screen font-sans overflow-x-hidden">
+
+    <!-- Header Estandarizado -->
+    <header class="bg-[#0b192c] text-[#f1f5f9] h-16 flex items-center px-6 shadow-2xl border-b-2 border-[#1e3a5f] relative z-20">
+        <button id="boton-menu" class="p-2 focus:outline-none hover:text-[#38bdf8] transition rounded-lg hover:bg-[#1e3a5f]">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+            </svg>
+        </button>
+
+        <div class="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+            <img src="/logo-arbg-light.png" alt="Calzado ARBG" class="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0">
+            <h1 class="text-base sm:text-xl font-black uppercase tracking-[0.18em] text-white whitespace-nowrap">CALZADO <span class="text-[#38bdf8]">ARBG</span></h1>
+        </div>
+
+        <nav id="menu-desplegable" class="hidden absolute top-16 left-4 bg-[#0b192c] text-white rounded-sm shadow-2xl w-56 py-2 border border-[#1e3a5f] transition-all">
+            <a href="/" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📊 Panel Principal</a>
+            <a href="/avances" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📋 Avances</a>
+            <a href="/trabajadores" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">👷 Trabajadores</a>
+            {% if not request.state.user or request.state.user.es_admin %}
+            <a href="/clientes" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💼 Clientes</a>
+            {% endif %}
+            {% if not request.state.user or request.state.user.es_admin_superior %}
+            <a href="/comparacion" class="block px-5 py-3 text-[#0b192c] font-black bg-[#38bdf8] uppercase tracking-wider text-sm shadow-inner">💵 Comparación</a>
+            {% endif %}
+            {% if request.state.user and request.state.user.es_admin_superior %}
+            <a href="/simulacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💻 Simulación</a>
+            {% endif %}
+            <a href="/productos" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">⭐ Más Vendidos</a>
+            <a href="/asistente" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">🤖 Asistente IA</a>
+        </nav>
+
+        {% include "_menu_soporte.html" %}
+    </header>
+
+    <main class="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+        <!-- ENCABEZADO -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 pb-4 border-b border-[#cbd5e1] gap-4">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-black text-[#0b192c] uppercase tracking-wider flex items-center gap-2.5">
+                    <span>💵</span>
+                    <span>Comparación</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-[#1e3a5f] opacity-80 uppercase tracking-widest mt-1">
+                    Comparativo semanal del dinero que salió de fábrica (100%) contra el dinero que ingresó ({{ comp.anio_actual }})
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-orden-semanas" onclick="alternarOrdenSemanas()"
+                        class="px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-sm bg-[#0b192c] text-[#38bdf8] hover:bg-[#1e3a5f] transition shadow-sm">
+                    ⇅ Orden: Más Recientes
+                </button>
+                <div class="flex items-center gap-1.5 bg-white border-2 border-[#38bdf8] px-2.5 py-1 rounded-sm shadow-sm">
+                    <label for="select-anio-comp" class="text-[11px] font-black uppercase tracking-wider text-[#1e3a5f]">Año:</label>
+                    <select id="select-anio-comp" onchange="cambiarAnioComparacion(this.value)"
+                            class="bg-transparent text-[#0b192c] text-[11px] font-black uppercase focus:outline-none cursor-pointer">
+                        {% for y in comp.anios_disponibles %}
+                        <option value="{{ y }}" {% if y == comp.anio_actual %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        {% if comp.disponible %}
+        {% if not comp.tiene_ingresos and comp.tiene_salidas %}
+        <div class="bg-amber-50 border-l-4 border-amber-500 text-amber-900 px-4 py-2.5 mb-5 text-xs font-bold uppercase tracking-wide shadow-sm">
+            Año {{ comp.anio_actual }}: se muestran las salidas semanales registradas; aún no hay registros de ingresos cargados para este año.
+        </div>
+        {% endif %}
+        <!-- 4 RECUADROS KPI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white p-5 shadow-lg border-l-4 border-[#0b192c]">
+                <p id="lbl-kpi-salio" class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">
+                    Dinero que Salió (100%)
+                </p>
+                <p id="kpi-salio" class="text-xl sm:text-2xl font-black text-[#0b192c] tabular-nums">
+                    ${{ "{:,.2f}".format(comp.totales.salio) }}
+                </p>
+                <p id="kpi-salio-sub" class="text-[10px] text-gray-500 font-bold uppercase mt-1">
+                    {{ "{:,}".format(comp.totales.pares) }} pares · {{ comp.totales.semanas_totales }} semanas
+                </p>
+            </div>
+
+            <div class="bg-white p-5 shadow-lg border-l-4 border-emerald-600">
+                <p id="lbl-kpi-entro" class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">
+                    Dinero que Entró
+                </p>
+                <p id="kpi-entro" class="text-xl sm:text-2xl font-black text-emerald-700 tabular-nums">
+                    ${{ "{:,.2f}".format(comp.totales.entro) }}
+                </p>
+                <p id="kpi-entro-sub" class="text-[10px] text-gray-500 font-bold uppercase mt-1">
+                    {{ "{:,}".format(comp.totales.depositos) }} ingresos registrados
+                </p>
+            </div>
+
+            <div id="card-kpi-pct" class="bg-white p-5 shadow-lg border-l-4 {% if comp.totales.color == 'green' %}border-emerald-600{% elif comp.totales.color == 'yellow' %}border-amber-500{% else %}border-red-600{% endif %}">
+                <p class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">
+                    Cumplimiento Ingreso vs Salida
+                </p>
+                <div class="flex items-baseline justify-between gap-2">
+                    <p id="kpi-pct" class="text-xl sm:text-2xl font-black {% if comp.totales.color == 'green' %}text-emerald-700{% elif comp.totales.color == 'yellow' %}text-amber-600{% else %}text-red-700{% endif %}">
+                        {{ comp.totales.pct }}%
+                    </p>
+                    <span id="kpi-estado" class="text-[9.5px] font-black uppercase px-2 py-0.5 rounded-sm {{ comp.totales.badge_color }}">
+                        {{ comp.totales.estado }}
+                    </span>
+                </div>
+                <div class="w-full bg-[#f1f5f9] h-2 rounded-full overflow-hidden mt-2.5 border border-[#cbd5e1]">
+                    <div id="kpi-barra" class="h-full transition-all duration-500 {{ comp.totales.barra_color }}" style="width: {{ comp.totales.pct_barra }}%;"></div>
+                </div>
+            </div>
+
+            <div id="card-kpi-dif" class="bg-white p-5 shadow-lg border-l-4 {% if comp.totales.diferencia >= 0 %}border-emerald-600{% else %}border-amber-600{% endif %}">
+                <p class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">
+                    Diferencia Neta (Entró - Salió)
+                </p>
+                <p id="kpi-dif" class="text-xl sm:text-2xl font-black tabular-nums {% if comp.totales.diferencia >= 0 %}text-emerald-700{% else %}text-amber-700{% endif %}">
+                    {% if comp.totales.diferencia >= 0 %}+${{ "{:,.2f}".format(comp.totales.diferencia) }}{% else %}-${{ "{:,.2f}".format(comp.totales.diferencia|abs) }}{% endif %}
+                </p>
+                <p id="kpi-dif-sub" class="text-[10px] text-gray-500 font-bold uppercase mt-1">
+                    {{ comp.totales.semanas_cumplidas }} sem. ≥100% · {{ comp.totales.semanas_parciales + comp.totales.semanas_bajas }} por recuperar
+                </p>
+            </div>
+        </div>
+
+        <!-- BARRA DE FILTROS DEL SEMÁFORO -->
+        <div class="bg-white p-4 sm:p-5 shadow-xl border-t-4 border-[#0b192c] mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10px] font-black uppercase tracking-widest text-[#1e3a5f] mr-1">Semáforo:</span>
+                    <button type="button" onclick="setFiltroEstadoComp('todos')" data-comp-est="todos"
+                            class="btn-comp-est px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-sm bg-[#0b192c] text-[#38bdf8] border border-[#0b192c] transition">
+                        Todas (<span id="cnt-comp-todos">{{ comp.totales.semanas_totales }}</span>)
+                    </button>
+                    <button type="button" onclick="setFiltroEstadoComp('cumplida')" data-comp-est="cumplida"
+                            class="btn-comp-est px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-sm bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition">
+                        Verde ≥100% (<span id="cnt-comp-cumplida">{{ comp.totales.semanas_cumplidas }}</span>)
+                    </button>
+                    <button type="button" onclick="setFiltroEstadoComp('parcial')" data-comp-est="parcial"
+                            class="btn-comp-est px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-sm bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition">
+                        Amarillo 30%-99% (<span id="cnt-comp-parcial">{{ comp.totales.semanas_parciales }}</span>)
+                    </button>
+                    <button type="button" onclick="setFiltroEstadoComp('baja')" data-comp-est="baja"
+                            class="btn-comp-est px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-sm bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition">
+                        Rojo &lt;30% (<span id="cnt-comp-baja">{{ comp.totales.semanas_bajas }}</span>)
+                    </button>
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#1e3a5f] opacity-80">
+                    💡 Haz clic en cualquier semana para ver su detalle completo
+                </span>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 1: SEMÁFORO DE COMPARACIÓN SEMANAL -->
+        <div class="bg-white shadow-xl border-t-4 border-[#38bdf8] p-4 sm:p-6 mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-2 border-b border-[#cbd5e1]">
+                <div>
+                    <h3 class="text-base font-black text-[#0b192c] uppercase tracking-wider">
+                        🚦 Semáforo de Comparación Semanal
+                    </h3>
+                    <p class="text-xs text-[#1e3a5f] opacity-80 uppercase tracking-widest mt-0.5">
+                        Meta 100%: <strong class="text-[#0b192c]">Dinero que salió</strong> · Barra: <strong class="text-[#0b192c]">Dinero que entró</strong> · Semana fabril: <strong class="text-[#0b192c]">Jue a Mié</strong> (Verde ≥100% · Amarillo 30%-99% · Rojo &lt;30%)
+                    </p>
+                </div>
+                <span id="badge-semanas-visibles" class="self-start sm:self-auto bg-[#0b192c] text-[#38bdf8] px-3 py-1 text-xs font-black uppercase rounded-sm shrink-0">
+                    {{ comp.totales.semanas_totales }} Semanas
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5" id="grid-semaforo-comparacion">
+                {% for s in comp.semanas | reverse %}
+                <div role="button" tabindex="0"
+                     onclick="abrirDetalleSemana('{{ s.semana_num }}')"
+                     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalleSemana('{{ s.semana_num }}');}"
+                     class="p-4 border-2 rounded-sm shadow-sm transition-all cursor-pointer hover:shadow-md hover:-translate-y-0.5 group card-comp-semana {{ s.bg_color }}"
+                     data-sem="{{ s.semana_num }}"
+                     data-cat="{{ s.categoria }}"
+                     data-salio="{{ s.salio }}"
+                     data-entro="{{ s.entro }}"
+                     data-pares="{{ s.pares }}"
+                     data-depositos="{{ s.depositos }}">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div class="min-w-0">
+                            <span class="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 flex-wrap">
+                                <span>Semana {{ s.semana_num }}</span>
+                                {% if s.salio_provisional %}
+                                <span class="text-[8.5px] font-black uppercase px-1.5 py-0.5 rounded-sm bg-sky-100 text-sky-900 border border-sky-300">Provisional</span>
+                                {% endif %}
+                            </span>
+                            <span class="text-[10px] font-bold uppercase opacity-75 block truncate">
+                                {{ s.rango }}
+                            </span>
+                        </div>
+                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-sm shrink-0 {{ s.badge_color }}">
+                            {{ s.pct }}%
+                        </span>
+                    </div>
+
+                    <div class="mt-1">
+                        <span class="text-xl sm:text-2xl font-black block tabular-nums leading-tight">
+                            ${{ "{:,.2f}".format(s.entro) }}
+                        </span>
+                        <span class="text-[11px] opacity-80 font-bold uppercase block tabular-nums mt-0.5">
+                            / {% if s.salio > 0 %}${{ "{:,.2f}".format(s.salio) }} salió{% if s.salio_provisional %} (prov.){% endif %}{% else %}Sin salida registrada{% endif %}
+                        </span>
+                    </div>
+
+                    <div class="w-full bg-white/70 h-2.5 rounded-full overflow-hidden mt-3 border border-current/20">
+                        <div class="h-full transition-all duration-500 {{ s.barra_color }}"
+                             style="width: {{ s.pct_barra }}%;"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-1 text-[10px] font-black uppercase tracking-wider mt-2 opacity-90">
+                        <span class="tabular-nums">
+                            {% if s.diferencia >= 0 %}+${{ "{:,.0f}".format(s.diferencia) }}{% else %}-${{ "{:,.0f}".format(s.diferencia|abs) }}{% endif %}
+                            {% if s.pares > 0 %} · {{ "{:,}".format(s.pares) }}p{% endif %}
+                        </span>
+                        <span class="group-hover:underline">Ver detalle →</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div id="msg-sin-semanas-comp" class="hidden text-center py-8 text-xs font-bold uppercase text-gray-400">
+                No hay semanas que coincidan con el filtro seleccionado.
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: RESUMEN INFORMATIVO POR MES -->
+        <div class="bg-white shadow-xl border-t-4 border-[#0b192c] p-4 sm:p-6 mb-8">
+            <div class="mb-4 pb-2 border-b border-[#cbd5e1]">
+                <h3 class="text-base font-black text-[#0b192c] uppercase tracking-wider">
+                    📆 Balance Acumulado por Mes
+                </h3>
+                <p class="text-xs text-[#1e3a5f] opacity-80 uppercase tracking-widest mt-0.5">
+                    Comparación mensual entre salidas de mercancía e ingresos cobrados
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {% for m in comp.resumen_mensual %}
+                <div class="border border-[#cbd5e1] bg-[#f1f5f9] p-3.5 rounded-sm">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-2">
+                            <span class="font-black text-sm uppercase text-[#0b192c]">{{ m.mes_nombre }}</span>
+                            <span class="text-[10px] font-bold uppercase text-gray-500">{{ m.semanas_count }} sem · {{ "{:,}".format(m.pares) }} prs</span>
+                        </div>
+                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-sm {{ m.badge_color }}">
+                            {{ m.pct }}%
+                        </span>
+                    </div>
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 text-xs mb-2">
+                        <span class="font-bold text-emerald-700 tabular-nums">Entró: ${{ "{:,.2f}".format(m.entro) }}</span>
+                        <span class="font-bold text-[#0b192c] tabular-nums">Salió: ${{ "{:,.2f}".format(m.salio) }}</span>
+                    </div>
+                    <div class="w-full bg-white border border-[#cbd5e1] h-2.5 rounded-full overflow-hidden">
+                        <div class="h-full {{ m.barra_color }}" style="width: {{ m.pct_barra }}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-white shadow-xl border-t-4 border-[#38bdf8] p-8 text-center">
+            <p class="text-sm font-black uppercase text-[#0b192c] tracking-wider">
+                No se encontraron registros semanales disponibles para comparar.
+            </p>
+        </div>
+        {% endif %}
+
+    </main>
+
+    <!-- MODAL DETALLE DE SEMANA: LO QUE SALIÓ VS LO QUE ENTRÓ -->
+    <div id="modal-detalle-semana" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5 overflow-hidden overscroll-contain" onclick="if(event.target===this)cerrarDetalleSemana();">
+        <div class="bg-[#f1f5f9] w-full max-w-6xl rounded-sm shadow-2xl border-2 border-[#38bdf8] overflow-hidden flex flex-col max-h-[92vh]" onclick="event.stopPropagation();">
+            <!-- Modal Header -->
+            <div class="bg-[#0b192c] text-white px-4 sm:px-6 py-3.5 border-b-2 border-[#38bdf8] flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                    <h3 id="modal-sem-titulo" class="text-base sm:text-lg font-black uppercase tracking-wider text-white">
+                        💵 Semana --
+                    </h3>
+                    <span id="modal-sem-rango" class="text-xs font-bold uppercase text-[#38bdf8] tracking-wider"></span>
+                    <span id="modal-sem-badge" class="text-[10px] font-black uppercase px-2 py-0.5 rounded-sm"></span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="btn-sem-ant" onclick="navegarDetalleSemana(-1)"
+                            class="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-sm bg-[#1e3a5f] text-[#38bdf8] hover:bg-[#38bdf8] hover:text-[#0b192c] transition disabled:opacity-40 disabled:pointer-events-none">
+                        ◀ Ant.
+                    </button>
+                    <button type="button" id="btn-sem-sig" onclick="navegarDetalleSemana(1)"
+                            class="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-sm bg-[#1e3a5f] text-[#38bdf8] hover:bg-[#38bdf8] hover:text-[#0b192c] transition disabled:opacity-40 disabled:pointer-events-none">
+                        Sig. ▶
+                    </button>
+                    <button type="button" onclick="cerrarDetalleSemana()"
+                            class="ml-1 px-2.5 py-1 text-xs font-black uppercase rounded-sm bg-red-600/90 text-white hover:bg-red-700 transition">
+                        ✕ Cerrar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="overflow-y-auto p-3.5 sm:p-5 space-y-4 flex-1">
+                <!-- Resumen KPI Semanal -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-white p-3.5 shadow border-l-4 border-[#0b192c]">
+                        <p class="text-[10px] font-black uppercase tracking-wider text-[#1e3a5f]">Salió (100%)</p>
+                        <p id="det-kpi-salio" class="text-lg sm:text-xl font-black text-[#0b192c] tabular-nums mt-0.5">$0.00</p>
+                        <p id="det-kpi-salio-sub" class="text-[10px] font-bold uppercase text-gray-500 mt-0.5">0 pares</p>
+                    </div>
+                    <div class="bg-white p-3.5 shadow border-l-4 border-emerald-600">
+                        <p class="text-[10px] font-black uppercase tracking-wider text-[#1e3a5f]">Entró</p>
+                        <p id="det-kpi-entro" class="text-lg sm:text-xl font-black text-emerald-700 tabular-nums mt-0.5">$0.00</p>
+                        <p id="det-kpi-entro-sub" class="text-[10px] font-bold uppercase text-gray-500 mt-0.5">0 ingresos</p>
+                    </div>
+                    <div class="bg-white p-3.5 shadow border-l-4 border-[#38bdf8]">
+                        <p class="text-[10px] font-black uppercase tracking-wider text-[#1e3a5f]">Cumplimiento</p>
+                        <p id="det-kpi-pct" class="text-lg sm:text-xl font-black text-[#0b192c] tabular-nums mt-0.5">0%</p>
+                        <div class="w-full bg-[#f1f5f9] h-2 rounded-full overflow-hidden mt-1.5 border border-[#cbd5e1]">
+                            <div id="det-kpi-barra" class="h-full transition-all duration-300 bg-emerald-600" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3.5 shadow border-l-4 border-amber-600">
+                        <p class="text-[10px] font-black uppercase tracking-wider text-[#1e3a5f]">Diferencia Neta</p>
+                        <p id="det-kpi-dif" class="text-lg sm:text-xl font-black tabular-nums mt-0.5">$0.00</p>
+                        <p class="text-[10px] font-bold uppercase text-gray-500 mt-0.5">Entró menos salió</p>
+                    </div>
+                </div>
+
+                <!-- Barra de búsqueda y selector en móvil -->
+                <div class="bg-white p-3 shadow-sm border border-[#cbd5e1] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="relative flex-1">
+                        <input id="input-buscar-det-sem" type="text" oninput="renderizarTablasDetalle()"
+                               placeholder="🔍 Buscar cliente, nota, lote, estilo o cuenta en esta semana..."
+                               class="w-full px-3 py-1.5 text-xs border border-[#cbd5e1] rounded-sm bg-[#f1f5f9] focus:outline-none focus:border-[#38bdf8]">
+                    </div>
+                    <div class="flex lg:hidden items-center gap-1 shrink-0">
+                        <button type="button" onclick="setVistaTabDetalle('ambos')" data-det-tab="ambos"
+                                class="btn-det-tab px-2.5 py-1 text-[10px] font-black uppercase rounded-sm bg-[#0b192c] text-[#38bdf8]">Ambos</button>
+                        <button type="button" onclick="setVistaTabDetalle('salidas')" data-det-tab="salidas"
+                                class="btn-det-tab px-2.5 py-1 text-[10px] font-black uppercase rounded-sm bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1]">Salió</button>
+                        <button type="button" onclick="setVistaTabDetalle('ingresos')" data-det-tab="ingresos"
+                                class="btn-det-tab px-2.5 py-1 text-[10px] font-black uppercase rounded-sm bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1]">Entró</button>
+                    </div>
+                </div>
+
+                <!-- Comparativo Lado a Lado: Lo que Salió vs Lo que Entró -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                    <!-- Columna 1: Lo que Salió -->
+                    <div id="panel-det-salidas" class="bg-white shadow-lg border-t-4 border-[#0b192c] overflow-hidden">
+                        <div class="px-4 py-3 bg-[#f1f5f9] border-b border-[#cbd5e1] flex items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-black uppercase tracking-wider text-[#0b192c]">📤 Lo que Salió</h4>
+                                <p class="text-[10px] font-bold uppercase text-gray-500" id="sub-det-salidas">Despachos registrados en la semana</p>
+                            </div>
+                            <span id="badge-det-salidas" class="bg-[#0b192c] text-[#38bdf8] text-[10px] font-black uppercase px-2 py-0.5 rounded-sm shrink-0">0 notas</span>
+                        </div>
+                        <div id="lista-det-salidas" class="divide-y divide-[#cbd5e1] max-h-[46vh] overflow-y-auto overscroll-contain"></div>
+                        <div id="footer-det-salidas" class="px-4 py-2.5 bg-[#f1f5f9] border-t border-[#cbd5e1] text-xs font-bold flex flex-wrap items-center justify-between gap-2"></div>
+                    </div>
+
+                    <!-- Columna 2: Lo que Entró -->
+                    <div id="panel-det-ingresos" class="bg-white shadow-lg border-t-4 border-emerald-600 overflow-hidden">
+                        <div class="px-4 py-3 bg-emerald-50/60 border-b border-[#cbd5e1] flex items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-black uppercase tracking-wider text-[#0b192c]">💰 Lo que Entró</h4>
+                                <p class="text-[10px] font-bold uppercase text-gray-500" id="sub-det-ingresos">Cobranza e ingresos de la semana</p>
+                            </div>
+                            <span id="badge-det-ingresos" class="bg-emerald-600 text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-sm shrink-0">0 pagos</span>
+                        </div>
+                        <div id="lista-det-ingresos" class="divide-y divide-[#cbd5e1] max-h-[46vh] overflow-y-auto overscroll-contain"></div>
+                        <div id="footer-det-ingresos" class="px-4 py-2.5 bg-emerald-50/60 border-t border-[#cbd5e1] text-xs font-bold flex flex-wrap items-center justify-between gap-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER ESTANDARIZADO -->
+    <footer class="bg-[#0b192c] text-gray-400 text-center py-4 text-xs border-t border-[#1e3a5f] mt-auto">
+        <p class="font-bold text-gray-300 uppercase tracking-widest text-[10px]">
+            CALZADO ARBG &copy; 2026 &bull; CALZADO INDUSTRIAL Y FINO
+        </p>
+    </footer>
+
+    <script id="comp-detalle-json" type="application/json">{{ comp.detalle_por_semana | tojson }}</script>
+
+    <script>
+        const botonMenu = document.getElementById('boton-menu');
+        const menuDesplegable = document.getElementById('menu-desplegable');
+
+        botonMenu.addEventListener('click', () => {
+            menuDesplegable.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!botonMenu.contains(e.target) && !menuDesplegable.contains(e.target)) {
+                menuDesplegable.classList.add('hidden');
+            }
+        });
+
+        let estadoCompActivo = 'todos';
+        let ordenDescendente = true;
+        let semanaDetalleActual = null;
+        let tabDetalleActual = 'ambos';
+
+        let detallePorSemana = {};
+        try {
+            const rawEl = document.getElementById('comp-detalle-json');
+            if (rawEl && rawEl.textContent) {
+                detallePorSemana = JSON.parse(rawEl.textContent);
+            }
+        } catch (err) {
+            detallePorSemana = {};
+        }
+
+        function escapeHtmlComp(val) {
+            return String(val ?? '').replace(/[&<>"']/g, (ch) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
+            }[ch] || ch));
+        }
+
+        function fmtMonedaComp(val, withSign = false) {
+            const num = Number(val || 0);
+            const absStr = Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (withSign) {
+                return (num >= 0 ? '+$' : '-$') + absStr;
+            }
+            return (num < -0.005 ? '-$' : '$') + absStr;
+        }
+
+        function setFiltroEstadoComp(est) {
+            estadoCompActivo = String(est);
+            const inactivas = {
+                todos: 'btn-comp-est px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-sm bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8] transition',
+                cumplida: 'btn-comp-est px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-sm bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition',
+                parcial: 'btn-comp-est px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-sm bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition',
+                baja: 'btn-comp-est px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-sm bg-red-50 text-red-800 border border-red-300 hover:bg-red-100 transition',
+            };
+            const activa = 'btn-comp-est px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-sm bg-[#0b192c] text-[#38bdf8] border border-[#0b192c] transition';
+
+            document.querySelectorAll('.btn-comp-est').forEach(btn => {
+                const k = btn.getAttribute('data-comp-est');
+                btn.className = (k === estadoCompActivo) ? activa : (inactivas[k] || inactivas.todos);
+            });
+            aplicarFiltrosComparacion();
+        }
+
+        function aplicarFiltrosComparacion() {
+            const cards = document.querySelectorAll('.card-comp-semana');
+
+            let cntTodos = 0, cntCumplida = 0, cntParcial = 0, cntBaja = 0;
+            let sumSalio = 0, sumEntro = 0, sumPares = 0, sumDeps = 0;
+            let visibles = 0;
+            let semCumplidasVis = 0, semPorRecupVis = 0;
+
+            cards.forEach(c => {
+                const cat = c.getAttribute('data-cat');
+                cntTodos++;
+                if (cat === 'cumplida') cntCumplida++;
+                else if (cat === 'parcial') cntParcial++;
+                else cntBaja++;
+
+                const mostrar = (estadoCompActivo === 'todos' || cat === estadoCompActivo);
+                c.classList.toggle('hidden', !mostrar);
+                if (mostrar) {
+                    visibles++;
+                    sumSalio += parseFloat(c.getAttribute('data-salio') || '0');
+                    sumEntro += parseFloat(c.getAttribute('data-entro') || '0');
+                    sumPares += parseInt(c.getAttribute('data-pares') || '0', 10);
+                    sumDeps += parseInt(c.getAttribute('data-depositos') || '0', 10);
+                    if (cat === 'cumplida') semCumplidasVis++;
+                    else semPorRecupVis++;
+                }
+            });
+
+            const elTodos = document.getElementById('cnt-comp-todos');
+            const elCump = document.getElementById('cnt-comp-cumplida');
+            const elParc = document.getElementById('cnt-comp-parcial');
+            const elBaja = document.getElementById('cnt-comp-baja');
+            if (elTodos) elTodos.textContent = cntTodos;
+            if (elCump) elCump.textContent = cntCumplida;
+            if (elParc) elParc.textContent = cntParcial;
+            if (elBaja) elBaja.textContent = cntBaja;
+
+            const badgeVis = document.getElementById('badge-semanas-visibles');
+            if (badgeVis) badgeVis.textContent = `${visibles} Semana${visibles === 1 ? '' : 's'}`;
+
+            const msgSin = document.getElementById('msg-sin-semanas-comp');
+            if (msgSin) msgSin.classList.toggle('hidden', visibles > 0);
+
+            const dif = sumEntro - sumSalio;
+            const pct = sumSalio > 0 ? Math.round((sumEntro / sumSalio) * 1000) / 10 : (sumEntro > 0 ? 100 : 0);
+            const pctBarra = Math.min(pct, 100);
+
+            const kSalio = document.getElementById('kpi-salio');
+            const kSalioSub = document.getElementById('kpi-salio-sub');
+            const kEntro = document.getElementById('kpi-entro');
+            const kEntroSub = document.getElementById('kpi-entro-sub');
+            const kPct = document.getElementById('kpi-pct');
+            const kEst = document.getElementById('kpi-estado');
+            const kBarra = document.getElementById('kpi-barra');
+            const kCardPct = document.getElementById('card-kpi-pct');
+            const kDif = document.getElementById('kpi-dif');
+            const kDifSub = document.getElementById('kpi-dif-sub');
+            const kCardDif = document.getElementById('card-kpi-dif');
+
+            if (kSalio) kSalio.textContent = fmtMonedaComp(sumSalio);
+            if (kSalioSub) kSalioSub.textContent = `${sumPares.toLocaleString('en-US')} pares · ${visibles} semana${visibles === 1 ? '' : 's'}`;
+            if (kEntro) kEntro.textContent = fmtMonedaComp(sumEntro);
+            if (kEntroSub) kEntroSub.textContent = `${sumDeps.toLocaleString('en-US')} ingresos registrados`;
+            if (kPct) {
+                kPct.textContent = `${pct.toFixed(1)}%`;
+                kPct.className = `text-xl sm:text-2xl font-black ${pct >= 100 ? 'text-emerald-700' : (pct >= 30 ? 'text-amber-600' : 'text-red-700')}`;
+            }
+            if (kEst) {
+                const txtEst = sumSalio === 0 && sumEntro > 0 ? 'Solo Ingreso' : (pct > 100 ? 'Meta Superada' : (pct >= 100 ? 'Meta Cubierta' : (pct >= 30 ? 'En Recuperación' : 'Ingreso Bajo')));
+                kEst.textContent = txtEst;
+                kEst.className = `text-[9.5px] font-black uppercase px-2 py-0.5 rounded-sm ${pct >= 100 ? 'bg-emerald-500 text-white' : (pct >= 30 ? 'bg-amber-500 text-white' : 'bg-red-600 text-white')}`;
+            }
+            if (kBarra) {
+                kBarra.style.width = `${pctBarra}%`;
+                kBarra.className = `h-full transition-all duration-500 ${pct >= 100 ? 'bg-emerald-600' : (pct >= 30 ? 'bg-amber-500' : 'bg-red-600')}`;
+            }
+            if (kCardPct) {
+                kCardPct.className = `bg-white p-5 shadow-lg border-l-4 ${pct >= 100 ? 'border-emerald-600' : (pct >= 30 ? 'border-amber-500' : 'border-red-600')}`;
+            }
+            if (kDif) {
+                kDif.textContent = fmtMonedaComp(dif, true);
+                kDif.className = `text-xl sm:text-2xl font-black tabular-nums ${dif >= 0 ? 'text-emerald-700' : 'text-amber-700'}`;
+            }
+            if (kDifSub) {
+                kDifSub.textContent = `${semCumplidasVis} sem. ≥100% · ${semPorRecupVis} por recuperar`;
+            }
+            if (kCardDif) {
+                kCardDif.className = `bg-white p-5 shadow-lg border-l-4 ${dif >= 0 ? 'border-emerald-600' : 'border-amber-600'}`;
+            }
+        }
+
+        function cambiarAnioComparacion(anio) {
+            window.location.href = `/comparacion?anio=${encodeURIComponent(anio)}`;
+        }
+
+        function alternarOrdenSemanas() {
+            ordenDescendente = !ordenDescendente;
+            const btn = document.getElementById('btn-orden-semanas');
+            if (btn) {
+                btn.textContent = ordenDescendente ? '⇅ Orden: Más Recientes' : '⇅ Orden: Más Antiguas';
+            }
+            const grid = document.getElementById('grid-semaforo-comparacion');
+            if (grid) {
+                const cards = Array.from(grid.querySelectorAll('.card-comp-semana'));
+                cards.sort((a, b) => {
+                    const semA = parseInt(a.getAttribute('data-sem') || '0', 10);
+                    const semB = parseInt(b.getAttribute('data-sem') || '0', 10);
+                    return ordenDescendente ? (semB - semA) : (semA - semB);
+                });
+                cards.forEach(c => grid.appendChild(c));
+            }
+        }
+
+        function obtenerSemanasOrdenadasDet() {
+            return Object.keys(detallePorSemana).map(k => parseInt(k, 10)).sort((a, b) => a - b);
+        }
+
+        function abrirDetalleSemana(semNum) {
+            const key = String(semNum);
+            const info = detallePorSemana[key];
+            if (!info) return;
+
+            semanaDetalleActual = parseInt(semNum, 10);
+            const r = info.resumen;
+
+            document.getElementById('modal-sem-titulo').textContent = `💵 Semana ${r.semana_num}`;
+            document.getElementById('modal-sem-rango').textContent = `${r.mes_nombre} · ${r.rango}`;
+            const badge = document.getElementById('modal-sem-badge');
+            badge.textContent = `${r.estado} (${r.pct}%)`;
+            badge.className = `text-[10px] font-black uppercase px-2 py-0.5 rounded-sm ${r.badge_color}`;
+
+            document.getElementById('det-kpi-salio').textContent = fmtMonedaComp(r.salio);
+            document.getElementById('det-kpi-salio-sub').textContent = `${Number(r.pares || 0).toLocaleString('en-US')} pares · ${r.notas_salidas_count || 0} entregas${r.salio_provisional ? ' · Provisional' : ''}`;
+            document.getElementById('det-kpi-entro').textContent = fmtMonedaComp(r.entro);
+            document.getElementById('det-kpi-entro-sub').textContent = `${Number(r.depositos || 0).toLocaleString('en-US')} ingresos registrados`;
+            const pctEl = document.getElementById('det-kpi-pct');
+            pctEl.textContent = `${r.pct}%`;
+            pctEl.className = `text-lg sm:text-xl font-black tabular-nums mt-0.5 ${r.pct >= 100 ? 'text-emerald-700' : (r.pct >= 30 ? 'text-amber-600' : 'text-red-700')}`;
+            const barraEl = document.getElementById('det-kpi-barra');
+            barraEl.style.width = `${r.pct_barra}%`;
+            barraEl.className = `h-full transition-all duration-300 ${r.barra_color}`;
+            const difEl = document.getElementById('det-kpi-dif');
+            difEl.textContent = fmtMonedaComp(r.diferencia, true);
+            difEl.className = `text-lg sm:text-xl font-black tabular-nums mt-0.5 ${r.diferencia >= 0 ? 'text-emerald-700' : 'text-amber-700'}`;
+
+            const sems = obtenerSemanasOrdenadasDet();
+            const pos = sems.indexOf(semanaDetalleActual);
+            const btnAnt = document.getElementById('btn-sem-ant');
+            const btnSig = document.getElementById('btn-sem-sig');
+            if (btnAnt) btnAnt.disabled = (pos <= 0);
+            if (btnSig) btnSig.disabled = (pos === -1 || pos >= sems.length - 1);
+
+            const inp = document.getElementById('input-buscar-det-sem');
+            if (inp) inp.value = '';
+            setVistaTabDetalle('ambos');
+            renderizarTablasDetalle();
+
+            const modal = document.getElementById('modal-detalle-semana');
+            modal.classList.remove('hidden');
+            if (window.arbgBloquearScrollFondo) window.arbgBloquearScrollFondo();
+            else document.body.classList.add('overflow-hidden');
+        }
+
+        function cerrarDetalleSemana() {
+            const modal = document.getElementById('modal-detalle-semana');
+            modal.classList.add('hidden');
+            if (window.arbgLiberarScrollFondo) window.arbgLiberarScrollFondo();
+            else document.body.classList.remove('overflow-hidden');
+        }
+
+        function navegarDetalleSemana(delta) {
+            if (semanaDetalleActual === null) return;
+            const sems = obtenerSemanasOrdenadasDet();
+            const pos = sems.indexOf(semanaDetalleActual);
+            if (pos === -1) return;
+            const nextPos = pos + delta;
+            if (nextPos >= 0 && nextPos < sems.length) {
+                abrirDetalleSemana(sems[nextPos]);
+            }
+        }
+
+        function setVistaTabDetalle(tab) {
+            tabDetalleActual = tab;
+            document.querySelectorAll('.btn-det-tab').forEach(b => {
+                const t = b.getAttribute('data-det-tab');
+                b.className = (t === tab)
+                    ? 'btn-det-tab px-2.5 py-1 text-[10px] font-black uppercase rounded-sm bg-[#0b192c] text-[#38bdf8]'
+                    : 'btn-det-tab px-2.5 py-1 text-[10px] font-black uppercase rounded-sm bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1]';
+            });
+            const pSal = document.getElementById('panel-det-salidas');
+            const pIng = document.getElementById('panel-det-ingresos');
+            if (pSal && pIng) {
+                pSal.classList.toggle('hidden', tab === 'ingresos');
+                pIng.classList.toggle('hidden', tab === 'salidas');
+                if (tab === 'ambos') {
+                    pSal.classList.remove('hidden');
+                    pIng.classList.remove('hidden');
+                }
+                pSal.classList.add('lg:block');
+                pIng.classList.add('lg:block');
+            }
+        }
+
+        function renderizarTablasDetalle() {
+            if (semanaDetalleActual === null) return;
+            const info = detallePorSemana[String(semanaDetalleActual)];
+            if (!info) return;
+
+            const q = (document.getElementById('input-buscar-det-sem')?.value || '').trim().toLowerCase();
+            const r = info.resumen;
+            const todasSal = info.salidas || [];
+            const todosIng = info.ingresos || [];
+
+            const salFilt = q ? todasSal.filter(it => {
+                const lotesTxt = (it.lotes || []).map(l => `${l.lote} ${l.estilo}`).join(' ');
+                return `${it.fecha} ${it.cliente} ${it.nota} ${it.factura || ''} ${it.vendedor || ''} ${lotesTxt}`.toLowerCase().includes(q);
+            }) : todasSal;
+
+            const ingFilt = q ? todosIng.filter(it => {
+                return `${it.fecha} ${it.cliente} ${it.referencia} ${it.cuenta}`.toLowerCase().includes(q);
+            }) : todosIng;
+
+            // Render salidas
+            const contSal = document.getElementById('lista-det-salidas');
+            document.getElementById('badge-det-salidas').textContent = `${salFilt.length} entrega${salFilt.length === 1 ? '' : 's'}`;
+            if (!salFilt.length) {
+                contSal.innerHTML = `<div class="p-6 text-center text-xs font-bold uppercase text-gray-400">Sin salidas registradas que coincidan.</div>`;
+            } else {
+                contSal.innerHTML = salFilt.map(it => {
+                    const lotesHtml = (it.lotes || []).map(l => {
+                        const estTxt = l.estilo ? ` · ${escapeHtmlComp(l.estilo)}` : '';
+                        const mntTxt = l.monto > 0 ? ` · ${fmtMonedaComp(l.monto)}` : '';
+                        return `<span class="inline-block bg-[#f1f5f9] border border-[#cbd5e1] text-[#1e3a5f] px-1.5 py-0.5 rounded-sm text-[10px] font-semibold">Lote ${escapeHtmlComp(l.lote)}${estTxt} (${l.pares}p${mntTxt})</span>`;
+                    }).join(' ');
+                    const facBadge = it.factura ? `<span class="bg-blue-50 text-blue-800 border border-blue-200 px-1.5 py-0.5 rounded-sm text-[9.5px] font-black">Fac. ${escapeHtmlComp(it.factura)}</span>` : '';
+                    const vendBadge = it.vendedor ? `<span class="text-[9.5px] font-bold text-gray-500 uppercase">· Vend. ${escapeHtmlComp(it.vendedor)}</span>` : '';
+                    const montoStr = it.monto > 0 ? fmtMonedaComp(it.monto) : '—';
+                    return `
+                        <div class="p-3 hover:bg-[#f1f5f9]/70 transition">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                                        <span class="text-[10px] font-bold text-gray-500 tabular-nums">${escapeHtmlComp(it.fecha)}</span>
+                                        <span class="bg-[#0b192c] text-[#38bdf8] px-1.5 py-0.5 rounded-sm text-[9.5px] font-black uppercase">${escapeHtmlComp(it.nota)}</span>
+                                        ${facBadge}
+                                        ${vendBadge}
+                                    </div>
+                                    <p class="text-xs font-black text-[#0b192c] uppercase break-words">${escapeHtmlComp(it.cliente)}</p>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <p class="text-xs sm:text-sm font-black text-[#0b192c] tabular-nums">${montoStr}</p>
+                                    <p class="text-[10px] font-bold uppercase text-gray-500 tabular-nums">${Number(it.pares || 0).toLocaleString('en-US')} prs</p>
+                                </div>
+                            </div>
+                            ${lotesHtml ? `<div class="mt-1.5 flex flex-wrap gap-1">${lotesHtml}</div>` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+            const sumPrsSal = salFilt.reduce((a, b) => a + (b.pares || 0), 0);
+            const sumMntSal = salFilt.reduce((a, b) => a + (b.monto || 0), 0);
+            const footSal = document.getElementById('footer-det-salidas');
+            footSal.innerHTML = `
+                <span class="uppercase text-[#1e3a5f]">Mostrando: ${sumPrsSal.toLocaleString('en-US')} prs (${fmtMonedaComp(sumMntSal)})</span>
+                <span class="uppercase text-[#0b192c] font-black">${r.salio_provisional ? 'Total Provisional Salió' : 'Total Semanal Salió'}: ${fmtMonedaComp(r.salio)} (${Number(r.pares || 0).toLocaleString('en-US')} prs)</span>
+            `;
+
+            // Render ingresos
+            const contIng = document.getElementById('lista-det-ingresos');
+            document.getElementById('badge-det-ingresos').textContent = `${ingFilt.length} pago${ingFilt.length === 1 ? '' : 's'}`;
+            if (!ingFilt.length) {
+                contIng.innerHTML = `<div class="p-6 text-center text-xs font-bold uppercase text-gray-400">Sin ingresos registrados que coincidan.</div>`;
+            } else {
+                contIng.innerHTML = ingFilt.map(it => `
+                    <div class="p-3 hover:bg-emerald-50/40 transition flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                                <span class="text-[10px] font-bold text-gray-500 tabular-nums">${escapeHtmlComp(it.fecha)}</span>
+                                <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded-sm text-[9.5px] font-black uppercase">${escapeHtmlComp(it.cuenta)}</span>
+                                ${it.referencia && it.referencia !== '—' ? `<span class="bg-[#f1f5f9] border border-[#cbd5e1] text-[#0b192c] px-1.5 py-0.5 rounded-sm text-[9.5px] font-bold uppercase">Ref: ${escapeHtmlComp(it.referencia)}</span>` : ''}
+                            </div>
+                            <p class="text-xs font-black text-[#0b192c] uppercase break-words">${escapeHtmlComp(it.cliente)}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="text-xs sm:text-sm font-black text-emerald-700 tabular-nums">+${fmtMonedaComp(it.monto)}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            const sumMntIng = ingFilt.reduce((a, b) => a + (b.monto || 0), 0);
+            const footIng = document.getElementById('footer-det-ingresos');
+            footIng.innerHTML = `
+                <span class="uppercase text-[#1e3a5f]">Mostrando: ${ingFilt.length} movimiento${ingFilt.length === 1 ? '' : 's'} (${fmtMonedaComp(sumMntIng)})</span>
+                <span class="uppercase text-emerald-800 font-black">Total Semanal Entró: ${fmtMonedaComp(r.entro)}</span>
+            `;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('modal-detalle-semana');
+                if (modal && !modal.classList.contains('hidden')) {
+                    cerrarDetalleSemana();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

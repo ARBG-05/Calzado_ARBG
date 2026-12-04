@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALZADO ARBG | Simulación de Producción</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-light.png?v=arbg2" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-dark.png?v=arbg2" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=arbg2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=arbg2">
+    <link rel="manifest" href="/manifest.json?v=arbg2">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-[#f1f5f9] text-[#0b192c] flex flex-col min-h-screen font-sans overflow-x-hidden">
+
+    <!-- Header Estandarizado -->
+    <header class="bg-[#0b192c] text-[#f1f5f9] h-16 flex items-center px-6 shadow-2xl border-b-2 border-[#1e3a5f] relative z-20">
+        <button id="boton-menu" class="p-2 focus:outline-none hover:text-[#38bdf8] transition rounded-lg hover:bg-[#1e3a5f]">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+            </svg>
+        </button>
+
+        <div class="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+            <img src="/logo-arbg-light.png" alt="Calzado ARBG" class="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0">
+            <h1 class="text-base sm:text-xl font-black uppercase tracking-[0.18em] text-white whitespace-nowrap">CALZADO <span class="text-[#38bdf8]">ARBG</span></h1>
+        </div>
+
+        <nav id="menu-desplegable" class="hidden absolute top-16 left-4 bg-[#0b192c] text-white rounded-sm shadow-2xl w-56 py-2 border border-[#1e3a5f] transition-all z-50">
+            <a href="/" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📊 Panel Principal</a>
+            <a href="/avances" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📋 Avances</a>
+            <a href="/trabajadores" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">👥 Trabajadores</a>
+            {% if not request.state.user or request.state.user.es_admin %}
+            <a href="/clientes" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💼 Clientes</a>
+            {% endif %}
+            {% if not request.state.user or request.state.user.es_admin_superior %}
+            <a href="/comparacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💵 Comparación</a>
+            <a href="/simulacion" class="block px-5 py-3 text-[#0b192c] font-black bg-[#38bdf8] uppercase tracking-wider text-sm shadow-inner">💻 Simulación</a>
+            {% endif %}
+            <a href="/productos" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">⭐ Más Vendidos</a>
+            <a href="/asistente" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">🤖 Asistente IA</a>
+        </nav>
+
+        {% include "_menu_soporte.html" %}
+    </header>
+
+    <main class="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+
+        <!-- ENCABEZADO -->
+        <div class="pb-4 border-b border-[#cbd5e1]">
+            <h2 class="text-2xl sm:text-3xl font-black text-[#0b192c] uppercase tracking-wider flex items-center gap-2.5">
+                <span>💻</span>
+                <span>Simulación</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-[#1e3a5f] opacity-80 uppercase tracking-widest mt-1">
+                Estimación de días y fechas probables de entrega para nuevos pedidos
+            </p>
+        </div>
+
+        <!-- BLOQUE 1: RADIOGRAFÍA DE PLANTA EN TIEMPO REAL -->
+        <section class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 shadow-lg border-l-4 border-[#0b192c]">
+                    <p class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">
+                        Cola Activa en Planta
+                    </p>
+                    <p id="kpi-planta-pares" class="text-2xl font-black text-[#0b192c] tabular-nums">
+                        {{ "{:,}".format(estado_planta.pares_en_planta or 0) }} <span class="text-xs font-bold text-gray-500">pares</span>
+                    </p>
+                    <p id="kpi-planta-lotes" class="text-[10px] text-gray-500 font-bold uppercase mt-1">
+                        {{ "{:,}".format(estado_planta.lotes_en_planta or 0) }} lotes en proceso activo
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 shadow-lg border-l-4 border-[#38bdf8]">
+                    <p class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">
+                        Pedidos Pendientes (Sin Cortar)
+                    </p>
+                    <p id="kpi-pedido-pares" class="text-2xl font-black text-[#0b192c] tabular-nums">
+                        {{ "{:,}".format(estado_planta.pares_en_pedido or 0) }} <span class="text-xs font-bold text-gray-500">pares</span>
+                    </p>
+                    <p id="kpi-pedido-lotes" class="text-[10px] text-gray-500 font-bold uppercase mt-1">
+                        {{ "{:,}".format(estado_planta.lotes_en_pedido or 0) }} lotes en espera de corte
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 shadow-lg border-l-4 border-emerald-600">
+                    <p class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">
+                        Capacidad Base Real
+                    </p>
+                    <p id="kpi-cap-base" class="text-2xl font-black text-emerald-700 tabular-nums">
+                        {{ estado_planta.capacidad_base_diaria or 135 }} <span class="text-xs font-bold text-gray-500">p/día</span>
+                    </p>
+                    <p id="kpi-cap-cv" class="text-[10px] text-gray-500 font-bold uppercase mt-1">
+                        Variabilidad observada CV: {{ ((estado_planta.cv_capacidad or 0.22) * 100)|round(1) }}%
+                    </p>
+                </div>
+
+                <div class="bg-white p-5 shadow-lg border-l-4 border-amber-600">
+                    <p class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">
+                        Cuello de Botella Actual
+                    </p>
+                    <p id="kpi-cuello-carga" class="text-2xl font-black text-amber-700 uppercase">
+                        {{ estado_planta.cuello_botella_carga or 'ADORNO' }}
+                    </p>
+                    <p id="kpi-cuello-ritmo" class="text-[10px] text-gray-500 font-bold uppercase mt-1">
+                        Ritmo histórico más lento: {{ estado_planta.cuello_botella_ritmo or 'ADORNO' }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Carga actual por etapa productiva -->
+            <div class="bg-white p-4 sm:p-5 shadow-md border-t-4 border-[#1e3a5f] rounded-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="text-xs font-black uppercase tracking-widest text-[#0b192c]">
+                        🏭 Carga Real por Departamento en Proceso (Cola de Planta)
+                    </h3>
+                    <span class="text-[10px] font-bold uppercase text-gray-500">
+                        Total cola planta + pedidos: <strong id="lbl-cola-total" class="text-[#0b192c]">{{ "{:,}".format(estado_planta.pares_cola_total or 0) }} pares</strong>
+                    </span>
+                </div>
+                <div id="grid-etapas-planta" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+                    {% for et in estado_planta.cola_por_etapa or [] %}
+                    <div class="p-2.5 rounded-sm border {% if et.es_cuello_botella %}bg-amber-50 border-amber-400{% else %}bg-[#f1f5f9] border-[#cbd5e1]{% endif %}">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-black uppercase text-[#0b192c] truncate">{{ et.etiqueta }}</span>
+                            {% if et.es_cuello_botella %}
+                            <span class="text-[8px] font-black uppercase px-1 py-0.5 bg-amber-600 text-white rounded-sm">Cuello</span>
+                            {% endif %}
+                        </div>
+                        <div class="text-base font-black text-[#0b192c] tabular-nums mt-1">{{ "{:,}".format(et.pares) }} <span class="text-[10px] font-bold text-gray-500">p</span></div>
+                        <div class="text-[9.5px] font-bold text-gray-500 uppercase">{{ et.lotes }} lotes · {{ et.capacidad_diaria }} p/d</div>
+                        <div class="text-[9.5px] font-black {% if et.es_cuello_botella %}text-amber-800{% else %}text-[#1e3a5f]{% endif %} mt-0.5">
+                            ~{{ et.dias_cola_estimados }}d cola
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- BLOQUE 2: PARÁMETROS DE SIMULACIÓN (SOLO X PARES Y FECHA DE INICIO) -->
+        <section class="bg-white p-5 sm:p-6 shadow-xl border-t-4 border-[#38bdf8] rounded-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-[#cbd5e1]">
+                <div>
+                    <h3 class="text-base font-black text-[#0b192c] uppercase tracking-wider">
+                        ⚙️ Configurar Simulación de Pedido
+                    </h3>
+                    <p class="text-[11px] text-[#1e3a5f] opacity-80 uppercase tracking-wider mt-0.5">
+                        Ingresa la cantidad de pares solicitados y la fecha de inicio para proyectar la entrega
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10px] font-black uppercase text-gray-500 mr-1">Atajos X:</span>
+                    {% for xp in [200, 500, 1000, 2000, 5000] %}
+                    <button type="button" onclick="fijarCantidadX({{ xp }})"
+                            class="px-2.5 py-1 text-[10px] font-black uppercase bg-[#f1f5f9] border border-[#38bdf8] text-[#0b192c] hover:bg-[#38bdf8] rounded-sm transition">
+                        {{ "{:,}".format(xp) }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <form id="form-simulacion" onsubmit="event.preventDefault(); ejecutarSimulacion();" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                <div>
+                    <label for="inp-cantidad" class="block text-[10px] font-black uppercase tracking-wider text-[#1e3a5f] mb-1">
+                        Cantidad Solicitada (X Pares)
+                    </label>
+                    <input id="inp-cantidad" type="number" min="1" max="200000" step="1"
+                           value="{{ sim_inicial.parametros.cantidad_pares if sim_inicial.parametros else 500 }}"
+                           class="w-full bg-[#f1f5f9] border-2 border-[#38bdf8] p-2.5 text-sm font-black text-[#0b192c] focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="inp-fecha-inicio" class="block text-[10px] font-black uppercase tracking-wider text-[#1e3a5f] mb-1">
+                        Fecha de Inicio
+                    </label>
+                    <input id="inp-fecha-inicio" type="date"
+                           value="{{ sim_inicial.parametros.fecha_inicio if sim_inicial.parametros else '' }}"
+                           class="w-full bg-gray-50 border border-[#cbd5e1] p-2.5 text-sm font-black text-[#0b192c] focus:outline-none focus:border-[#38bdf8]">
+                </div>
+
+                <div>
+                    <button type="submit" id="btn-ejecutar-sim"
+                            class="w-full px-6 py-3 bg-[#0b192c] text-[#38bdf8] hover:bg-[#38bdf8] hover:text-[#0b192c] text-xs font-black uppercase tracking-widest rounded-sm shadow-lg transition">
+                        ▶ Ejecutar Simulación
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- BLOQUE 3: RESULTADO DE ESTIMACIÓN (PERCENTILES Y GRÁFICAS) -->
+        {% set esc = sim_inicial.escenario_principal if sim_inicial.escenario_principal else {} %}
+        <section class="space-y-4">
+            <!-- Banner resumen ejecutivo -->
+            <div class="bg-[#0b192c] text-[#f1f5f9] p-4 rounded-sm border-l-4 border-[#38bdf8] shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-widest text-[#38bdf8] block">
+                        Pronóstico Estadístico de Entrega (Cálculo Automático en Tiempo Real)
+                    </span>
+                    <p id="lbl-resumen-ejecutivo" class="text-xs sm:text-sm font-semibold mt-1 leading-relaxed">
+                        {{ sim_inicial.resumen_ejecutivo or 'Ingresa X pares para calcular los tiempos de entrega.' }}
+                    </p>
+                </div>
+                <span id="lbl-promedio-sd" class="shrink-0 bg-[#122640] border border-[#38bdf8]/50 text-[#38bdf8] px-3 py-1.5 text-[11px] font-black uppercase rounded-sm tabular-nums">
+                    Prom: {{ esc.promedio_dias or '--' }}d · σ: {{ esc.desviacion_std or '--' }}d
+                </span>
+            </div>
+
+            <!-- 5 Tarjetas de Percentiles y Fechas -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+                <div class="bg-white p-4 shadow-md border-t-4 border-gray-400 rounded-sm">
+                    <span class="text-[10px] font-black uppercase tracking-widest text-gray-500 block">Mínimo (Optimista)</span>
+                    <div id="res-min-dias" class="text-2xl font-black text-[#0b192c] tabular-nums mt-1">{{ esc.min_dias or 0 }}d</div>
+                    <div id="res-min-fecha" class="text-xs font-bold text-gray-600 mt-1">{{ esc.fecha_min or '--' }}</div>
+                </div>
+
+                <div class="bg-white p-4 shadow-md border-t-4 border-emerald-600 rounded-sm">
+                    <span class="text-[10px] font-black uppercase tracking-widest text-emerald-700 block">Mediana (P50)</span>
+                    <div id="res-med-dias" class="text-2xl font-black text-emerald-700 tabular-nums mt-1">{{ esc.mediana_dias or 0 }}d</div>
+                    <div id="res-med-fecha" class="text-xs font-bold text-[#0b192c] mt-1">{{ esc.fecha_mediana or '--' }}</div>
+                </div>
+
+                <div class="bg-[#0b192c] text-white p-4 shadow-xl border-t-4 border-[#38bdf8] rounded-sm col-span-2 sm:col-span-1">
+                    <span class="text-[10px] font-black uppercase tracking-widest text-[#38bdf8] block">★ P80 (Recomendada)</span>
+                    <div id="res-p80-dias" class="text-2xl font-black text-[#38bdf8] tabular-nums mt-1">{{ esc.p80_dias or 0 }}d</div>
+                    <div id="res-p80-fecha" class="text-xs font-black text-white mt-1">{{ esc.fecha_p80 or '--' }}</div>
+                </div>
+
+                <div class="bg-white p-4 shadow-md border-t-4 border-amber-500 rounded-sm">
+                    <span class="text-[10px] font-black uppercase tracking-widest text-amber-700 block">P90 (Fecha Segura)</span>
+                    <div id="res-p90-dias" class="text-2xl font-black text-amber-700 tabular-nums mt-1">{{ esc.p90_dias or 0 }}d</div>
+                    <div id="res-p90-fecha" class="text-xs font-bold text-[#0b192c] mt-1">{{ esc.fecha_p90 or '--' }}</div>
+                </div>
+
+                <div class="bg-white p-4 shadow-md border-t-4 border-red-600 rounded-sm">
+                    <span class="text-[10px] font-black uppercase tracking-widest text-red-700 block">Máximo (Extremo)</span>
+                    <div id="res-max-dias" class="text-2xl font-black text-red-700 tabular-nums mt-1">{{ esc.max_dias or 0 }}d</div>
+                    <div id="res-max-fecha" class="text-xs font-bold text-[#0b192c] mt-1">{{ esc.fecha_max or '--' }}</div>
+                </div>
+            </div>
+
+            <!-- Desglose promedio de tiempo -->
+            <div class="bg-white p-4 shadow-md border border-[#cbd5e1] rounded-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="text-[10px] font-black uppercase tracking-widest text-[#1e3a5f]">
+                        Desglose Promedio del Ciclo Simulado (Escenario Base)
+                    </span>
+                    <span id="lbl-cola-efectiva" class="text-[10px] font-bold uppercase text-gray-500">
+                        Cola aplicada: {{ "{:,.0f}".format(esc.cola_efectiva_media or 0) }} pares · Ritmo medio simulado: {{ esc.capacidad_media_diaria or 0 }} p/día
+                    </span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div class="bg-[#f1f5f9] p-2.5 border-l-2 border-[#1e3a5f]">
+                        <span class="text-[10px] font-bold uppercase text-gray-500 block">1. Alistamiento / Hormas</span>
+                        <span id="des-prep" class="font-black text-[#0b192c] text-sm">{{ esc.dias_preparacion_prom or 0 }} días</span>
+                    </div>
+                    <div class="bg-[#f1f5f9] p-2.5 border-l-2 border-amber-600">
+                        <span class="text-[10px] font-bold uppercase text-gray-500 block">2. Espera en Cola</span>
+                        <span id="des-cola" class="font-black text-[#0b192c] text-sm">{{ esc.dias_espera_cola_prom or 0 }} días</span>
+                    </div>
+                    <div class="bg-[#f1f5f9] p-2.5 border-l-2 border-emerald-600">
+                        <span class="text-[10px] font-bold uppercase text-gray-500 block">3. Fabricación Pedido X</span>
+                        <span id="des-prod" class="font-black text-[#0b192c] text-sm">{{ esc.dias_proceso_pedido_prom or 0 }} días</span>
+                    </div>
+                    <div class="bg-[#f1f5f9] p-2.5 border-l-2 border-red-600">
+                        <span class="text-[10px] font-bold uppercase text-gray-500 block">4. Merma por Incidencias</span>
+                        <span id="des-inc" class="font-black text-red-700 text-sm">+{{ esc.dias_retraso_incidencias_prom or 0 }} días eq.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficas Chart.js -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="bg-white p-4 sm:p-5 shadow-xl border-t-4 border-[#0b192c] rounded-sm">
+                    <h4 class="text-xs sm:text-sm font-black uppercase tracking-wider text-[#0b192c] mb-1">
+                        📊 Distribución de Tiempos de Entrega
+                    </h4>
+                    <p class="text-[10px] text-gray-500 uppercase font-bold mb-3">
+                        Frecuencia (%) por rango de días hábiles y curva de probabilidad acumulada
+                    </p>
+                    <div class="h-64">
+                        <canvas id="chart-histograma"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 sm:p-5 shadow-xl border-t-4 border-[#38bdf8] rounded-sm">
+                    <h4 class="text-xs sm:text-sm font-black uppercase tracking-wider text-[#0b192c] mb-1">
+                        ⚖️ Comparativa de Escenarios (P50 / P80 / P90)
+                    </h4>
+                    <p class="text-[10px] text-gray-500 uppercase font-bold mb-3">
+                        Impacto de saturación, refuerzo de capacidad y prioridad en los días hábiles de entrega
+                    </p>
+                    <div class="h-64">
+                        <canvas id="chart-escenarios"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BLOQUE 4: TABLA COMPARATIVA DE ESCENARIOS -->
+        <section class="bg-white p-4 sm:p-6 shadow-xl border-t-4 border-[#0b192c] rounded-sm">
+            <div class="mb-4 pb-2 border-b border-[#cbd5e1]">
+                <h3 class="text-base font-black text-[#0b192c] uppercase tracking-wider">
+                    🧭 Comparativa Detallada de Escenarios Operativos
+                </h3>
+                <p class="text-xs text-[#1e3a5f] opacity-80 uppercase tracking-widest mt-0.5">
+                    Comparativa automática frente a saturación, refuerzo de capacidad (+25%) y flujo urgente
+                </p>
+            </div>
+
+            <div class="hidden sm:block overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b-2 border-[#0b192c] text-[10px] font-black uppercase tracking-widest text-[#0b192c]">
+                            <th class="py-2.5 px-3">Escenario</th>
+                            <th class="py-2.5 px-2 text-center">Mín</th>
+                            <th class="py-2.5 px-2 text-center">Prom</th>
+                            <th class="py-2.5 px-2 text-center">P50</th>
+                            <th class="py-2.5 px-2 text-center">P80</th>
+                            <th class="py-2.5 px-2 text-center">P90</th>
+                            <th class="py-2.5 px-2 text-center">Máx</th>
+                            <th class="py-2.5 px-3">Fecha P80</th>
+                            <th class="py-2.5 px-2 text-right">Dif. vs Base</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-escenarios" class="divide-y divide-[#cbd5e1]">
+                        {% for s in sim_inicial.escenarios or [] %}
+                        <tr class="{% if s.clave == 'normal' %}bg-[#f1f5f9] font-bold{% else %}hover:bg-[#f1f5f9]{% endif %}">
+                            <td class="py-3 px-3">
+                                <div class="font-black text-[#0b192c] uppercase">{{ s.nombre }}</div>
+                                <div class="text-[10px] text-gray-500">{{ s.descripcion }}</div>
+                            </td>
+                            <td class="py-3 px-2 text-center tabular-nums">{{ s.min_dias }}d</td>
+                            <td class="py-3 px-2 text-center tabular-nums">{{ s.promedio_dias }}d</td>
+                            <td class="py-3 px-2 text-center tabular-nums font-bold text-emerald-700">{{ s.mediana_dias }}d</td>
+                            <td class="py-3 px-2 text-center tabular-nums font-black text-[#0b192c]">{{ s.p80_dias }}d</td>
+                            <td class="py-3 px-2 text-center tabular-nums font-bold text-amber-700">{{ s.p90_dias }}d</td>
+                            <td class="py-3 px-2 text-center tabular-nums text-red-700">{{ s.max_dias }}d</td>
+                            <td class="py-3 px-3 font-black text-[#0b192c]">{{ s.fecha_p80 }}</td>
+                            <td class="py-3 px-2 text-right tabular-nums">
+                                {% if s.delta_p80_vs_base == 0 %}
+                                    <span class="px-2 py-0.5 text-[10px] font-black bg-gray-100 text-gray-700 rounded-sm">Base</span>
+                                {% elif s.delta_p80_vs_base > 0 %}
+                                    <span class="px-2 py-0.5 text-[10px] font-black bg-red-100 text-red-800 rounded-sm">+{{ s.delta_p80_vs_base }}d</span>
+                                {% else %}
+                                    <span class="px-2 py-0.5 text-[10px] font-black bg-emerald-100 text-emerald-800 rounded-sm">{{ s.delta_p80_vs_base }}d</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tarjetas móviles escenarios -->
+            <div id="cards-escenarios-mobile" class="sm:hidden space-y-2.5">
+                {% for s in sim_inicial.escenarios or [] %}
+                <div class="p-3 border border-[#cbd5e1] rounded-sm bg-[#f1f5f9] text-xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="font-black uppercase text-[#0b192c]">{{ s.nombre }}</span>
+                        <span class="font-black px-1.5 py-0.5 rounded-sm text-[10px] {% if s.delta_p80_vs_base > 0 %}bg-red-100 text-red-800{% elif s.delta_p80_vs_base < 0 %}bg-emerald-100 text-emerald-800{% else %}bg-gray-200 text-gray-800{% endif %}">
+                            {% if s.delta_p80_vs_base == 0 %}Base{% elif s.delta_p80_vs_base > 0 %}+{{ s.delta_p80_vs_base }}d{% else %}{{ s.delta_p80_vs_base }}d{% endif %}
+                        </span>
+                    </div>
+                    <p class="text-[10px] text-gray-500 mt-0.5">{{ s.descripcion }}</p>
+                    <div class="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-[#cbd5e1] text-center">
+                        <div><span class="text-[9px] text-gray-500 block uppercase">P50</span><strong>{{ s.mediana_dias }}d</strong></div>
+                        <div><span class="text-[9px] text-gray-500 block uppercase">P80 ({{ s.fecha_p80 }})</span><strong>{{ s.p80_dias }}d</strong></div>
+                        <div><span class="text-[9px] text-gray-500 block uppercase">P90</span><strong>{{ s.p90_dias }}d</strong></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER ESTANDARIZADO -->
+    <footer class="bg-[#0b192c] text-gray-400 text-center py-4 text-xs border-t border-[#1e3a5f] mt-auto">
+        <p class="font-bold text-gray-300 uppercase tracking-widest text-[10px]">
+            CALZADO ARBG &copy; 2026 &bull; CALZADO INDUSTRIAL Y FINO
+        </p>
+    </footer>
+
+    <script>
+        // Manejador menú hamburguesa
+        const botonMenu = document.getElementById('boton-menu');
+        const menuDesplegable = document.getElementById('menu-desplegable');
+        if (botonMenu && menuDesplegable) {
+            botonMenu.addEventListener('click', () => menuDesplegable.classList.toggle('hidden'));
+            document.addEventListener('click', (e) => {
+                if (!botonMenu.contains(e.target) && !menuDesplegable.contains(e.target)) {
+                    menuDesplegable.classList.add('hidden');
+                }
+            });
+        }
+
+        let SIM_ACTUAL = {{ sim_inicial|tojson }};
+        let chartHistograma = null;
+        let chartEscenarios = null;
+
+        function escapeHtml(txt) {
+            return String(txt || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function fijarCantidadX(x) {
+            document.getElementById('inp-cantidad').value = x;
+            ejecutarSimulacion();
+        }
+
+        function renderEstadoPlanta(est) {
+            if (!est) return;
+            document.getElementById('kpi-planta-pares').innerHTML = `${Number(est.pares_en_planta || 0).toLocaleString('en-US')} <span class="text-xs font-bold text-gray-500">pares</span>`;
+            document.getElementById('kpi-planta-lotes').textContent = `${Number(est.lotes_en_planta || 0).toLocaleString('en-US')} lotes en proceso activo`;
+            document.getElementById('kpi-pedido-pares').innerHTML = `${Number(est.pares_en_pedido || 0).toLocaleString('en-US')} <span class="text-xs font-bold text-gray-500">pares</span>`;
+            document.getElementById('kpi-pedido-lotes').textContent = `${Number(est.lotes_en_pedido || 0).toLocaleString('en-US')} lotes en espera de corte`;
+            document.getElementById('kpi-cap-base').innerHTML = `${est.capacidad_base_diaria || 135} <span class="text-xs font-bold text-gray-500">p/día</span>`;
+            document.getElementById('kpi-cap-cv').textContent = `Variabilidad observada CV: ${((est.cv_capacidad || 0.22) * 100).toFixed(1)}%`;
+            document.getElementById('kpi-cuello-carga').textContent = est.cuello_botella_carga || 'ADORNO';
+            document.getElementById('kpi-cuello-ritmo').textContent = `Ritmo histórico más lento: ${est.cuello_botella_ritmo || 'ADORNO'}`;
+            document.getElementById('lbl-cola-total').textContent = `${Number(est.pares_cola_total || 0).toLocaleString('en-US')} pares`;
+
+            const grid = document.getElementById('grid-etapas-planta');
+            if (grid && Array.isArray(est.cola_por_etapa)) {
+                grid.innerHTML = est.cola_por_etapa.map(et => `
+                    <div class="p-2.5 rounded-sm border ${et.es_cuello_botella ? 'bg-amber-50 border-amber-400' : 'bg-[#f1f5f9] border-[#cbd5e1]'}">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-black uppercase text-[#0b192c] truncate">${escapeHtml(et.etiqueta)}</span>
+                            ${et.es_cuello_botella ? '<span class="text-[8px] font-black uppercase px-1 py-0.5 bg-amber-600 text-white rounded-sm">Cuello</span>' : ''}
+                        </div>
+                        <div class="text-base font-black text-[#0b192c] tabular-nums mt-1">${Number(et.pares || 0).toLocaleString('en-US')} <span class="text-[10px] font-bold text-gray-500">p</span></div>
+                        <div class="text-[9.5px] font-bold text-gray-500 uppercase">${et.lotes} lotes · ${et.capacidad_diaria} p/d</div>
+                        <div class="text-[9.5px] font-black ${et.es_cuello_botella ? 'text-amber-800' : 'text-[#1e3a5f]'} mt-0.5">~${et.dias_cola_estimados}d cola</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderCharts(sim) {
+            if (!sim || !sim.escenario_principal || typeof Chart === 'undefined') return;
+            const esc = sim.escenario_principal;
+            const hist = esc.histograma || [];
+            const escenarios = sim.escenarios || [];
+
+            const ctxHist = document.getElementById('chart-histograma');
+            if (ctxHist) {
+                if (chartHistograma) chartHistograma.destroy();
+                chartHistograma = new Chart(ctxHist, {
+                    data: {
+                        labels: hist.map(b => b.etiqueta),
+                        datasets: [
+                            {
+                                type: 'bar',
+                                label: 'Probabilidad (%)',
+                                data: hist.map(b => b.pct),
+                                backgroundColor: 'rgba(56, 189, 248, 0.82)',
+                                borderColor: '#0b192c',
+                                borderWidth: 1,
+                                yAxisID: 'y',
+                            },
+                            {
+                                type: 'line',
+                                label: 'Acumulada (%)',
+                                data: hist.map(b => b.prob_acum_pct),
+                                borderColor: '#0b192c',
+                                backgroundColor: '#0b192c',
+                                tension: 0.25,
+                                pointRadius: 3,
+                                yAxisID: 'y1',
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'Frecuencia (%)' } },
+                            y1: { beginAtZero: true, max: 100, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Acum. (%)' } }
+                        }
+                    }
+                });
+            }
+
+            const ctxEsc = document.getElementById('chart-escenarios');
+            if (ctxEsc) {
+                if (chartEscenarios) chartEscenarios.destroy();
+                chartEscenarios = new Chart(ctxEsc, {
+                    type: 'bar',
+                    data: {
+                        labels: escenarios.map(s => s.nombre.split('(')[0].trim()),
+                        datasets: [
+                            {
+                                label: 'P50 (Mediana)',
+                                data: escenarios.map(s => s.mediana_dias),
+                                backgroundColor: '#059669'
+                            },
+                            {
+                                label: 'P80 (Recomendada)',
+                                data: escenarios.map(s => s.p80_dias),
+                                backgroundColor: '#38bdf8'
+                            },
+                            {
+                                label: 'P90 (Segura)',
+                                data: escenarios.map(s => s.p90_dias),
+                                backgroundColor: '#0b192c'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'Días hábiles' } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function renderResultado(sim) {
+            if (!sim || !sim.escenario_principal) return;
+            SIM_ACTUAL = sim;
+            const esc = sim.escenario_principal;
+
+            document.getElementById('lbl-resumen-ejecutivo').textContent = sim.resumen_ejecutivo;
+            document.getElementById('lbl-promedio-sd').textContent = `Prom: ${esc.promedio_dias}d · σ: ${esc.desviacion_std}d`;
+
+            document.getElementById('res-min-dias').textContent = `${esc.min_dias}d`;
+            document.getElementById('res-min-fecha').textContent = esc.fecha_min;
+            document.getElementById('res-med-dias').textContent = `${esc.mediana_dias}d`;
+            document.getElementById('res-med-fecha').textContent = esc.fecha_mediana;
+            document.getElementById('res-p80-dias').textContent = `${esc.p80_dias}d`;
+            document.getElementById('res-p80-fecha').textContent = esc.fecha_p80;
+            document.getElementById('res-p90-dias').textContent = `${esc.p90_dias}d`;
+            document.getElementById('res-p90-fecha').textContent = esc.fecha_p90;
+            document.getElementById('res-max-dias').textContent = `${esc.max_dias}d`;
+            document.getElementById('res-max-fecha').textContent = esc.fecha_max;
+
+            document.getElementById('lbl-cola-efectiva').textContent =
+                `Cola aplicada: ${Number(esc.cola_efectiva_media || 0).toLocaleString('en-US')} pares · Ritmo medio simulado: ${esc.capacidad_media_diaria} p/día`;
+            document.getElementById('des-prep').textContent = `${esc.dias_preparacion_prom} días`;
+            document.getElementById('des-cola').textContent = `${esc.dias_espera_cola_prom} días`;
+            document.getElementById('des-prod').textContent = `${esc.dias_proceso_pedido_prom} días`;
+            document.getElementById('des-inc').textContent = `+${esc.dias_retraso_incidencias_prom} días eq.`;
+
+            const tbodyEsc = document.getElementById('tbody-escenarios');
+            if (tbodyEsc) {
+                tbodyEsc.innerHTML = (sim.escenarios || []).map(s => {
+                    let deltaHtml = '<span class="px-2 py-0.5 text-[10px] font-black bg-gray-100 text-gray-700 rounded-sm">Base</span>';
+                    if (s.delta_p80_vs_base > 0) {
+                        deltaHtml = `<span class="px-2 py-0.5 text-[10px] font-black bg-red-100 text-red-800 rounded-sm">+${s.delta_p80_vs_base}d</span>`;
+                    } else if (s.delta_p80_vs_base < 0) {
+                        deltaHtml = `<span class="px-2 py-0.5 text-[10px] font-black bg-emerald-100 text-emerald-800 rounded-sm">${s.delta_p80_vs_base}d</span>`;
+                    }
+                    return `
+                        <tr class="${s.clave === 'normal' ? 'bg-[#f1f5f9] font-bold' : 'hover:bg-[#f1f5f9]'}">
+                            <td class="py-3 px-3">
+                                <div class="font-black text-[#0b192c] uppercase">${escapeHtml(s.nombre)}</div>
+                                <div class="text-[10px] text-gray-500">${escapeHtml(s.descripcion)}</div>
+                            </td>
+                            <td class="py-3 px-2 text-center tabular-nums">${s.min_dias}d</td>
+                            <td class="py-3 px-2 text-center tabular-nums">${s.promedio_dias}d</td>
+                            <td class="py-3 px-2 text-center tabular-nums font-bold text-emerald-700">${s.mediana_dias}d</td>
+                            <td class="py-3 px-2 text-center tabular-nums font-black text-[#0b192c]">${s.p80_dias}d</td>
+                            <td class="py-3 px-2 text-center tabular-nums font-bold text-amber-700">${s.p90_dias}d</td>
+                            <td class="py-3 px-2 text-center tabular-nums text-red-700">${s.max_dias}d</td>
+                            <td class="py-3 px-3 font-black text-[#0b192c]">${escapeHtml(s.fecha_p80)}</td>
+                            <td class="py-3 px-2 text-right tabular-nums">${deltaHtml}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const cardsMob = document.getElementById('cards-escenarios-mobile');
+            if (cardsMob) {
+                cardsMob.innerHTML = (sim.escenarios || []).map(s => {
+                    const deltaCls = s.delta_p80_vs_base > 0 ? 'bg-red-100 text-red-800' : (s.delta_p80_vs_base < 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200 text-gray-800');
+                    const deltaTxt = s.delta_p80_vs_base === 0 ? 'Base' : (s.delta_p80_vs_base > 0 ? `+${s.delta_p80_vs_base}d` : `${s.delta_p80_vs_base}d`);
+                    return `
+                        <div class="p-3 border border-[#cbd5e1] rounded-sm bg-[#f1f5f9] text-xs">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="font-black uppercase text-[#0b192c]">${escapeHtml(s.nombre)}</span>
+                                <span class="font-black px-1.5 py-0.5 rounded-sm text-[10px] ${deltaCls}">${deltaTxt}</span>
+                            </div>
+                            <p class="text-[10px] text-gray-500 mt-0.5">${escapeHtml(s.descripcion)}</p>
+                            <div class="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-[#cbd5e1] text-center">
+                                <div><span class="text-[9px] text-gray-500 block uppercase">P50</span><strong>${s.mediana_dias}d</strong></div>
+                                <div><span class="text-[9px] text-gray-500 block uppercase">P80 (${escapeHtml(s.fecha_p80)})</span><strong>${s.p80_dias}d</strong></div>
+                                <div><span class="text-[9px] text-gray-500 block uppercase">P90</span><strong>${s.p90_dias}d</strong></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            renderCharts(sim);
+        }
+
+        async function ejecutarSimulacion() {
+            const btn = document.getElementById('btn-ejecutar-sim');
+            btn.disabled = true;
+            btn.textContent = 'SIMULANDO...';
+            try {
+                const payload = {
+                    cantidad_pares: Number(document.getElementById('inp-cantidad').value || 500),
+                    fecha_inicio: document.getElementById('inp-fecha-inicio').value || null
+                };
+
+                const resp = await fetch('/api/simulacion/ejecutar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await resp.json();
+                if (data.exito && data.resultado) {
+                    if (data.resultado.estado_planta) renderEstadoPlanta(data.resultado.estado_planta);
+                    renderResultado(data.resultado);
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '▶ Ejecutar Simulación';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCharts(SIM_ACTUAL);
+        });
+    </script>
+</body>
+</html>

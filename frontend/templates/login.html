@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALZADO ARBG | Iniciar Sesión</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-light.png?v=arbg2" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-dark.png?v=arbg2" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=arbg2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=arbg2">
+    <link rel="manifest" href="/manifest.json?v=arbg2">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#0b192c] text-[#0b192c] min-h-screen flex flex-col justify-between font-sans antialiased relative overflow-x-hidden">
+
+    <!-- Decoración de fondo -->
+    <div class="pointer-events-none fixed inset-0 opacity-10"
+         style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+    <!-- Barra Superior -->
+    <header class="w-full py-5 px-6 border-b border-[#1e3a5f] bg-[#0b192c]/90 relative z-10 flex items-center justify-center">
+        <div class="text-center">
+            <div class="flex items-center justify-center gap-3"><img src="/logo-arbg-light.png" alt="Calzado ARBG" class="w-8 h-8 object-contain"><h1 class="text-xl sm:text-2xl font-black uppercase tracking-[0.25em] text-white">
+                CALZADO <span class="text-[#38bdf8]">ARBG</span></h1></div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 mt-0.5">
+                Control de Producción y Gestión Industrial
+            </p>
+        </div>
+    </header>
+
+    <!-- Contenedor Central de Login -->
+    <main class="flex-1 flex items-center justify-center p-4 sm:p-6 relative z-10">
+        <div class="w-full max-w-md bg-[#f1f5f9] rounded-sm shadow-2xl border-t-4 border-[#38bdf8] overflow-hidden">
+            
+            <!-- Encabezado de la Tarjeta -->
+            <div class="bg-white px-6 py-5 border-b border-[#cbd5e1] flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-1.5 h-4 bg-[#38bdf8]"></div>
+                        <h2 class="text-sm sm:text-base font-black uppercase tracking-[0.18em] text-[#0b192c]">
+                            Acceso al Sistema
+                        </h2>
+                    </div>
+                    <p class="text-[11px] font-semibold text-gray-500 mt-1 pl-3.5">
+                        Ingresa tus credenciales para continuar
+                    </p>
+                </div>
+                <div class="w-11 h-11 rounded-sm bg-[#0b192c] flex items-center justify-center p-1.5 shadow-md">
+                    <img src="/logo-arbg-light.png" alt="Calzado ARBG" class="w-full h-full object-contain">
+                </div>
+            </div>
+
+            <!-- Formulario -->
+            <form method="POST" action="/login" id="form-login" class="p-6 space-y-5">
+                {% if error %}
+                <div class="bg-red-50 border-l-4 border-red-600 p-3.5 rounded-sm">
+                    <p class="text-xs font-black text-red-800 uppercase tracking-wide">
+                        ⚠️ {{ error }}
+                    </p>
+                </div>
+                {% endif %}
+
+                <div>
+                    <label for="username" class="block text-[11px] font-black uppercase tracking-widest text-[#1e3a5f] mb-1.5">
+                        Usuario
+                    </label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        value="{{ username_prev or '' }}"
+                        placeholder="Ej. Admin o Usuario"
+                        required
+                        autocomplete="username"
+                        class="w-full bg-white border-2 border-[#cbd5e1] focus:border-[#38bdf8] text-[#0b192c] rounded-sm px-3.5 py-3 text-xs sm:text-sm font-bold placeholder:text-gray-400 placeholder:font-normal focus:outline-none transition shadow-inner"
+                    >
+                </div>
+
+                <div>
+                    <label for="password" class="block text-[11px] font-black uppercase tracking-widest text-[#1e3a5f] mb-1.5">
+                        Contraseña
+                    </label>
+                    <div class="relative">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="••••••••••••"
+                            required
+                            autocomplete="current-password"
+                            class="w-full bg-white border-2 border-[#cbd5e1] focus:border-[#38bdf8] text-[#0b192c] rounded-sm px-3.5 py-3 pr-16 text-xs sm:text-sm font-bold placeholder:text-gray-400 placeholder:font-normal focus:outline-none transition shadow-inner"
+                        >
+                        <button
+                            type="button"
+                            onclick="togglePassword()"
+                            id="btn-toggle-pass"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-black uppercase tracking-wider text-gray-500 hover:text-[#0b192c] px-2 py-1 rounded-sm bg-[#f1f5f9] border border-[#cbd5e1]"
+                        >
+                            Ver
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <input
+                        type="checkbox"
+                        id="recordar"
+                        name="recordar"
+                        value="1"
+                        checked
+                        class="w-4 h-4 accent-[#0b192c] rounded-sm cursor-pointer"
+                    >
+                    <label for="recordar" class="text-xs font-bold text-[#1e3a5f] cursor-pointer select-none">
+                        Mantener sesión iniciada en este dispositivo
+                    </label>
+                </div>
+
+                <button
+                    type="submit"
+                    class="w-full bg-[#0b192c] hover:bg-[#1e3a5f] text-[#38bdf8] font-black uppercase tracking-[0.2em] text-xs sm:text-sm py-3.5 rounded-sm shadow-lg transition flex items-center justify-center gap-2"
+                >
+                    <span>Ingresar al Sistema</span>
+                    <span>➔</span>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-4 text-center text-[10px] font-bold uppercase tracking-widest text-gray-500 border-t border-[#1e3a5f] relative z-10">
+        CALZADO ARBG &copy; 2026 &bull; CALZADO INDUSTRIAL Y FINO
+    </footer>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const btn = document.getElementById('btn-toggle-pass');
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = 'Ocultar';
+            } else {
+                input.type = 'password';
+                btn.textContent = 'Ver';
+            }
+        }
+
+        // Si el navegador guardó el token de sesión en este dispositivo y no se cerró sesión explícitamente, restaurarlo
+        (function restaurarSesionGuardada() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('logout') === '1') {
+                localStorage.removeItem('arbg_saved_session');
+                return;
+            }
+            const savedToken = localStorage.getItem('arbg_saved_session');
+            if (savedToken && !document.cookie.includes('arbg_session=')) {
+                document.cookie = `arbg_session=${encodeURIComponent(savedToken)}; path=/; max-age=${365 * 24 * 3600}; SameSite=Lax`;
+                window.location.replace('/');
+            }
+        })();
+
+        (function configurarFaviconAdaptativo() {
+            const esMovil = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+            if (esMovil) {
+                document.querySelectorAll('link[href*="favicon-dark"]').forEach(el => el.remove());
+                let mobileIcon = document.getElementById('arbg-favicon-dinamico');
+                if (!mobileIcon) {
+                    mobileIcon = document.createElement('link');
+                    mobileIcon.id = 'arbg-favicon-dinamico';
+                    mobileIcon.rel = 'icon';
+                    mobileIcon.type = 'image/png';
+                    mobileIcon.sizes = '192x192';
+                    document.head.appendChild(mobileIcon);
+                }
+                mobileIcon.href = '/icon-192.png?v=arbg2';
+                return;
+            }
+            function aplicarFavicon() {
+                const esOscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const href = esOscuro ? '/favicon-dark.png?v=arbg2' : '/favicon-light.png?v=arbg2';
+                document.querySelectorAll('link[rel*="icon"]:not(#arbg-favicon-dinamico)').forEach(el => el.remove());
+                let link = document.getElementById('arbg-favicon-dinamico');
+                if (!link) {
+                    link = document.createElement('link');
+                    link.id = 'arbg-favicon-dinamico';
+                    link.rel = 'icon';
+                    link.type = 'image/png';
+                    link.sizes = '32x32';
+                    document.head.appendChild(link);
+                }
+                link.href = href;
+            }
+            aplicarFavicon();
+            if (window.matchMedia) {
+                const mq = window.matchMedia('(prefers-color-scheme: dark)');
+                if (mq.addEventListener) mq.addEventListener('change', aplicarFavicon);
+            }
+        })();
+    </script>
+</body>
+</html>

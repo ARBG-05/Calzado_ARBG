@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALZADO ARBG | Detalle Cliente - {{ cliente.nombre }}</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-light.png?v=arbg2" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-dark.png?v=arbg2" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=arbg2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=arbg2">
+    <link rel="manifest" href="/manifest.json?v=arbg2">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#f1f5f9] text-[#0b192c] flex flex-col min-h-screen font-sans overflow-x-hidden">
+
+    <!-- Header Estandarizado -->
+    <header class="bg-[#0b192c] text-[#f1f5f9] h-16 flex items-center px-6 shadow-2xl border-b-2 border-[#1e3a5f] relative z-20">
+        <button id="boton-menu" class="p-2 focus:outline-none hover:text-[#38bdf8] transition rounded-lg hover:bg-[#1e3a5f]">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+            </svg>
+        </button>
+
+        <div class="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+            <img src="/logo-arbg-light.png" alt="Calzado ARBG" class="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0">
+            <h1 class="text-base sm:text-xl font-black uppercase tracking-[0.18em] text-white whitespace-nowrap">CALZADO <span class="text-[#38bdf8]">ARBG</span></h1>
+        </div>
+
+        <nav id="menu-desplegable" class="hidden absolute top-16 left-4 bg-[#0b192c] text-white rounded-sm shadow-2xl w-56 py-2 border border-[#1e3a5f] transition-all">
+            <a href="/" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📊 Panel Principal</a>
+            <a href="/avances" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📋 Avances</a>
+            <a href="/trabajadores" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">👥 Trabajadores</a>
+            <a href="/clientes" class="block px-5 py-3 text-[#0b192c] font-black bg-[#38bdf8] uppercase tracking-wider text-sm shadow-inner">💼 Clientes</a>
+            <a href="/comparacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💵 Comparación</a>
+            {% if request.state.user and request.state.user.es_admin_superior %}
+            <a href="/simulacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💻 Simulación</a>
+            {% endif %}
+            <a href="/productos" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">⭐ Más Vendidos</a>
+            <a href="/asistente" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">🤖 Asistente IA</a>
+        </nav>
+
+        {% include "_menu_soporte.html" %}
+    </header>
+
+    <main class="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+        <!-- BREADCRUMB & REGRESAR -->
+        <div class="flex items-center justify-between mb-6">
+            <a href="/clientes" class="inline-flex items-center text-xs font-black uppercase tracking-wider text-[#1e3a5f] hover:text-[#38bdf8] transition">
+                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Volver a Cartera de Clientes
+            </a>
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                ID Cliente: #{{ cliente.idcliente }}
+            </span>
+        </div>
+
+        <!-- TARJETA PRINCIPAL DEL CLIENTE -->
+        <div class="bg-white shadow-xl border-t-4 border-[#0b192c] p-6 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    {% if cliente.codigo %}
+                        <span class="bg-[#f1f5f9] border border-[#38bdf8] text-[#0b192c] text-[10px] sm:text-xs font-black px-2.5 py-1 uppercase tracking-wider rounded-sm inline-block mb-2">
+                            Código: {{ cliente.codigo }}
+                        </span>
+                    {% endif %}
+                    <h2 class="text-2xl sm:text-3xl font-black text-[#0b192c] uppercase tracking-wide">
+                        {{ cliente.nombre }}
+                    </h2>
+                    <p class="text-xs sm:text-sm text-[#1e3a5f] opacity-80 uppercase tracking-wider font-semibold mt-1">
+                        {{ cliente.ciudad or 'Sin ciudad' }}{% if cliente.estado %}, {{ cliente.estado }}{% endif %}
+                        {% if cliente.rfc %} · RFC: {{ cliente.rfc }} {% endif %}
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="text-right">
+                        <span class="text-[10px] uppercase font-black tracking-widest text-[#1e3a5f] block">Condición Comercial</span>
+                        <span class="text-xs font-black uppercase text-[#0b192c]">
+                            {% if cliente.plazo and cliente.plazo > 0 %}Crédito {{ cliente.plazo }} días{% else %}Pago de Contado{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DETALLES ADICIONALES (CONTACTO, DIRECCIÓN) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 pt-4 border-t border-[#cbd5e1] text-xs">
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-gray-500 block">Dirección</span>
+                    <span class="font-bold text-[#0b192c] uppercase">{{ cliente.direccion or 'No especificada' }}</span>
+                    {% if cliente.codigopostal %}<span class="text-gray-500"> CP {{ cliente.codigopostal }}</span>{% endif %}
+                </div>
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-gray-500 block">Teléfono / Email</span>
+                    <span class="font-bold text-[#0b192c] block">{{ cliente.telefono or 'Sin teléfono' }}</span>
+                    {% if cliente.email %}<span class="text-gray-600 font-semibold">{{ cliente.email }}</span>{% endif %}
+                </div>
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-gray-500 block">Contacto de Referencia</span>
+                    <span class="font-bold text-[#0b192c] uppercase">{{ cliente.contacto or 'Sin contacto asignado' }}</span>
+                </div>
+            </div>
+        </div>
+
+        {% if request.state.user and request.state.user.es_admin_superior %}
+        {% set info_kpi_ini = resumen_anios.get(anio_inicial, {'total_vendido': total_vendido, 'total_pagado': total_pagado, 'total_descuento': total_descuento, 'saldo_pendiente': saldo_pendiente, 'total_pares': total_pares, 'total_pedidos': total_pedidos, 'total_notas': 0, 'notas_pendientes': ventas|length}) %}
+        <!-- FILTRO POR AÑO Y GENERAL PARA RECUADROS FINANCIEROS (EXCLUSIVO ADMIN SUPERIOR) -->
+        <div class="bg-white p-4 shadow-md border-l-4 border-[#0b192c] mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <span class="text-xs font-black uppercase tracking-widest text-[#0b192c] block">
+                    Filtro de Indicadores del Cliente por Año
+                </span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                    Cambia el año o selecciona General para consultar ventas, abonos, saldo y pares pedidos
+                </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+                {% for a in anios_cliente %}
+                <button type="button"
+                        onclick="filtrarHistorialClienteAnio('{{ a }}')"
+                        data-anio-btn="{{ a }}"
+                        class="btn-filtro-anio-cli px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-sm transition shadow-sm {% if (a|string) == anio_inicial %}bg-[#0b192c] text-[#38bdf8]{% else %}bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8]{% endif %}">
+                    📆 Año {{ a }}
+                </button>
+                {% endfor %}
+                <button type="button"
+                        onclick="filtrarHistorialClienteAnio('todos')"
+                        data-anio-btn="todos"
+                        class="btn-filtro-anio-cli px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-sm transition shadow-sm bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8]">
+                    🌐 General
+                </button>
+            </div>
+        </div>
+
+        <!-- 4 RECUADROS KPI RESTAURADOS (EXCLUSIVOS ADMIN SUPERIOR) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white p-5 shadow-lg border-l-4 border-[#38bdf8]">
+                <p id="lbl-kpi-cli-vendido" class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">
+                    Total Vendido (Notas {{ anio_inicial }})
+                </p>
+                <p id="kpi-cli-vendido" class="text-xl sm:text-2xl font-black text-[#0b192c]">
+                    ${{ "{:,.2f}".format(info_kpi_ini.total_vendido or 0) }}
+                </p>
+                <p id="kpi-cli-vendido-sub" class="text-[10px] text-gray-500 font-bold uppercase mt-1">
+                    {{ info_kpi_ini.total_notas or 0 }} nota{% if (info_kpi_ini.total_notas or 0) != 1 %}s{% endif %} registrada{% if (info_kpi_ini.total_notas or 0) != 1 %}s{% endif %}
+                </p>
+            </div>
+
+            <div class="bg-white p-5 shadow-lg border-l-4 border-emerald-600">
+                <p id="lbl-kpi-cli-pagado" class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">
+                    Total Pagado (Abonos {{ anio_inicial }})
+                </p>
+                <p id="kpi-cli-pagado" class="text-xl sm:text-2xl font-black text-emerald-700">
+                    ${{ "{:,.2f}".format(info_kpi_ini.total_pagado or 0) }}
+                </p>
+                <p id="kpi-cli-pagado-sub" class="text-[10px] text-gray-500 font-bold uppercase mt-1">
+                    {% if (info_kpi_ini.total_descuento or 0) > 0 %}Desc: ${{ "{:,.2f}".format(info_kpi_ini.total_descuento) }}{% else %}Pagos aplicados{% endif %}
+                </p>
+            </div>
+
+            <div id="card-kpi-cli-saldo" class="bg-white p-5 shadow-lg border-l-4 {% if (info_kpi_ini.saldo_pendiente or 0) > 0.05 %}border-amber-600{% elif (info_kpi_ini.saldo_pendiente or 0) < -0.05 %}border-sky-600{% else %}border-emerald-500{% endif %}">
+                <p id="lbl-kpi-cli-saldo" class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">
+                    Saldo Pendiente ({{ anio_inicial }})
+                </p>
+                <p id="kpi-cli-saldo" class="text-xl sm:text-2xl font-black {% if (info_kpi_ini.saldo_pendiente or 0) > 0.05 %}text-amber-700{% elif (info_kpi_ini.saldo_pendiente or 0) < -0.05 %}text-sky-700{% else %}text-emerald-700{% endif %}">
+                    {% if (info_kpi_ini.saldo_pendiente or 0) < -0.05 %}-${{ "{:,.2f}".format((info_kpi_ini.saldo_pendiente or 0)|abs) }}{% else %}${{ "{:,.2f}".format(info_kpi_ini.saldo_pendiente or 0) }}{% endif %}
+                </p>
+                <p id="kpi-cli-saldo-sub" class="text-[10px] text-gray-500 font-bold uppercase mt-1">
+                    {% if (info_kpi_ini.saldo_pendiente or 0) > 0.05 %}Por liquidar ({{ info_kpi_ini.notas_pendientes }} nota{% if info_kpi_ini.notas_pendientes != 1 %}s{% endif %}){% elif (info_kpi_ini.saldo_pendiente or 0) < -0.05 %}Saldo a favor (Devolución){% else %}Cuenta al corriente{% endif %}
+                </p>
+            </div>
+
+            <div class="bg-white p-5 shadow-lg border-l-4 border-[#0b192c]">
+                <p id="lbl-kpi-cli-pares" class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">
+                    Pares Pedidos ({{ anio_inicial }})
+                </p>
+                <p id="kpi-cli-pares" class="text-xl sm:text-2xl font-black text-[#0b192c]">
+                    {{ "{:,}".format(info_kpi_ini.total_pares or 0) }}
+                </p>
+                <p id="kpi-cli-pares-sub" class="text-[10px] text-gray-500 font-bold uppercase mt-1">
+                    En {{ info_kpi_ini.total_pedidos or 0 }} pedido{% if (info_kpi_ini.total_pedidos or 0) != 1 %}s{% endif %} de producción
+                </p>
+            </div>
+        </div>
+        {% else %}
+        <!-- TARJETA DE SALDO PENDIENTE (PERFIL ADMIN ESTÁNDAR) -->
+        <div class="mb-6">
+            <div class="bg-white p-5 shadow-lg border-l-4 {% if saldo_pendiente > 0.05 %}border-amber-600{% elif saldo_pendiente < -0.05 %}border-sky-600{% else %}border-emerald-500{% endif %}">
+                <p class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">Saldo Pendiente</p>
+                <p class="text-xl sm:text-2xl font-black {% if saldo_pendiente > 0.05 %}text-amber-700{% elif saldo_pendiente < -0.05 %}text-sky-700{% else %}text-emerald-700{% endif %}">
+                    {% if saldo_pendiente < -0.05 %}-${{ "{:,.2f}".format(saldo_pendiente|abs) }}{% else %}${{ "{:,.2f}".format(saldo_pendiente or 0) }}{% endif %}
+                </p>
+                <p class="text-[10px] text-gray-500 font-bold uppercase mt-1">
+                    {% if saldo_pendiente > 0.05 %}Por liquidar ({{ notas_pendientes_count or 0 }} nota{% if (notas_pendientes_count or 0) != 1 %}s{% endif %} pendiente{% if (notas_pendientes_count or 0) != 1 %}s{% endif %}){% elif saldo_pendiente < -0.05 %}Saldo a favor (Devolución){% else %}Cuenta al corriente{% endif %}
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- SECCIÓN: ESTADO DE CUENTA (VENTAS, NOTAS, PAGOS Y REMISIONES) -->
+        <div class="bg-white shadow-xl border-t-4 border-[#0b192c] p-4 sm:p-6 mb-6">
+            {% set ns_notas = namespace(pend=0, abono=0, liq=0) %}
+            {% for v in ventas %}
+                {% if v.estatus == 'PENDIENTE' %}
+                    {% set ns_notas.pend = ns_notas.pend + 1 %}
+                {% elif v.estatus == 'ABONO PARCIAL' %}
+                    {% set ns_notas.abono = ns_notas.abono + 1 %}
+                {% else %}
+                    {% set ns_notas.liq = ns_notas.liq + 1 %}
+                {% endif %}
+            {% endfor %}
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-[#cbd5e1]">
+                <div>
+                    <h3 class="text-xs sm:text-sm font-black text-[#0b192c] uppercase tracking-widest">
+                        Estado de Cuenta: Notas, Pagos y Saldos
+                    </h3>
+                    <p class="text-[11px] text-[#1e3a5f] opacity-80 uppercase tracking-wider font-semibold">
+                        Ordenadas por: Saldo Pendiente (arriba) · Abono Parcial · Liquidadas (al final)
+                    </p>
+                </div>
+                {% if ventas %}
+                <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-black uppercase">
+                    <button type="button" onclick="filtrarNotasEstadoCliente('TODOS')" data-nota-filtro="TODOS"
+                            class="btn-filtro-nota-cli px-2.5 py-1 rounded-sm border bg-[#0b192c] text-[#38bdf8] border-[#0b192c] shadow-sm transition cursor-pointer">
+                        Todas ({{ ventas|length }})
+                    </button>
+                    <button type="button" onclick="filtrarNotasEstadoCliente('PENDIENTE')" data-nota-filtro="PENDIENTE"
+                            class="btn-filtro-nota-cli px-2.5 py-1 rounded-sm border bg-red-50 text-red-800 border-red-300 hover:bg-red-100 transition cursor-pointer">
+                        Pendientes ({{ ns_notas.pend }})
+                    </button>
+                    <button type="button" onclick="filtrarNotasEstadoCliente('ABONO_PARCIAL')" data-nota-filtro="ABONO_PARCIAL"
+                            class="btn-filtro-nota-cli px-2.5 py-1 rounded-sm border bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100 transition cursor-pointer">
+                        Abono Parcial ({{ ns_notas.abono }})
+                    </button>
+                    <button type="button" onclick="filtrarNotasEstadoCliente('LIQUIDADA')" data-nota-filtro="LIQUIDADA"
+                            class="btn-filtro-nota-cli px-2.5 py-1 rounded-sm border bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 transition cursor-pointer">
+                        Liquidadas ({{ ns_notas.liq }})
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if ventas %}
+                <!-- VISTA DE TABLA PARA DESKTOP (Sin desplazamiento horizontal) -->
+                <div class="hidden lg:block w-full overflow-x-hidden">
+                    <table class="w-full table-fixed text-left border-collapse">
+                        <colgroup>
+                            <col style="width: 8.5%;">
+                            <col style="width: 8.5%;">
+                            <col style="width: 8%;">
+                            <col style="width: 9.5%;">
+                            <col style="width: 8.5%;">
+                            <col style="width: 9.5%;">
+                            <col style="width: 10%;">
+                            <col style="width: 9.5%;">
+                            <col style="width: 10.5%;">
+                            <col style="width: 9%;">
+                            <col style="width: 8.5%;">
+                        </colgroup>
+                        <thead>
+                            <tr class="border-b-2 border-[#0b192c] text-[9.5px] xl:text-[10.5px] font-black uppercase tracking-wide text-[#0b192c]">
+                                <th class="py-2.5 px-1 xl:px-1.5">Nota / Folio</th>
+                                <th class="py-2.5 px-1 xl:px-1.5">Fecha Emisión</th>
+                                <th class="py-2.5 px-1 xl:px-1.5 text-center">Días Emitida</th>
+                                <th class="py-2.5 px-1 xl:px-1.5 text-center">Fecha Pago</th>
+                                <th class="py-2.5 px-1 xl:px-1.5">Vencimiento</th>
+                                <th class="py-2.5 px-1 xl:px-1.5 text-right">Total Nota</th>
+                                <th class="py-2.5 px-1 xl:px-1.5 text-center">Estatus</th>
+                                <th class="py-2.5 px-1 xl:px-1.5 text-right">Monto Pagado</th>
+                                <th class="py-2.5 px-1 xl:px-1.5">Observación</th>
+                                <th class="py-2.5 px-1 xl:px-1.5 text-right">Saldo</th>
+                                <th class="py-2.5 px-1 xl:px-1.5 text-right">Remisión</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#cbd5e1] text-[11px] xl:text-xs">
+                            {% for v in ventas %}
+                            {% set cat_nota = 'PENDIENTE' if v.estatus == 'PENDIENTE' else ('ABONO_PARCIAL' if v.estatus == 'ABONO PARCIAL' else 'LIQUIDADA') %}
+                            <tr class="hover:bg-[#f1f5f9] transition fila-nota-cliente" data-nota-estado="{{ cat_nota }}">
+                                <td class="py-2.5 px-1 xl:px-1.5 font-black text-[#0b192c] uppercase break-words">
+                                    {{ v.folio or v.idventa }}
+                                    {% if v.cantidad and v.cantidad > 0 %}
+                                        <span class="block text-[9.5px] text-gray-500 font-bold">{{ v.cantidad }} pares</span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-2.5 px-1 xl:px-1.5 text-[#1e3a5f] font-semibold tabular-nums">{{ v.fecha_str }}</td>
+                                <!-- Días Transcurridos desde Emisión (se detiene al pagar) -->
+                                <td class="py-2.5 px-1 xl:px-1.5 text-center">
+                                    {% if v.dias_emitida_texto %}
+                                        <span class="inline-block text-[9.5px] xl:text-[10px] font-black px-1.5 py-0.5 uppercase rounded-sm leading-tight tabular-nums max-w-full break-words {{ v.dias_emitida_clase or 'bg-[#f1f5f9] border border-[#38bdf8] text-[#0b192c]' }}">
+                                            {{ v.dias_emitida_texto }}
+                                        </span>
+                                        {% if v.dias_emitida_nota %}
+                                            <span class="block text-[9px] text-gray-500 font-bold uppercase mt-0.5 leading-tight">{{ v.dias_emitida_nota }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-gray-400 text-xs font-semibold">--</span>
+                                    {% endif %}
+                                </td>
+                                <!-- Fecha en que Pagó -->
+                                <td class="py-2.5 px-1 xl:px-1.5 text-center">
+                                    {% if v.fechapago_str %}
+                                        <span class="inline-block bg-[#f1f5f9] border border-[#38bdf8] text-[#0b192c] text-[9.5px] xl:text-[10px] font-black px-1.5 py-0.5 uppercase rounded-sm leading-tight tabular-nums max-w-full break-words">
+                                            {{ v.fechapago_str }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-gray-400 text-xs font-semibold">--</span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-2.5 px-1 xl:px-1.5 text-gray-500 font-semibold tabular-nums">{{ v.vencimiento_str or '--' }}</td>
+                                <td class="py-2.5 px-1 xl:px-1.5 text-right font-black text-[#0b192c] tabular-nums">${{ "{:,.2f}".format(v.total) }}</td>
+                                
+                                <!-- Estatus Badge -->
+                                <td class="py-2.5 px-1 xl:px-1.5 text-center">
+                                    {% if v.estatus == 'PAGADA' %}
+                                        <span class="inline-block bg-emerald-50 text-emerald-800 border border-emerald-300 text-[9px] xl:text-[9.5px] font-black px-1.5 py-0.5 uppercase rounded-sm leading-tight max-w-full">
+                                            Pagada
+                                        </span>
+                                    {% elif v.estatus == 'PAGADA C/DESC' %}
+                                        <span class="inline-block bg-sky-50 text-sky-800 border border-sky-300 text-[9px] xl:text-[9.5px] font-black px-1.5 py-0.5 uppercase rounded-sm leading-tight max-w-full">
+                                            Liquidada c/Desc
+                                        </span>
+                                    {% elif v.estatus == 'ABONO PARCIAL' %}
+                                        <span class="inline-block bg-amber-50 text-amber-800 border border-amber-300 text-[9px] xl:text-[9.5px] font-black px-1.5 py-0.5 uppercase rounded-sm leading-tight max-w-full">
+                                            Abono Parcial
+                                        </span>
+                                    {% elif v.estatus == 'SALDO A FAVOR' %}
+                                        <span class="inline-block bg-sky-50 text-sky-800 border border-sky-300 text-[9px] xl:text-[9.5px] font-black px-1.5 py-0.5 uppercase rounded-sm leading-tight max-w-full">
+                                            Saldo a Favor
+                                        </span>
+                                    {% elif v.estatus == 'ANTICIPO' %}
+                                        <span class="inline-block bg-purple-50 text-purple-800 border border-purple-300 text-[9px] xl:text-[9.5px] font-black px-1.5 py-0.5 uppercase rounded-sm leading-tight max-w-full">
+                                            Anticipo
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-block bg-red-50 text-red-800 border border-red-300 text-[9px] xl:text-[9.5px] font-black px-1.5 py-0.5 uppercase rounded-sm leading-tight max-w-full">
+                                            Pendiente
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Monto Pagado y Descuento -->
+                                <td class="py-2.5 px-1 xl:px-1.5 text-right font-bold text-emerald-700 tabular-nums">
+                                    ${{ "{:,.2f}".format(v.pago) }}
+                                    {% if v.descuento_monto and v.descuento_monto > 0 %}
+                                        <div class="text-[9.5px] text-sky-700 font-bold leading-tight">
+                                            Desc: ${{ "{:,.2f}".format(v.descuento_monto) }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Cuenta / Observaciones -->
+                                <td class="py-2.5 px-1 xl:px-1.5 text-[10px] font-bold text-[#1e3a5f] uppercase break-words whitespace-normal leading-snug">
+                                    {{ v.observaciones or '--' }}
+                                </td>
+
+                                <!-- Saldo -->
+                                <td class="py-2.5 px-1 xl:px-1.5 text-right font-black tabular-nums {% if v.saldo > 0.05 %}text-amber-700{% elif v.saldo < -0.05 %}text-sky-700{% else %}text-gray-400{% endif %}">
+                                    {% if v.saldo < -0.05 %}-${{ "{:,.2f}".format(v.saldo|abs) }}{% else %}${{ "{:,.2f}".format(v.saldo) }}{% endif %}
+                                </td>
+
+                                <!-- Botón Ver Remisión -->
+                                <td class="py-2.5 px-1 xl:px-1.5 text-right">
+                                    <button type="button"
+                                            onclick="abrirModalRemision('{{ v.folio or v.idventa }}', '{{ v.idventa_db or '' }}', '{{ v.fecha_str }}', {{ v.total or 0 }}, {{ v.pago or 0 }}, {{ v.descuento_monto or 0 }}, {{ v.saldo or 0 }})"
+                                            class="inline-flex items-center justify-center bg-[#0b192c] text-[#38bdf8] px-1.5 xl:px-2 py-1 text-[9.5px] xl:text-[10px] font-black uppercase tracking-tight hover:bg-[#38bdf8] hover:text-[#0b192c] transition rounded-sm shadow-sm max-w-full">
+                                        📄 Remisión
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- VISTA DE TARJETAS PARA CELULAR Y TABLET -->
+                <div class="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {% for v in ventas %}
+                    {% set cat_nota = 'PENDIENTE' if v.estatus == 'PENDIENTE' else ('ABONO_PARCIAL' if v.estatus == 'ABONO PARCIAL' else 'LIQUIDADA') %}
+                    <div class="border border-[#cbd5e1] p-3.5 bg-[#f1f5f9] rounded-sm shadow-sm min-w-0 tarjeta-nota-cliente" data-nota-estado="{{ cat_nota }}">
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <div class="min-w-0">
+                                <span class="font-black text-xs text-[#0b192c] uppercase block">
+                                    Nota: {{ v.folio or v.idventa }} <span class="text-gray-400 font-normal text-[10px]">· {{ v.fecha_str }}</span>
+                                </span>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                    <span class="inline-block text-[10px] font-black uppercase px-1.5 py-0.5 rounded-sm {% if v.dias_emitida_texto %}{{ v.dias_emitida_clase }}{% else %}bg-gray-100 border border-gray-200 text-gray-500{% endif %}">
+                                        Días Emitida: {{ v.dias_emitida_texto or '--' }}{% if v.dias_emitida_nota %} ({{ v.dias_emitida_nota }}){% endif %}
+                                    </span>
+                                    <span class="inline-block text-[10px] font-black uppercase px-1.5 py-0.5 rounded-sm {% if v.fechapago_str %}bg-white border border-[#38bdf8] text-[#0b192c]{% else %}bg-gray-100 border border-gray-200 text-gray-500{% endif %}">
+                                        Fecha Pago: {{ v.fechapago_str or 'Sin pago' }}
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="inline-block whitespace-nowrap shrink-0 text-[9px] font-black uppercase px-2 py-0.5 rounded-sm
+                                {% if v.estatus == 'PAGADA' %}bg-emerald-50 text-emerald-800 border border-emerald-300
+                                {% elif v.estatus in ('PAGADA C/DESC', 'SALDO A FAVOR') %}bg-sky-50 text-sky-800 border border-sky-300
+                                {% elif v.estatus == 'ABONO PARCIAL' %}bg-amber-50 text-amber-800 border border-amber-300
+                                {% elif v.estatus == 'ANTICIPO' %}bg-purple-50 text-purple-800 border border-purple-300
+                                {% else %}bg-red-50 text-red-800 border border-red-300{% endif %}">
+                                {{ v.estatus }}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs py-2 border-t border-b border-[#cbd5e1] my-2">
+                            <div>
+                                <span class="text-[9px] font-black uppercase tracking-wider text-gray-400 block">Total Nota</span>
+                                <span class="font-black text-xs text-[#0b192c] block mt-0.5">
+                                    ${{ "{:,.2f}".format(v.total) }}
+                                </span>
+                            </div>
+                            <div>
+                                <span class="text-[9px] font-black uppercase tracking-wider text-gray-400 block">Monto Pagado</span>
+                                <span class="font-bold text-xs text-emerald-700 block mt-0.5">
+                                    ${{ "{:,.2f}".format(v.pago) }}
+                                    {% if v.descuento_monto and v.descuento_monto > 0 %}
+                                        <span class="block text-[9px] text-sky-700 font-bold">Desc: ${{ "{:,.2f}".format(v.descuento_monto) }}</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-gray-400 block">Vencimiento / Observación</span>
+                                <span class="text-[11px] font-bold text-[#0b192c] block mt-0.5 break-words">
+                                    {{ v.vencimiento_str or '--' }}{% if v.observaciones %} · {{ v.observaciones }}{% endif %}
+                                </span>
+                            </div>
+                            <div>
+                                <span class="text-[9px] font-black uppercase tracking-wider text-gray-400 block">Saldo Restante</span>
+                                <span class="font-black text-xs block mt-0.5 {% if v.saldo > 0.05 %}text-amber-700{% elif v.saldo < -0.05 %}text-sky-700{% else %}text-gray-400{% endif %}">
+                                    {% if v.saldo < -0.05 %}-${{ "{:,.2f}".format(v.saldo|abs) }}{% else %}${{ "{:,.2f}".format(v.saldo) }}{% endif %}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="text-[10px] font-bold text-gray-500 uppercase">
+                                {% if v.cantidad and v.cantidad > 0 %}{{ v.cantidad }} pares{% else %}Nota registrada{% endif %}
+                            </span>
+                            <button type="button"
+                                    onclick="abrirModalRemision('{{ v.folio or v.idventa }}', '{{ v.idventa_db or '' }}', '{{ v.fecha_str }}', {{ v.total or 0 }}, {{ v.pago or 0 }}, {{ v.descuento_monto or 0 }}, {{ v.saldo or 0 }})"
+                                    class="bg-[#0b192c] text-[#38bdf8] px-3 py-1.5 text-[10px] font-black uppercase tracking-wider hover:bg-[#38bdf8] hover:text-[#0b192c] transition rounded-sm shadow-sm">
+                                📄 Ver Remisión
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <p id="msg-sin-notas-filtro" class="hidden text-xs text-gray-400 font-bold uppercase py-6 text-center">
+                    No hay notas registradas en esta categoría.
+                </p>
+            {% else %}
+                <p class="text-xs text-gray-400 font-bold uppercase py-6 text-center">
+                    Este cliente no tiene notas registradas.
+                </p>
+            {% endif %}
+        </div>
+
+        <!-- SECCIÓN DE ESTADÍSTICAS: PARES PEDIDOS POR MES Y AÑO -->
+        <div class="bg-white shadow-xl border-t-4 border-[#38bdf8] p-5 sm:p-6 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-[#cbd5e1]">
+                <div>
+                    <h3 class="text-xs sm:text-sm font-black text-[#0b192c] uppercase tracking-widest">
+                        Historial de Pares Pedidos por Mes y Año
+                    </h3>
+                    <p class="text-[11px] text-[#1e3a5f] opacity-80 uppercase tracking-wider font-semibold">
+                        Filtra por año para consultar cuántos pares compró y en qué meses compró más
+                    </p>
+                </div>
+                <!-- BOTONES DE FILTRO POR AÑO (SE AJUSTAN AUTOMÁTICAMENTE EN AÑOS POSTERIORES) -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    {% for a in anios_cliente %}
+                    <button type="button"
+                            onclick="filtrarHistorialClienteAnio('{{ a }}')"
+                            id="btn-anio-cli-{{ a }}"
+                            data-anio-btn="{{ a }}"
+                            class="btn-filtro-anio-cli px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-sm transition shadow-sm {% if (a|string) == anio_inicial %}bg-[#0b192c] text-[#38bdf8]{% else %}bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8]{% endif %}">
+                        📆 Año {{ a }}
+                    </button>
+                    {% endfor %}
+                    <button type="button"
+                            onclick="filtrarHistorialClienteAnio('todos')"
+                            id="btn-anio-cli-todos"
+                            data-anio-btn="todos"
+                            class="btn-filtro-anio-cli px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-sm transition shadow-sm bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8]">
+                        🌐 General
+                    </button>
+                </div>
+            </div>
+
+            {% if estadisticas_tiempo %}
+                {% set info_ini = resumen_anios.get(anio_inicial, {'total_pares': total_pares, 'total_pedidos': total_pedidos, 'mes_top': 'Sin datos'}) %}
+                <!-- RESUMEN DEL AÑO SELECCIONADO: TOTAL COMPRADO Y MES DE MAYOR COMPRA -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                    <div class="bg-[#f1f5f9] border-l-4 border-[#0b192c] p-3.5 rounded-sm">
+                        <span id="lbl-titulo-total-anio" class="text-[10px] font-black uppercase tracking-widest text-gray-500 block">
+                            📦 Total Comprado en {{ anio_inicial }}
+                        </span>
+                        <span id="val-total-pares-anio" class="text-lg sm:text-xl font-black text-[#0b192c] block mt-0.5">
+                            {{ "{:,}".format(info_ini.total_pares) }} pares
+                        </span>
+                        <span id="val-total-pedidos-anio" class="text-[10px] font-bold text-[#1e3a5f] uppercase">
+                            En {{ info_ini.total_pedidos }} pedido{% if info_ini.total_pedidos != 1 %}s{% endif %} registrado{% if info_ini.total_pedidos != 1 %}s{% endif %}
+                        </span>
+                    </div>
+                    <div class="bg-[#f1f5f9] border-l-4 border-[#38bdf8] p-3.5 rounded-sm">
+                        <span class="text-[10px] font-black uppercase tracking-widest text-gray-500 block">
+                            👑 Mes con Mayor Compra
+                        </span>
+                        <span id="val-mes-top-anio" class="text-base sm:text-lg font-black text-[#0b192c] uppercase block mt-0.5">
+                            {{ info_ini.mes_top }}
+                        </span>
+                        <span class="text-[10px] font-bold text-amber-800 uppercase">
+                            Mayor volumen solicitado por el cliente
+                        </span>
+                    </div>
+                </div>
+
+                <div class="space-y-3" id="contenedor-barras-meses">
+                    {% for item in estadisticas_tiempo %}
+                        <div class="fila-mes-cliente {% if (item.anio|string) != anio_inicial %}hidden{% endif %}"
+                             data-anio="{{ item.anio }}"
+                             data-pares="{{ item.pares }}">
+                            <div class="flex flex-wrap items-center justify-between text-xs font-bold uppercase mb-1 gap-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[#1e3a5f]">Año {{ item.anio }} · {{ item.mes_nombre }}</span>
+                                    {% if item.es_mes_top %}
+                                    <span class="bg-amber-100 text-amber-900 border border-amber-300 text-[9px] font-black px-2 py-0.5 rounded-sm uppercase">
+                                        👑 Mes con más compra
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                <span class="text-[#0b192c] font-black">
+                                    {{ "{:,}".format(item.pares) }} pares
+                                    <span class="text-[10px] text-gray-500 font-bold">({{ item.pct_anio }}% del año · {{ item.pedidos_mes }} ped.)</span>
+                                </span>
+                            </div>
+                            <div class="w-full bg-[#f1f5f9] border border-[#cbd5e1] h-4 rounded-sm overflow-hidden">
+                                <div class="{% if item.es_mes_top %}bg-[#0b192c]{% else %}bg-[#38bdf8]{% endif %} h-full transition-all duration-500" style="width: {{ item.pct_barra_anio }}%;"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    <p id="msg-sin-meses-anio" class="hidden text-xs text-gray-400 font-bold uppercase py-4 text-center">
+                        Sin compras registradas en este año. Selecciona otro año en los botones superiores para consultar su historial.
+                    </p>
+                </div>
+            {% else %}
+                <p class="text-xs text-gray-400 font-bold uppercase py-6 text-center">
+                    Este cliente no cuenta con órdenes de pares en la base de datos de producción.
+                </p>
+            {% endif %}
+        </div>
+
+        <!-- SECCIÓN: PEDIDOS REGISTRADOS Y ESTADO DE FABRICACIÓN -->
+        <div class="bg-white shadow-xl border-t-4 border-[#1e3a5f] p-4 sm:p-6 mb-8">
+            <div class="flex items-center justify-between mb-4 pb-2 border-b border-[#cbd5e1]">
+                <div>
+                    <h3 class="text-xs sm:text-sm font-black text-[#0b192c] uppercase tracking-widest">
+                        Pedidos Realizados y Avance de Fabricación
+                    </h3>
+                    <p class="text-[11px] text-[#1e3a5f] opacity-80 uppercase tracking-wider font-semibold">
+                        Trazabilidad directa con las órdenes de producción
+                    </p>
+                </div>
+            </div>
+
+            {% if pedidos %}
+                <!-- VISTA DE TABLA PARA DESKTOP -->
+                <div class="hidden sm:block w-full overflow-x-hidden">
+                    <table class="w-full table-fixed text-left border-collapse">
+                        <thead>
+                            <tr class="border-b-2 border-[#0b192c] text-xs font-black uppercase tracking-widest text-[#0b192c]">
+                                <th class="py-3 px-3">Pedido</th>
+                                <th class="py-3 px-3">Ref. Cliente (Su Pedido)</th>
+                                <th class="py-3 px-3">Fecha Pedido</th>
+                                <th class="py-3 px-3">Fecha Entrega</th>
+                                <th class="py-3 px-3 text-center">Pares</th>
+                                <th class="py-3 px-3 text-right">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#cbd5e1] text-xs sm:text-sm">
+                            {% for p in pedidos %}
+                            <tr class="hover:bg-[#f1f5f9] transition fila-pedido-cliente {% if (p.anio|string) != anio_inicial %}hidden{% endif %}"
+                                data-anio="{{ p.anio }}">
+                                <td class="py-3 px-3 font-bold text-[#0b192c] uppercase">{{ p.idpedido }}</td>
+                                <td class="py-3 px-3 text-[#1e3a5f] uppercase font-semibold text-xs">{{ p.supedido or '--' }}</td>
+                                <td class="py-3 px-3 text-[#1e3a5f] font-semibold text-xs">{{ p.fechapedido_str or '--' }}</td>
+                                <td class="py-3 px-3 text-[#1e3a5f] font-semibold text-xs">{{ p.fechaentrega_str or '--' }}</td>
+                                <td class="py-3 px-3 text-center font-black text-sm text-[#0b192c]">{{ p.pares }} p.</td>
+                                <td class="py-3 px-3 text-right">
+                                    <a href="/avances?q={{ p.idpedido }}&cliente_id={{ cliente.idcliente }}" 
+                                       class="inline-block bg-[#0b192c] text-[#38bdf8] px-3 py-1 text-xs font-black uppercase tracking-wider hover:bg-[#38bdf8] hover:text-[#0b192c] transition rounded-sm">
+                                        Ver Avances
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- VISTA DE TARJETAS PARA CELULAR -->
+                <div class="sm:hidden space-y-3">
+                    {% for p in pedidos %}
+                    <div class="border border-[#cbd5e1] p-3.5 bg-[#f1f5f9] rounded-sm shadow-sm fila-pedido-cliente {% if (p.anio|string) != anio_inicial %}hidden{% endif %}"
+                         data-anio="{{ p.anio }}">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="font-black text-xs text-[#0b192c] uppercase">
+                                Pedido: {{ p.idpedido }}
+                            </span>
+                        </div>
+
+                        {% if p.supedido %}
+                        <div class="text-[11px] text-gray-500 font-bold uppercase mb-1.5">
+                            Ref: {{ p.supedido }}
+                        </div>
+                        {% endif %}
+
+                        <div class="grid grid-cols-2 gap-2 text-xs py-2 border-t border-b border-[#cbd5e1] my-2">
+                            <div>
+                                <span class="text-[9px] font-black uppercase tracking-wider text-gray-400 block">Fecha Pedido</span>
+                                <span class="font-semibold text-xs text-[#0b192c] block mt-0.5">
+                                    {{ p.fechapedido_str or 'Sin fecha' }}
+                                </span>
+                            </div>
+                            <div>
+                                <span class="text-[9px] font-black uppercase tracking-wider text-gray-400 block">Fecha Entrega</span>
+                                <span class="font-semibold text-xs text-[#0b192c] block mt-0.5">
+                                    {{ p.fechaentrega_str or 'Sin fecha' }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="font-black text-xs text-[#38bdf8]">
+                                {{ p.pares }} <span class="text-[10px] text-gray-500 font-bold uppercase">pares</span>
+                            </span>
+                            <a href="/avances?q={{ p.idpedido }}&cliente_id={{ cliente.idcliente }}" 
+                               class="bg-[#0b192c] text-[#38bdf8] px-2.5 py-1 text-[10px] font-black uppercase rounded-sm">
+                                Ver Avances ➔
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-xs text-gray-400 font-bold uppercase py-6 text-center">
+                    No hay pedidos registrados en fabricación para este cliente.
+                </p>
+            {% endif %}
+        </div>
+
+
+        <!-- MODAL DE NOTA DE REMISIÓN (FORMATO OFICIAL IDÉNTICO A HOJA 'REMISION' DE VENTAS.XLSM, 100% ADAPTADO A MÓVIL SIN DESLIZAR) -->
+        <div id="modal-remision" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-1.5 sm:p-4 overflow-hidden overscroll-contain" onclick="if(event.target === this) cerrarModalRemision()">
+            <div class="bg-white w-full max-w-4xl rounded-sm shadow-2xl border-t-4 border-[#0b192c] overflow-hidden my-auto max-h-[96vh] flex flex-col" onclick="event.stopPropagation();">
+                <!-- Barra superior de acciones del modal -->
+                <div class="bg-[#0b192c] text-white px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[#38bdf8] font-black text-[11px] sm:text-sm uppercase tracking-widest">📄 Nota de Remisión</span>
+                        <span id="rem-badge-estatus" class="text-[9px] sm:text-[10px] font-black uppercase px-2 py-0.5 rounded-sm bg-[#1e3a5f] text-[#38bdf8]"></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="cerrarModalRemision()" class="text-gray-300 hover:text-white px-2 py-1 text-sm font-black" title="Cerrar">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hoja de Nota de Remisión (Sin scroll horizontal en celular) -->
+                <div id="area-impresion-remision" class="p-2 sm:p-6 overflow-y-auto overflow-x-hidden overscroll-contain bg-white text-black" style="font-family: Calibri, 'Segoe UI', Arial, sans-serif;">
+                    <div class="w-full">
+                        <table class="w-full table-fixed border-collapse text-black bg-white">
+                            <colgroup>
+                                <col style="width: 12%;">
+                                <col style="width: 21%;">
+                                <col style="width: 21%;">
+                                <col style="width: 15%;">
+                                <col style="width: 15%;">
+                                <col style="width: 16%;">
+                            </colgroup>
+                            <tbody>
+                                <!-- FILAS 1 A 3: ENCABEZADO CON LOGO Y FOLIO -->
+                                <tr>
+                                    <td colspan="4" rowspan="3" class="align-top py-1 px-1 sm:px-2">
+                                        <div class="flex items-center justify-between gap-1 sm:gap-2">
+                                            <!-- Logo ARBG Izquierdo -->
+                                            <div class="shrink-0 overflow-hidden flex items-center justify-center">
+                                                <img src="/logo-arbg-dark.png" alt="Calzado ARBG" class="w-16 h-16 sm:w-32 sm:h-32 object-contain scale-125">
+                                            </div>
+                                            <!-- Textos Centrales (A1:D3) -->
+                                            <div class="flex-1 text-center leading-tight px-0.5 sm:px-1 min-w-0">
+                                                <div class="text-sm sm:text-2xl font-black uppercase tracking-tight sm:tracking-wide text-black" style="font-family: 'Rockwell Extra Bold', 'Rockwell', 'Arial Black', serif;">
+                                                    NOTA DE REMISIÓN
+                                                </div>
+                                                <div class="text-[8.5px] sm:text-xs font-normal text-black mt-0.5 sm:mt-1 leading-snug">
+                                                    BLVD. INDUSTRIAL DEL CALZADO 450 SUR<br>
+                                                    COL. PARQUE INDUSTRIAL &nbsp;&nbsp; C.P. 37540<br>
+                                                    LEÓN, GTO.
+                                                </div>
+                                                <div class="text-[8.5px] sm:text-xs font-normal text-black mt-0.5 sm:mt-1 leading-snug">
+                                                    OF. 477-000 0100<br>
+                                                    <span class="inline-flex items-center justify-center gap-0.5 sm:gap-1">
+                                                        <svg class="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 inline-block fill-current text-black shrink-0" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.127.558 4.147 1.527 5.906l-1.527 5.584 5.733-1.504c1.706.906 3.65 1.424 5.717 1.424 6.627 0 12-5.373 12-12s-5.373-11.41-11.45-11.41z"/></svg>
+                                                        477-000 0200
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <!-- Logo ARBG Derecho -->
+                                            <div class="shrink-0 hidden sm:flex items-center justify-center overflow-hidden">
+                                                <img src="/logo-arbg-dark.png" alt="Calzado ARBG" class="w-28 h-28 sm:w-32 sm:h-32 object-contain scale-125">
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td colspan="2" class="bg-[#808080] text-white text-center font-bold text-xs sm:text-lg py-1 border-l border-black" style="font-family: 'Rockwell', serif;">
+                                        FOLIO
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" id="rem-folio" class="bg-white text-black text-center font-black text-xs sm:text-xl py-1.5 sm:py-2 border-l border-b border-black break-words" style="font-family: 'Rockwell Extra Bold', 'Rockwell', 'Arial Black', serif;">
+                                        --
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="py-1 sm:py-2"></td>
+                                </tr>
+
+                                <!-- FILAS 4 Y 5: ESPACIO EN BLANCO -->
+                                <tr>
+                                    <td colspan="6" class="h-2 sm:h-3"></td>
+                                </tr>
+
+                                <!-- FILAS 6 A 12: DATOS DEL CLIENTE Y FECHA / CONDICIONES -->
+                                <tr>
+                                    <td colspan="2" class="bg-[#e2e8f0] text-black font-black text-[9px] sm:text-sm px-1.5 sm:px-2 py-1 border-t border-l border-black text-left whitespace-nowrap" style="font-family: 'Rockwell Extra Bold', 'Rockwell', 'Arial Black', serif;">
+                                        DATOS DEL CLIENTE
+                                    </td>
+                                    <td class="bg-white border-t border-black"></td>
+                                    <td colspan="3" class="bg-[#e2e8f0] text-black font-black text-[9px] sm:text-sm px-1.5 sm:px-2 py-1 border-t border-r border-black text-center" style="font-family: 'Rockwell Extra Bold', 'Rockwell', 'Arial Black', serif;">
+                                        FECHA
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" id="rem-cli-nombre" class="px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-sm text-black uppercase border-l border-black text-left break-words">
+                                        --
+                                    </td>
+                                    <td colspan="3" id="rem-lugar" class="px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-sm text-black uppercase border-r border-black text-center">
+                                        LEON,GTO
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" id="rem-cli-direccion" class="px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-sm text-black uppercase border-l border-black text-left break-words">
+                                        --
+                                    </td>
+                                    <td colspan="3" id="rem-fecha" class="px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-sm text-black border-r border-black text-center">
+                                        --
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" id="rem-cli-ciudad" class="px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-sm text-black uppercase border-l border-black text-left break-words">
+                                        --
+                                    </td>
+                                    <td colspan="3" class="bg-[#e2e8f0] text-black font-black text-[9px] sm:text-sm px-1.5 sm:px-2 py-0.5 border-r border-black text-center" style="font-family: 'Rockwell Extra Bold', 'Rockwell', 'Arial Black', serif;">
+                                        CONDICIONES
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" id="rem-cli-estado" class="px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-sm text-black uppercase border-l border-black text-left break-words">
+                                        --
+                                    </td>
+                                    <td colspan="3" rowspan="2" id="rem-condiciones" class="px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-sm text-black uppercase border-r border-black text-center align-middle break-words">
+                                        ----
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="border-l border-black"></td>
+                                    <td id="rem-cli-codigo" class="px-1 sm:px-2 py-0.5 text-[9px] sm:text-sm text-black uppercase text-left break-words">
+                                        --
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" class="border-l border-b border-black"></td>
+                                    <td colspan="2" id="rem-cli-paqueteria" class="px-1 sm:px-2 py-0.5 text-[9px] sm:text-sm text-black uppercase border-b border-black text-left break-words">
+                                        --
+                                    </td>
+                                    <td colspan="2" class="border-r border-b border-black"></td>
+                                </tr>
+
+                                <!-- FILA 13: ENCABEZADO DE PARTIDAS -->
+                                <tr class="bg-[#e2e8f0] text-black font-black text-[8.5px] sm:text-sm text-center" style="font-family: 'Rockwell Extra Bold', 'Rockwell', 'Arial Black', serif;">
+                                    <td class="py-1 sm:py-1.5 px-0.5 sm:px-1 border border-black truncate">CANT.</td>
+                                    <td colspan="2" class="py-1 sm:py-1.5 px-1 sm:px-2 border border-black">CONCEPTO</td>
+                                    <td class="py-1 sm:py-1.5 px-0.5 sm:px-1 border border-black">LOTE</td>
+                                    <td class="py-1 sm:py-1.5 px-0.5 sm:px-1 border border-black">PRECIO U.</td>
+                                    <td class="py-1 sm:py-1.5 px-0.5 sm:px-1 border border-black">IMPORTE</td>
+                                </tr>
+                            </tbody>
+
+                            <!-- FILAS 14 A 27: PARTIDAS DE LA REMISION -->
+                            <tbody id="rem-tabla-partidas" class="text-[9px] sm:text-sm text-black">
+                            </tbody>
+
+                            <tbody>
+                                <!-- FILA 28: PARES TOTALES -->
+                                <tr>
+                                    <td id="rem-pares-totales" class="py-1 sm:py-1.5 px-1 sm:px-2 text-center font-bold text-[10px] sm:text-sm text-black">
+                                        0
+                                    </td>
+                                    <td colspan="5" class="py-1 sm:py-1.5 px-1.5 sm:px-2 text-left font-bold text-[10px] sm:text-sm text-black uppercase">
+                                        PARES TOTALES
+                                    </td>
+                                </tr>
+
+                                <!-- FILA 30: LEYENDA DE DEPÓSITO -->
+                                <tr>
+                                    <td colspan="6" class="py-1.5 sm:py-2.5 px-1 sm:px-2 text-center text-[8.5px] sm:text-xs text-black uppercase leading-snug">
+                                        FAVOR DE COMUNICARSE AL 477 000 0100 PARA ASIGNARLE UNA CUENTA PARA EL DEPÓSITO CORRESPONDIENTE
+                                    </td>
+                                </tr>
+
+                                <!-- FILAS 32 A 34: TOTAL CON LETRA Y SUBTOTAL / TOTAL -->
+                                <tr>
+                                    <td colspan="2" class="bg-[#e2e8f0] text-black font-black text-[9px] sm:text-xs px-1.5 sm:px-2 py-1 border-t-2 border-l-2 border-black text-left whitespace-nowrap" style="font-family: 'Rockwell Extra Bold', 'Rockwell', 'Arial Black', serif;">
+                                        TOTAL CON LETRA
+                                    </td>
+                                    <td class="bg-white border-t-2 border-r border-black"></td>
+                                    <td class="bg-[#e2e8f0] text-black font-black text-[8.5px] sm:text-xs px-1 sm:px-2 py-1 border-t-2 border-black text-center" style="font-family: 'Rockwell Extra Bold', 'Rockwell', 'Arial Black', serif;">
+                                        SUBTOTAL
+                                    </td>
+                                    <td colspan="2" class="px-1.5 sm:px-2 py-1 text-[9.5px] sm:text-sm border-t-2 border-r-2 border-black">
+                                        <div class="flex items-center justify-between gap-1">
+                                            <span class="font-bold">$</span>
+                                            <span id="rem-subtotal" class="text-right">0.00</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr id="rem-fila-ajuste" class="hidden">
+                                    <td colspan="3" class="border-l-2 border-r border-black"></td>
+                                    <td class="bg-[#e2e8f0] text-black font-black text-[8.5px] sm:text-[11px] px-1 sm:px-2 py-0.5 border-t border-black text-center" style="font-family: 'Rockwell Extra Bold', 'Rockwell', 'Arial Black', serif;">
+                                        AJUSTE
+                                    </td>
+                                    <td colspan="2" class="px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-xs border-t border-r-2 border-black">
+                                        <div class="flex items-center justify-between gap-1">
+                                            <span class="font-bold">$</span>
+                                            <span id="rem-ajuste-nota" class="text-right">0.00</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" id="rem-total-letra" class="px-1.5 sm:px-3 py-2 sm:py-3 text-center text-[9px] sm:text-sm text-black uppercase border-l-2 border-r border-black align-middle break-words leading-tight">
+                                        --
+                                    </td>
+                                    <td class="bg-[#e2e8f0] text-black font-black text-[9px] sm:text-xs px-1 sm:px-2 py-2 sm:py-3 border-t border-black text-center align-middle" style="font-family: 'Rockwell Extra Bold', 'Rockwell', 'Arial Black', serif;">
+                                        TOTAL
+                                    </td>
+                                    <td colspan="2" class="px-1.5 sm:px-2 py-2 sm:py-3 text-[9.5px] sm:text-sm border-t border-r-2 border-black align-middle">
+                                        <div class="flex items-center justify-between gap-1">
+                                            <span class="font-bold">$</span>
+                                            <span id="rem-total" class="text-right font-semibold">0.00</span>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- FILAS 35 A 39: PAGARÉ MERCANTIL -->
+                                <tr>
+                                    <td colspan="6" class="border-2 border-black p-1.5 sm:p-2.5 text-[8px] sm:text-[11px] leading-snug text-black text-justify break-words">
+                                        <div>
+                                            POR EL PRESENTE PAGARÉ. RECONOZCO DEBER Y ME OBLIGO A PAGAR EN LA CIUDAD DE &nbsp;_________________ O EN CUALQUIER OTRA CIUDAD EN QUE SE ME REQUIEREA EL PAGO, A LA ORDEN DE _____________________________________. ESTE PAGARÉ ES MERCANTIL Y SE RIGE POR LO ESTABLECIDO EN LA LEY DE TÍTULOS Y OPERACIONES DE CRÉDITO EN SU ARTÍCULO 173 PARTE FINAL Y DEMÁS RELATIVOS APLICABLES POR NO SER PAGARÉ DOMICILIADO.
+                                        </div>
+                                        <div class="mt-4 sm:mt-6 flex justify-end">
+                                            <div class="w-1/2 border-t-2 border-black"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Barra informativa de control de cobranza del sistema -->
+                    <div id="rem-resumen-abonos" class="mt-2.5 sm:mt-3 pt-2 border-t border-[#cbd5e1] flex flex-wrap gap-x-3 gap-y-1 text-[9.5px] sm:text-[11px] font-bold uppercase">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER ESTANDARIZADO -->
+    <footer class="bg-[#0b192c] text-gray-400 text-center py-4 text-xs border-t border-[#1e3a5f] mt-auto">
+        <p class="font-bold text-gray-300 uppercase tracking-widest text-[10px]">
+            CALZADO ARBG &copy; 2026 &bull; CALZADO INDUSTRIAL Y FINO
+        </p>
+    </footer>
+
+    <script>
+        const botonMenu = document.getElementById('boton-menu');
+        const menuDesplegable = document.getElementById('menu-desplegable');
+        
+        botonMenu.addEventListener('click', () => {
+            menuDesplegable.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!botonMenu.contains(e.target) && !menuDesplegable.contains(e.target)) {
+                menuDesplegable.classList.add('hidden');
+            }
+        });
+
+        const RESUMEN_ANIOS_CLIENTE = {{ resumen_anios | tojson | safe }};
+
+        function fmtMonedaCli(val) {
+            const num = Number(val || 0);
+            const absStr = Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return (num < -0.005 ? '-$' : '$') + absStr;
+        }
+
+        function filtrarHistorialClienteAnio(anioSel) {
+            const clave = String(anioSel);
+            document.querySelectorAll('.btn-filtro-anio-cli').forEach(btn => {
+                const btnAnio = btn.getAttribute('data-anio-btn');
+                if (btnAnio === clave || btn.id === 'btn-anio-cli-' + clave) {
+                    btn.className = 'btn-filtro-anio-cli px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-sm transition shadow-sm bg-[#0b192c] text-[#38bdf8]';
+                } else {
+                    btn.className = 'btn-filtro-anio-cli px-3 py-1.5 text-[11px] font-black uppercase tracking-wider rounded-sm transition shadow-sm bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8]';
+                }
+            });
+
+            let mesesVisibles = 0;
+            document.querySelectorAll('.fila-mes-cliente').forEach(el => {
+                const a = el.getAttribute('data-anio');
+                if (clave === 'todos' || a === clave) {
+                    el.classList.remove('hidden');
+                    mesesVisibles++;
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+            const msgSinMeses = document.getElementById('msg-sin-meses-anio');
+            if (msgSinMeses) {
+                if (mesesVisibles === 0) msgSinMeses.classList.remove('hidden');
+                else msgSinMeses.classList.add('hidden');
+            }
+
+            document.querySelectorAll('.fila-pedido-cliente').forEach(el => {
+                const a = el.getAttribute('data-anio');
+                if (clave === 'todos' || a === clave) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+
+            const info = RESUMEN_ANIOS_CLIENTE[clave];
+            if (info) {
+                const lblTitulo = document.getElementById('lbl-titulo-total-anio');
+                const valPares = document.getElementById('val-total-pares-anio');
+                const valPedidos = document.getElementById('val-total-pedidos-anio');
+                const valMesTop = document.getElementById('val-mes-top-anio');
+
+                if (lblTitulo) {
+                    lblTitulo.textContent = clave === 'todos' ? '📦 Total Comprado (General)' : ('📦 Total Comprado en ' + clave);
+                }
+                if (valPares) {
+                    valPares.textContent = Number(info.total_pares || 0).toLocaleString('es-MX') + ' pares';
+                }
+                if (valPedidos) {
+                    const nPeds = Number(info.total_pedidos || 0);
+                    valPedidos.textContent = 'En ' + nPeds + (nPeds === 1 ? ' pedido registrado' : ' pedidos registrados');
+                }
+                if (valMesTop) {
+                    valMesTop.textContent = info.mes_top || 'Sin compras registradas';
+                }
+
+                // Actualizar los 4 recuadros superiores si está activo el perfil Admin Superior
+                const etqAnio = clave === 'todos' ? 'General' : clave;
+                const lblVend = document.getElementById('lbl-kpi-cli-vendido');
+                const kpiVend = document.getElementById('kpi-cli-vendido');
+                const kpiVendSub = document.getElementById('kpi-cli-vendido-sub');
+                if (lblVend) lblVend.textContent = `Total Vendido (Notas ${etqAnio})`;
+                if (kpiVend) kpiVend.textContent = fmtMonedaCli(info.total_vendido || 0);
+                if (kpiVendSub) {
+                    const nNotas = Number(info.total_notas || 0);
+                    kpiVendSub.textContent = `${nNotas} ${nNotas === 1 ? 'nota registrada' : 'notas registradas'}`;
+                }
+
+                const lblPag = document.getElementById('lbl-kpi-cli-pagado');
+                const kpiPag = document.getElementById('kpi-cli-pagado');
+                const kpiPagSub = document.getElementById('kpi-cli-pagado-sub');
+                if (lblPag) lblPag.textContent = `Total Pagado (Abonos ${etqAnio})`;
+                if (kpiPag) kpiPag.textContent = fmtMonedaCli(info.total_pagado || 0);
+                if (kpiPagSub) {
+                    const desc = Number(info.total_descuento || 0);
+                    kpiPagSub.textContent = desc > 0 ? `Desc: ${fmtMonedaCli(desc)}` : 'Pagos aplicados';
+                }
+
+                const cardSaldo = document.getElementById('card-kpi-cli-saldo');
+                const lblSaldo = document.getElementById('lbl-kpi-cli-saldo');
+                const kpiSaldo = document.getElementById('kpi-cli-saldo');
+                const kpiSaldoSub = document.getElementById('kpi-cli-saldo-sub');
+                const saldoVal = Number(info.saldo_pendiente || 0);
+                const nPend = Number(info.notas_pendientes || 0);
+                if (lblSaldo) lblSaldo.textContent = `Saldo Pendiente (${etqAnio})`;
+                if (kpiSaldo) {
+                    kpiSaldo.textContent = fmtMonedaCli(saldoVal);
+                    kpiSaldo.className = 'text-xl sm:text-2xl font-black ' + (saldoVal > 0.05 ? 'text-amber-700' : (saldoVal < -0.05 ? 'text-sky-700' : 'text-emerald-700'));
+                }
+                if (cardSaldo) {
+                    cardSaldo.className = 'bg-white p-5 shadow-lg border-l-4 ' + (saldoVal > 0.05 ? 'border-amber-600' : (saldoVal < -0.05 ? 'border-sky-600' : 'border-emerald-500'));
+                }
+                if (kpiSaldoSub) {
+                    kpiSaldoSub.textContent = saldoVal > 0.05
+                        ? `Por liquidar (${nPend} ${nPend === 1 ? 'nota' : 'notas'})`
+                        : (saldoVal < -0.05 ? 'Saldo a favor (Devolución)' : 'Cuenta al corriente');
+                }
+
+                const lblPares = document.getElementById('lbl-kpi-cli-pares');
+                const kpiPares = document.getElementById('kpi-cli-pares');
+                const kpiParesSub = document.getElementById('kpi-cli-pares-sub');
+                const nPeds = Number(info.total_pedidos || 0);
+                if (lblPares) lblPares.textContent = `Pares Pedidos (${etqAnio})`;
+                if (kpiPares) kpiPares.textContent = Number(info.total_pares || 0).toLocaleString('en-US');
+                if (kpiParesSub) kpiParesSub.textContent = `En ${nPeds} ${nPeds === 1 ? 'pedido' : 'pedidos'} de producción`;
+            }
+        }
+        const ID_CLIENTE_ACTUAL = {{ cliente.idcliente }};
+
+        function abrirModalRemision(folio, idventaDb, fechaStr, totalNota, pagoNota, descNota, saldoNota) {
+            const modal = document.getElementById('modal-remision');
+            const tbody = document.getElementById('rem-tabla-partidas');
+            const area = document.getElementById('area-impresion-remision');
+            if (!modal || !tbody) return;
+
+            modal.classList.remove('hidden');
+            if (window.arbgBloquearScrollFondo) window.arbgBloquearScrollFondo();
+            if (area) area.scrollTop = 0;
+            document.getElementById('rem-folio').textContent = folio || '--';
+            tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-xs font-bold uppercase text-gray-400">Cargando Nota de Remisión...</td></tr>';
+
+            const params = new URLSearchParams({
+                idcliente: ID_CLIENTE_ACTUAL,
+                folio: folio || '',
+                idventa_db: idventaDb || '',
+                fecha_str: fechaStr || '',
+                total: totalNota || 0,
+                pago: pagoNota !== undefined ? pagoNota : 0,
+                descuento: descNota !== undefined ? descNota : 0,
+                saldo: saldoNota !== undefined ? saldoNota : 0
+            });
+
+            fetch('/api/remision?' + params.toString())
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.ok) {
+                        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-xs font-bold text-red-600 uppercase">${data.error || 'Error al cargar remisión'}</td></tr>`;
+                        return;
+                    }
+                    const fmtSinSigno = (v) => Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    document.getElementById('rem-folio').textContent = data.folio || folio;
+                    document.getElementById('rem-badge-estatus').textContent = data.estatus || 'NOTA';
+                    document.getElementById('rem-cli-nombre').textContent = data.cliente.nombre || '';
+                    document.getElementById('rem-cli-direccion').textContent = data.cliente.direccion || '';
+                    document.getElementById('rem-cli-ciudad').textContent = data.cliente.ciudad || '';
+                    document.getElementById('rem-cli-estado').textContent = data.cliente.estado || '';
+                    document.getElementById('rem-cli-codigo').textContent = data.cliente.codigo || '';
+                    document.getElementById('rem-cli-paqueteria').textContent = data.cliente.paqueteria || '';
+                    document.getElementById('rem-lugar').textContent = data.lugar || 'LEON,GTO';
+                    document.getElementById('rem-fecha').textContent = data.fecha || '';
+                    document.getElementById('rem-condiciones').textContent = data.condiciones || '----';
+                    document.getElementById('rem-pares-totales').textContent = data.pares_totales || 0;
+                    document.getElementById('rem-total-letra').textContent = data.total_letra || '';
+                    document.getElementById('rem-subtotal').textContent = fmtSinSigno(data.subtotal || 0);
+                    document.getElementById('rem-total').textContent = fmtSinSigno(data.total || 0);
+
+                    const filaAjuste = document.getElementById('rem-fila-ajuste');
+                    const valAjuste = document.getElementById('rem-ajuste-nota');
+                    const ajusteNum = Number(data.ajuste_nota || 0);
+                    if (filaAjuste && valAjuste) {
+                        if (Math.abs(ajusteNum) > 0.05) {
+                            filaAjuste.classList.remove('hidden');
+                            valAjuste.textContent = (ajusteNum > 0 ? '+' : '') + fmtSinSigno(ajusteNum);
+                        } else {
+                            filaAjuste.classList.add('hidden');
+                        }
+                    }
+
+                    const divAbonos = document.getElementById('rem-resumen-abonos');
+                    if (divAbonos) {
+                        let htmlAb = `<span class="text-[#0b192c]">Total Nota: ${fmtMonedaCli(data.total || 0)}</span>`;
+                        htmlAb += `<span class="text-emerald-700">Pagado: ${fmtMonedaCli(data.pago || 0)}</span>`;
+                        if (Number(data.descuento || 0) > 0) {
+                            htmlAb += `<span class="text-sky-700">Descuento: ${fmtMonedaCli(data.descuento)}</span>`;
+                        }
+                        htmlAb += `<span class="${Number(data.saldo || 0) > 0 ? 'text-amber-700 font-black' : 'text-emerald-700 font-black'}">Saldo Pendiente: ${fmtMonedaCli(data.saldo || 0)}</span>`;
+                        if (data.dias_emitida_texto) {
+                            const extraEm = data.dias_emitida_nota ? ` (${data.dias_emitida_nota})` : '';
+                            htmlAb += `<span class="text-[#0b192c]">Días Emitida: ${data.dias_emitida_texto}${extraEm}</span>`;
+                        }
+                        if (data.fechapago) {
+                            htmlAb += `<span class="text-gray-600">Fecha Pago: ${data.fechapago}</span>`;
+                        }
+                        if (data.observaciones) {
+                            htmlAb += `<span class="text-[#0b192c]">Obs: ${data.observaciones}</span>`;
+                        }
+                        divAbonos.innerHTML = htmlAb;
+                    }
+
+                    tbody.innerHTML = '';
+                    const partidasList = data.partidas || [];
+                    const totalFilasRemision = Math.max(partidasList.length, 10);
+                    for (let i = 0; i < totalFilasRemision; i++) {
+                        const p = partidasList[i];
+                        const tr = document.createElement('tr');
+                        if (p) {
+                            tr.className = 'hover:bg-gray-50 transition';
+                            const loteTarget = p.lote_id || p.lote;
+                            const loteHtml = (p.lote && p.lote !== '--')
+                                ? `<a href="/lote/${loteTarget}?cliente_id=${ID_CLIENTE_ACTUAL}" class="text-black underline hover:text-[#38bdf8] font-semibold break-all" title="Ver avance del lote">${p.lote}</a>`
+                                : '';
+                            tr.innerHTML = `
+                                <td class="py-1 sm:py-1.5 px-0.5 sm:px-1.5 text-center border border-black">${p.cantidad ?? ''}</td>
+                                <td colspan="2" class="py-1 sm:py-1.5 px-1 sm:px-2 text-center uppercase border border-black text-[8.5px] sm:text-xs break-words leading-tight">${p.concepto || ''}</td>
+                                <td class="py-1 sm:py-1.5 px-0.5 sm:px-1.5 text-center border border-black text-[8.5px] sm:text-xs break-all">${loteHtml}</td>
+                                <td class="py-1 sm:py-1.5 px-1 sm:px-2 border border-black text-[8.5px] sm:text-xs">
+                                    <div class="flex items-center justify-between gap-0.5"><span>$</span><span>${fmtSinSigno(p.precio_unitario)}</span></div>
+                                </td>
+                                <td class="py-1 sm:py-1.5 px-1 sm:px-2 border border-black text-[8.5px] sm:text-xs">
+                                    <div class="flex items-center justify-between gap-0.5"><span>$</span><span>${fmtSinSigno(p.importe)}</span></div>
+                                </td>
+                            `;
+                        } else {
+                            tr.innerHTML = `
+                                <td class="py-1.5 sm:py-2.5 px-0.5 border border-black">&nbsp;</td>
+                                <td colspan="2" class="py-1.5 sm:py-2.5 px-1 border border-black">&nbsp;</td>
+                                <td class="py-1.5 sm:py-2.5 px-0.5 border border-black">&nbsp;</td>
+                                <td class="py-1.5 sm:py-2.5 px-1 border border-black">&nbsp;</td>
+                                <td class="py-1.5 sm:py-2.5 px-1 border border-black">&nbsp;</td>
+                            `;
+                        }
+                        tbody.appendChild(tr);
+                    }
+                })
+                .catch(err => {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-xs font-bold text-red-600 uppercase">Error de conexión al cargar la remisión</td></tr>`;
+                });
+        }
+
+        function cerrarModalRemision() {
+            const modal = document.getElementById('modal-remision');
+            if (modal) modal.classList.add('hidden');
+            if (window.arbgLiberarScrollFondo) window.arbgLiberarScrollFondo();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('modal-remision');
+                if (modal && !modal.classList.contains('hidden')) {
+                    cerrarModalRemision();
+                }
+            }
+        });
+
+        function filtrarNotasEstadoCliente(estadoSel) {
+            const clave = String(estadoSel || 'TODOS').toUpperCase();
+            const clasesInactivas = {
+                TODOS: 'btn-filtro-nota-cli px-2.5 py-1 rounded-sm border bg-[#f1f5f9] text-[#0b192c] border-[#cbd5e1] hover:border-[#38bdf8] transition cursor-pointer',
+                PENDIENTE: 'btn-filtro-nota-cli px-2.5 py-1 rounded-sm border bg-red-50 text-red-800 border-red-300 hover:bg-red-100 transition cursor-pointer',
+                ABONO_PARCIAL: 'btn-filtro-nota-cli px-2.5 py-1 rounded-sm border bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100 transition cursor-pointer',
+                LIQUIDADA: 'btn-filtro-nota-cli px-2.5 py-1 rounded-sm border bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 transition cursor-pointer',
+            };
+            const claseActiva = 'btn-filtro-nota-cli px-2.5 py-1 rounded-sm border bg-[#0b192c] text-[#38bdf8] border-[#0b192c] shadow-sm transition cursor-pointer';
+
+            document.querySelectorAll('.btn-filtro-nota-cli').forEach(btn => {
+                const k = btn.getAttribute('data-nota-filtro') || 'TODOS';
+                btn.className = (k === clave) ? claseActiva : (clasesInactivas[k] || clasesInactivas.TODOS);
+            });
+
+            let visiblesDesktop = 0;
+            document.querySelectorAll('.fila-nota-cliente').forEach(el => {
+                const est = el.getAttribute('data-nota-estado') || '';
+                const mostrar = (clave === 'TODOS' || est === clave);
+                el.classList.toggle('hidden', !mostrar);
+                if (mostrar) visiblesDesktop++;
+            });
+
+            document.querySelectorAll('.tarjeta-nota-cliente').forEach(el => {
+                const est = el.getAttribute('data-nota-estado') || '';
+                const mostrar = (clave === 'TODOS' || est === clave);
+                el.classList.toggle('hidden', !mostrar);
+            });
+
+            const msgVacio = document.getElementById('msg-sin-notas-filtro');
+            if (msgVacio) {
+                msgVacio.classList.toggle('hidden', visiblesDesktop > 0);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            filtrarHistorialClienteAnio('{{ anio_inicial }}');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALZADO ARBG | Trabajadores</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-light.png?v=arbg2" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-dark.png?v=arbg2" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=arbg2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=arbg2">
+    <link rel="manifest" href="/manifest.json?v=arbg2">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#f1f5f9] text-[#0b192c] flex flex-col min-h-screen font-sans">
+
+    <!-- Header Estandarizado -->
+    <header class="bg-[#0b192c] text-[#f1f5f9] h-16 flex items-center px-6 shadow-2xl border-b-2 border-[#1e3a5f] relative z-20">
+        <button id="boton-menu" class="p-2 focus:outline-none hover:text-[#38bdf8] transition rounded-lg hover:bg-[#1e3a5f]">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+            </svg>
+        </button>
+
+        <div class="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+            <img src="/logo-arbg-light.png" alt="Calzado ARBG" class="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0">
+            <h1 class="text-base sm:text-xl font-black uppercase tracking-[0.18em] text-white whitespace-nowrap">CALZADO <span class="text-[#38bdf8]">ARBG</span></h1>
+        </div>
+
+        <nav id="menu-desplegable" class="hidden absolute top-16 left-4 bg-[#0b192c] text-white rounded-sm shadow-2xl w-56 py-2 border border-[#1e3a5f] transition-all">
+            <a href="/" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📊 Panel Principal</a>
+            <a href="/avances" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📋 Avances</a>
+            <a href="/trabajadores" class="block px-5 py-3 text-[#0b192c] font-black bg-[#38bdf8] uppercase tracking-wider text-sm shadow-inner">👥 Trabajadores</a>
+            <a href="/clientes" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💼 Clientes</a>
+            <a href="/comparacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💵 Comparación</a>
+            {% if request.state.user and request.state.user.es_admin_superior %}
+            <a href="/simulacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💻 Simulación</a>
+            {% endif %}
+            <a href="/productos" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">⭐ Más Vendidos</a>
+            <a href="/asistente" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">🤖 Asistente IA</a>
+        </nav>
+
+        {% include "_menu_soporte.html" %}
+    </header>
+
+    <main class="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        
+        <!-- ENCABEZADO Y SELECTOR DE AÑO -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 pb-4 border-b border-[#cbd5e1] gap-4">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-black text-[#0b192c] uppercase tracking-wider">Trabajadores y Radar de Departamentos</h2>
+                <p class="text-xs sm:text-sm text-[#1e3a5f] opacity-80 uppercase tracking-widest mt-1">Producción en tiempo real leída directamente del reporte de fábrica (Año {{ anio_actual }})</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-black uppercase tracking-wider text-[#1e3a5f]">Año:</span>
+                <select id="select-anio" onchange="cambiarAnio(this.value)" class="bg-white border-2 border-[#38bdf8] text-[#0b192c] text-xs font-black px-3 py-1.5 focus:outline-none">
+                    {% for y in anios_disponibles %}
+                        <option value="{{ y }}" {% if y == anio_actual %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <!-- PESTAÑAS SUPERIORES (TABS) -->
+        <div class="flex border-b-2 border-[#1e3a5f] mb-6 gap-2">
+            <button id="tab-btn-trabajadores" onclick="activarTab('trabajadores')" 
+                    class="py-3 px-5 sm:px-8 text-xs sm:text-sm font-black uppercase tracking-wider transition-all border-b-4 {% if tab_activa == 'trabajadores' %}border-[#38bdf8] bg-white text-[#0b192c] shadow-sm{% else %}border-transparent text-[#1e3a5f] opacity-70 hover:opacity-100 hover:bg-[#cbd5e1]/40{% endif %}">
+                👷 Por Trabajador
+            </button>
+            <button id="tab-btn-radar" onclick="activarTab('radar')" 
+                    class="py-3 px-5 sm:px-8 text-xs sm:text-sm font-black uppercase tracking-wider transition-all border-b-4 {% if tab_activa == 'radar' %}border-[#38bdf8] bg-white text-[#0b192c] shadow-sm{% else %}border-transparent text-[#1e3a5f] opacity-70 hover:opacity-100 hover:bg-[#cbd5e1]/40{% endif %}">
+                🏭 Total por Departamento
+            </button>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- CONTENIDO PESTAÑA 1: POR TRABAJADOR        -->
+        <!-- ========================================== -->
+        <div id="tab-contenido-trabajadores" class="{% if tab_activa != 'trabajadores' %}hidden{% endif %}">
+            
+            <!-- TARJETAS DE RESUMEN SUPERIOR -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                <div class="bg-white p-5 shadow-lg border-l-4 border-[#38bdf8]">
+                    <p class="text-[#1e3a5f] text-xs font-black uppercase tracking-widest mb-1">Trabajadores Activos</p>
+                    <p id="kpi-trab-activos" class="text-3xl font-black text-[#0b192c]">{{ total_trabajadores }}</p>
+                    <p class="text-[10px] text-gray-500 font-bold uppercase mt-1">Activos en la empresa</p>
+                </div>
+                <div class="bg-white p-5 shadow-lg border-l-4 border-[#0b192c]">
+                    <p class="text-[#1e3a5f] text-xs font-black uppercase tracking-widest mb-1">Total Pares Producidos</p>
+                    <p id="kpi-trab-pares" class="text-3xl font-black text-[#0b192c]">{{ "{:,}".format(total_pares_global) }}</p>
+                    <p id="kpi-trab-pares-sub" class="text-[10px] text-gray-500 font-bold uppercase mt-1">Acumulado anual {{ anio_actual }} (Terminados, Facturados y Adorno)</p>
+                </div>
+                <div class="bg-white p-5 shadow-lg border-l-4 border-emerald-600">
+                    <p class="text-[#1e3a5f] text-xs font-black uppercase tracking-widest mb-1">Departamentos Activos</p>
+                    <p class="text-3xl font-black text-emerald-700">{{ departamentos|length }}</p>
+                    <p class="text-[10px] text-gray-500 font-bold uppercase mt-1">Líneas en operación</p>
+                </div>
+            </div>
+
+            <!-- BUSCADOR Y FILTROS EN TIEMPO REAL -->
+            <div class="bg-white p-4 sm:p-6 shadow-xl border-t-4 border-[#cbd5e1] mb-6">
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <input type="text" id="buscador-nombre" placeholder="BUSCAR TRABAJADOR POR NOMBRE O DEPARTAMENTO..." 
+                               value="{{ filtro_q }}"
+                               class="w-full bg-gray-50 border border-[#cbd5e1] p-3 pl-10 text-xs sm:text-sm font-bold uppercase focus:outline-none focus:border-[#38bdf8] transition-all"
+                               onkeyup="filtrarTrabajadores()">
+                        <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="sm:w-72">
+                        <select id="filtro-depto" onchange="filtrarTrabajadores()"
+                                class="w-full bg-gray-50 border border-[#cbd5e1] p-3 text-xs sm:text-sm font-bold uppercase focus:outline-none focus:border-[#38bdf8] transition-all">
+                            <option value="">TODOS LOS DEPARTAMENTOS</option>
+                            {% for depto in departamentos %}
+                                <option value="{{ depto }}" {% if depto == filtro_depto %}selected{% endif %}>{{ depto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLA Y TARJETAS DE TRABAJADORES -->
+            <div class="bg-white shadow-xl border-t-4 border-[#38bdf8] p-4 sm:p-6 mb-8">
+                
+                <!-- VISTA DE TABLA PARA DESKTOP / TABLET -->
+                <div class="hidden sm:block overflow-x-auto">
+                    <table class="w-full text-left border-collapse" id="tabla-trabajadores">
+                        <thead>
+                            <tr class="border-b-2 border-[#0b192c] text-xs font-black uppercase tracking-widest text-[#0b192c]">
+                                <th class="py-3 px-3">Trabajador</th>
+                                <th class="py-3 px-3">Departamentos en los que opera</th>
+                                <th class="py-3 px-3 text-center">Jornadas</th>
+                                <th class="py-3 px-3 text-center">Promedio</th>
+                                <th class="py-3 px-3 text-right">Total Pares ({{ anio_actual }})</th>
+                                <th class="py-3 px-3 text-right">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#cbd5e1] text-xs sm:text-sm">
+                            {% for t in trabajadores %}
+                            <tr class="hover:bg-[#f1f5f9] transition fila-trabajador" 
+                                data-nombre="{{ t.nombre }}" 
+                                data-deptos="{{ t.deptos_str }}"
+                                data-pares="{{ t.total_pares }}">
+                                
+                                <!-- Nombre -->
+                                <td class="py-3.5 px-3">
+                                    <div class="font-black text-[#0b192c] text-sm uppercase">{{ t.nombre }}</div>
+                                    {% if t.fracciones %}
+                                        <div class="text-[10px] text-gray-500 uppercase font-semibold mt-0.5">
+                                            Fracciones: {{ t.fracciones|join(', ') }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Etiquetas de Departamentos asignados -->
+                                <td class="py-3.5 px-3">
+                                    <div class="flex flex-wrap gap-1.5 max-w-md">
+                                        {% for dep in t.departamentos %}
+                                            <span class="bg-[#f1f5f9] border border-[#38bdf8] text-[#0b192c] text-[10px] font-black px-2 py-0.5 uppercase tracking-wider rounded-sm">
+                                                {{ dep }}
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+
+                                <!-- Jornadas -->
+                                <td class="py-3.5 px-3 text-center font-bold text-xs text-[#1e3a5f]">
+                                    {{ t.dias_trabajados }} días
+                                </td>
+
+                                <!-- Promedio Diario -->
+                                <td class="py-3.5 px-3 text-center font-bold text-xs text-[#0b192c]">
+                                    {{ t.promedio_diario }} <span class="text-[10px] text-gray-400 font-normal">p/d</span>
+                                </td>
+
+                                <!-- Total Pares -->
+                                <td class="py-3.5 px-3 text-right font-black text-sm text-[#0b192c]">
+                                    <span class="bg-[#f1f5f9] border border-[#0b192c] px-2.5 py-1 rounded-sm">
+                                        {{ "{:,}".format(t.total_pares) }} pares
+                                    </span>
+                                </td>
+
+                                <!-- Botón Ver Detalles -->
+                                <td class="py-3.5 px-3 text-right">
+                                    <a href="/trabajador/{{ t.slug }}?anio={{ anio_actual }}" 
+                                       class="inline-block bg-[#0b192c] text-[#38bdf8] px-3.5 py-1.5 text-xs font-black uppercase tracking-wider hover:bg-[#38bdf8] hover:text-[#0b192c] transition shadow-sm rounded-sm">
+                                        Ver Detalles
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- VISTA DE TARJETAS PARA CELULAR (Mobile First - Sin scroll horizontal) -->
+                <div class="sm:hidden space-y-3" id="tarjetas-trabajadores">
+                    {% for t in trabajadores %}
+                    <div class="border border-[#cbd5e1] p-3.5 bg-[#f1f5f9] hover:border-[#38bdf8] transition-all rounded-sm shadow-sm tarjeta-trabajador-mobile"
+                         data-nombre="{{ t.nombre }}" 
+                         data-deptos="{{ t.deptos_str }}">
+                        
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div>
+                                <div class="font-black text-sm text-[#0b192c] uppercase leading-tight">
+                                    {{ t.nombre }}
+                                </div>
+                                {% if t.fracciones %}
+                                    <div class="text-[10px] text-gray-500 uppercase font-bold mt-0.5">
+                                        Fracciones: {{ t.fracciones|join(', ') }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <span class="bg-[#0b192c] text-[#38bdf8] text-xs font-black px-2 py-0.5 rounded-sm">
+                                {{ "{:,}".format(t.total_pares) }} p
+                            </span>
+                        </div>
+
+                        <!-- Departamentos del trabajador -->
+                        <div class="mb-2">
+                            <span class="text-[9px] font-black uppercase tracking-wider text-gray-400 block mb-1">Departamentos:</span>
+                            <div class="flex flex-wrap gap-1">
+                                {% for dep in t.departamentos %}
+                                    <span class="bg-white border border-[#38bdf8] text-[#0b192c] text-[9px] font-black px-1.5 py-0.5 uppercase rounded-sm">
+                                        {{ dep }}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Jornadas y Promedio -->
+                        <div class="flex items-center justify-between py-2 border-t border-b border-[#cbd5e1] text-xs my-2">
+                            <div>
+                                <span class="text-[9px] font-bold uppercase text-gray-500">Jornadas:</span>
+                                <span class="font-black text-[#0b192c] ml-1">{{ t.dias_trabajados }} días</span>
+                            </div>
+                            <div>
+                                <span class="text-[9px] font-bold uppercase text-gray-500">Promedio:</span>
+                                <span class="font-black text-[#0b192c] ml-1">{{ t.promedio_diario }} p/día</span>
+                            </div>
+                        </div>
+
+                        <div class="text-right pt-1">
+                            <a href="/trabajador/{{ t.slug }}?anio={{ anio_actual }}" 
+                               class="inline-block w-full text-center bg-[#0b192c] text-[#38bdf8] px-3 py-2 text-xs font-black uppercase tracking-wider hover:bg-[#38bdf8] hover:text-[#0b192c] transition rounded-sm shadow-sm">
+                                Ver Detalles ➔
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- CONTENIDO PESTAÑA 2: RADAR DE DEPARTAMENTOS Y CUELLOS    -->
+        <!-- ======================================================== -->
+        <div id="tab-contenido-radar" class="{% if tab_activa != 'radar' %}hidden{% endif %}">
+            
+            <!-- BARRA DE FILTROS: MES Y SEMANA -->
+            <div class="bg-white p-5 shadow-xl border-t-4 border-[#0b192c] mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-sm font-black text-[#0b192c] uppercase tracking-widest flex items-center">
+                            <svg class="w-4 h-4 mr-2 text-[#38bdf8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Filtros de Radar Semanal
+                        </h3>
+                        <p class="text-xs text-[#1e3a5f] opacity-80 uppercase tracking-wider mt-0.5">
+                            Mostrando actualmente: <strong class="text-[#0b192c]">{{ radar.mes_activo }} · {{ radar.semana_activa }}</strong> (Meta: <strong class="text-emerald-700">{{ radar.meta_semanal }} pares</strong>)
+                        </p>
+                    </div>
+
+                    <form method="GET" action="/trabajadores" class="flex flex-wrap items-center gap-3">
+                        <input type="hidden" name="tab" value="radar">
+                        <input type="hidden" name="anio" value="{{ anio_actual }}">
+
+                        <div>
+                            <select name="mes" onchange="this.form.semana.disabled=true; this.form.submit()" class="bg-gray-50 border border-[#cbd5e1] p-2 text-xs font-black uppercase focus:outline-none focus:border-[#38bdf8]">
+                                {% for num, m_nombre in radar.meses_disponibles %}
+                                    <option value="{{ m_nombre }}" {% if m_nombre == radar.mes_activo %}selected{% endif %}>{{ m_nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <select name="semana" onchange="this.form.submit()" class="bg-gray-50 border border-[#cbd5e1] p-2 text-xs font-black uppercase focus:outline-none focus:border-[#38bdf8]">
+                                {% for sem in radar.semanas_mes %}
+                                    <option value="{{ sem }}" {% if sem == radar.semana_activa %}selected{% endif %}>{{ sem }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 1: SEMÁFORO DE META SEMANAL (1,000 PARES) -->
+            <div class="bg-white shadow-xl border-t-4 border-[#38bdf8] p-4 sm:p-6 mb-8">
+                <div class="flex items-center justify-between mb-4 pb-2 border-b border-[#cbd5e1]">
+                    <div>
+                        <h3 class="text-base font-black text-[#0b192c] uppercase tracking-wider">
+                            🚦 Semáforo de Cumplimiento de Meta Semanal
+                        </h3>
+                        <p class="text-xs text-[#1e3a5f] opacity-80 uppercase tracking-widest mt-0.5">
+                            Meta semanal del periodo: <strong class="text-[#0b192c]">{{ "{:,}".format(radar.meta_semanal) }} pares</strong> (Verde ≥100% · Amarillo 30%-99% · Rojo &lt;30% Cuello de Botella)
+                        </p>
+                    </div>
+                    <span class="hidden sm:inline-block bg-[#0b192c] text-[#38bdf8] px-3 py-1 text-xs font-black uppercase rounded-sm">
+                        Total Semana: {{ "{:,}".format(radar.total_pares_semana) }} pares
+                    </span>
+                </div>
+
+                <!-- GRID RESPONSIVO DE TARJETAS DE SEMÁFORO -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+                    {% for item in radar.semaforo %}
+                    <div class="p-4 border-2 rounded-sm shadow-sm transition-all {{ item.bg_color }}">
+                        <div class="flex items-start justify-between mb-2">
+                            <span class="text-xs font-black uppercase tracking-wider">{{ item.departamento }}</span>
+                            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-sm {{ item.badge_color }}">
+                                {{ item.pct }}%
+                            </span>
+                        </div>
+                        <div class="flex items-baseline justify-between mt-1">
+                            <span class="text-2xl font-black">{{ "{:,}".format(item.pares) }}</span>
+                            <span class="text-xs opacity-70 font-bold uppercase">/ {{ item.meta }} pares</span>
+                        </div>
+                        <div class="w-full bg-white/70 h-2 rounded-full overflow-hidden mt-3 border border-current/20">
+                            <div class="h-full {% if item.color == 'green' %}bg-emerald-600{% elif item.color == 'yellow' %}bg-amber-500{% else %}bg-red-600{% endif %}"
+                                 style="width: {{ [item.pct, 100]|min }}%;"></div>
+                        </div>
+                        <div class="text-[10px] font-black uppercase tracking-widest text-right mt-1.5 opacity-90">
+                            {{ item.estado }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- SECCIÓN 2: EMBUDO DE FLUJO SECUENCIAL Y DETECCIÓN DE CUELLOS DE BOTELLA -->
+            <div class="bg-white shadow-xl border-t-4 border-[#0b192c] p-4 sm:p-6 mb-8">
+                <div class="mb-4 pb-2 border-b border-[#cbd5e1]">
+                    <h3 class="text-base font-black text-[#0b192c] uppercase tracking-wider">
+                        ⚡ Embudo de Flujo Secuencial (Detección de Rezagos)
+                    </h3>
+                    <p class="text-xs text-[#1e3a5f] opacity-80 uppercase tracking-widest mt-0.5">
+                        Flujo operativo: CORTE ➔ REBAJADO ➔ RAYADO ➔ COORDINADO B ➔ PESPUNTE ➔ JARETA ➔ MONTADO ➔ PREACABADO ➔ PEGADO ➔ COSTURA ➔ ADORNO
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    {% for paso in radar.embudo %}
+                    <div class="border border-[#cbd5e1] p-3.5 bg-[#f1f5f9] rounded-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-[#0b192c] text-[#38bdf8] text-xs font-black flex items-center justify-center">
+                                    {{ loop.index }}
+                                </span>
+                                <span class="font-black text-sm uppercase text-[#0b192c]">{{ paso.departamento }}</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="font-black text-sm text-[#0b192c]">{{ "{:,}".format(paso.pares) }} <span class="text-xs text-gray-500 font-normal">pares</span></span>
+                                {% if paso.alerta %}
+                                    <span class="bg-red-100 border border-red-400 text-red-800 text-[10px] font-black px-2 py-0.5 uppercase rounded-sm">
+                                        ⚠️ {{ paso.alerta }}
+                                    </span>
+                                {% else %}
+                                    <span class="bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] font-black px-2 py-0.5 uppercase rounded-sm">
+                                        ✓ Flujo Normal
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Barra de flujo proporcional -->
+                        <div class="w-full bg-white border border-[#cbd5e1] h-3 rounded-sm overflow-hidden">
+                            <div class="h-full {% if paso.alerta %}bg-red-500{% else %}bg-[#38bdf8]{% endif %} transition-all duration-500" 
+                                 style="width: {{ paso.pct_barra }}%;"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- SECCIÓN 3: DESGLOSE FRACCIONES A / B / C -->
+            <div class="bg-white shadow-xl border-t-4 border-[#38bdf8] p-4 sm:p-6 mb-8">
+                <div class="mb-4 pb-2 border-b border-[#cbd5e1]">
+                    <h3 class="text-base font-black text-[#0b192c] uppercase tracking-wider">
+                        📊 Desglose de Fracciones A / B / C
+                    </h3>
+                    <p class="text-xs text-[#1e3a5f] opacity-80 uppercase tracking-widest mt-0.5">
+                        Distribución de carga por fracción en PESPUNTE, MONTADO, PREACABADO, PEGADO y ADORNO
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {% for depto, f_info in radar.fracciones.items() %}
+                    <div class="border border-[#cbd5e1] bg-[#f1f5f9] p-4 rounded-sm shadow-sm">
+                        <div class="flex items-center justify-between pb-2 mb-3 border-b border-[#cbd5e1]">
+                            <span class="font-black text-sm uppercase text-[#0b192c]">{{ depto }}</span>
+                            <span class="bg-[#0b192c] text-[#38bdf8] text-xs font-black px-2.5 py-0.5 rounded-sm">
+                                {{ "{:,}".format(f_info.total) }} pares
+                            </span>
+                        </div>
+
+                        <!-- Fracciones A, B, C -->
+                        <div class="space-y-2 text-xs">
+                            <!-- Fracción A -->
+                            <div>
+                                <div class="flex justify-between font-bold mb-0.5">
+                                    <span class="text-[#1e3a5f]">Fracción A:</span>
+                                    <span class="text-[#0b192c] font-black">{{ "{:,}".format(f_info.A.pares) }} p ({{ f_info.A.pct }}%)</span>
+                                </div>
+                                <div class="w-full bg-white h-2 rounded-sm border border-[#cbd5e1] overflow-hidden">
+                                    <div class="bg-[#0b192c] h-full" style="width: {{ f_info.A.pct }}%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Fracción B -->
+                            <div>
+                                <div class="flex justify-between font-bold mb-0.5">
+                                    <span class="text-[#1e3a5f]">Fracción B:</span>
+                                    <span class="text-[#0b192c] font-black">{{ "{:,}".format(f_info.B.pares) }} p ({{ f_info.B.pct }}%)</span>
+                                </div>
+                                <div class="w-full bg-white h-2 rounded-sm border border-[#cbd5e1] overflow-hidden">
+                                    <div class="bg-[#38bdf8] h-full" style="width: {{ f_info.B.pct }}%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Fracción C -->
+                            <div>
+                                <div class="flex justify-between font-bold mb-0.5">
+                                    <span class="text-[#1e3a5f]">Fracción C:</span>
+                                    <span class="text-[#0b192c] font-black">{{ "{:,}".format(f_info.C.pares) }} p ({{ f_info.C.pct }}%)</span>
+                                </div>
+                                <div class="w-full bg-white h-2 rounded-sm border border-[#cbd5e1] overflow-hidden">
+                                    <div class="bg-amber-600 h-full" style="width: {{ f_info.C.pct }}%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER ESTANDARIZADO -->
+    <footer class="bg-[#0b192c] text-gray-400 text-center py-4 text-xs border-t border-[#1e3a5f] mt-auto">
+        <p class="font-bold text-gray-300 uppercase tracking-widest text-[10px]">
+            CALZADO ARBG &copy; 2026 &bull; CALZADO INDUSTRIAL Y FINO
+        </p>
+    </footer>
+
+    <!-- SCRIPTS INTERACTIVOS (TABS Y FILTROS) -->
+    <script>
+        // Manejador del menú de navegación
+        const botonMenu = document.getElementById('boton-menu');
+        const menuDesplegable = document.getElementById('menu-desplegable');
+        botonMenu.addEventListener('click', () => {
+            menuDesplegable.classList.toggle('hidden');
+        });
+        document.addEventListener('click', (e) => {
+            if (!botonMenu.contains(e.target) && !menuDesplegable.contains(e.target)) {
+                menuDesplegable.classList.add('hidden');
+            }
+        });
+
+        // Cambio de pestañas
+        function activarTab(tab) {
+            const btnTrab = document.getElementById('tab-btn-trabajadores');
+            const btnRadar = document.getElementById('tab-btn-radar');
+            const contTrab = document.getElementById('tab-contenido-trabajadores');
+            const contRadar = document.getElementById('tab-contenido-radar');
+
+            if (tab === 'trabajadores') {
+                btnTrab.classList.add('border-[#38bdf8]', 'bg-white', 'text-[#0b192c]', 'shadow-sm');
+                btnTrab.classList.remove('border-transparent', 'text-[#1e3a5f]', 'opacity-70');
+                btnRadar.classList.remove('border-[#38bdf8]', 'bg-white', 'text-[#0b192c]', 'shadow-sm');
+                btnRadar.classList.add('border-transparent', 'text-[#1e3a5f]', 'opacity-70');
+
+                contTrab.classList.remove('hidden');
+                contRadar.classList.add('hidden');
+            } else {
+                btnRadar.classList.add('border-[#38bdf8]', 'bg-white', 'text-[#0b192c]', 'shadow-sm');
+                btnRadar.classList.remove('border-transparent', 'text-[#1e3a5f]', 'opacity-70');
+                btnTrab.classList.remove('border-[#38bdf8]', 'bg-white', 'text-[#0b192c]', 'shadow-sm');
+                btnTrab.classList.add('border-transparent', 'text-[#1e3a5f]', 'opacity-70');
+
+                contRadar.classList.remove('hidden');
+                contTrab.classList.add('hidden');
+            }
+        }
+
+        // Cambio de año
+        function cambiarAnio(anio) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('anio', anio);
+            window.location.href = url.toString();
+        }
+
+        const TOTAL_PARES_ANIO_BASE = {{ total_pares_global }};
+        const TOTAL_TRAB_BASE = {{ total_trabajadores }};
+
+        // Filtro en tiempo real para trabajadores
+        function filtrarTrabajadores() {
+            const q = document.getElementById('buscador-nombre').value.toUpperCase().trim();
+            const depto = document.getElementById('filtro-depto').value.toUpperCase().trim();
+
+            let visibles = 0;
+            let sumaParesFiltro = 0;
+
+            const filas = document.querySelectorAll('.fila-trabajador');
+            filas.forEach(f => {
+                const nombre = f.getAttribute('data-nombre').toUpperCase();
+                const deptos = f.getAttribute('data-deptos').toUpperCase();
+                const pares = Number(f.getAttribute('data-pares') || 0);
+                const coincideNombre = !q || nombre.includes(q) || deptos.includes(q);
+                const coincideDepto = !depto || deptos.includes(depto);
+                if (coincideNombre && coincideDepto) {
+                    f.style.display = '';
+                    visibles++;
+                    sumaParesFiltro += pares;
+                } else {
+                    f.style.display = 'none';
+                }
+            });
+
+            const tarjetas = document.querySelectorAll('.tarjeta-trabajador-mobile');
+            tarjetas.forEach(t => {
+                const nombre = t.getAttribute('data-nombre').toUpperCase();
+                const deptos = t.getAttribute('data-deptos').toUpperCase();
+                const coincideNombre = !q || nombre.includes(q) || deptos.includes(q);
+                const coincideDepto = !depto || deptos.includes(depto);
+                t.style.display = (coincideNombre && coincideDepto) ? '' : 'none';
+            });
+
+            const elActivos = document.getElementById('kpi-trab-activos');
+            const elPares = document.getElementById('kpi-trab-pares');
+            const elSub = document.getElementById('kpi-trab-pares-sub');
+            if (elActivos) {
+                elActivos.textContent = (!q && !depto) ? TOTAL_TRAB_BASE : visibles;
+            }
+            if (elPares) {
+                const mostrarPares = (!q && !depto) ? TOTAL_PARES_ANIO_BASE : sumaParesFiltro;
+                elPares.textContent = Number(mostrarPares).toLocaleString('en-US');
+            }
+            if (elSub) {
+                elSub.textContent = (!q && !depto)
+                    ? 'Acumulado anual {{ anio_actual }} (Terminados, Facturados y Adorno)'
+                    : 'Acumulado {{ anio_actual }} en filtro seleccionado';
+            }
+        }
+    </script>
+</body>
+</html>

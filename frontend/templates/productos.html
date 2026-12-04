@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALZADO ARBG | Más Vendidos</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-light.png?v=arbg2" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-dark.png?v=arbg2" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=arbg2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=arbg2">
+    <link rel="manifest" href="/manifest.json?v=arbg2">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 4px;
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #38bdf8;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="bg-[#f1f5f9] text-[#0b192c] flex flex-col min-h-screen font-sans">
+
+    <!-- Header Estandarizado -->
+    <header class="bg-[#0b192c] text-[#f1f5f9] h-16 flex items-center px-6 shadow-2xl border-b-2 border-[#1e3a5f] relative z-20">
+        <button id="boton-menu" class="p-2 focus:outline-none hover:text-[#38bdf8] transition rounded-lg hover:bg-[#1e3a5f]">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+            </svg>
+        </button>
+
+        <div class="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+            <img src="/logo-arbg-light.png" alt="Calzado ARBG" class="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0">
+            <h1 class="text-base sm:text-xl font-black uppercase tracking-[0.18em] text-white whitespace-nowrap">CALZADO <span class="text-[#38bdf8]">ARBG</span></h1>
+        </div>
+
+        <nav id="menu-desplegable" class="hidden absolute top-16 left-4 bg-[#0b192c] text-white rounded-sm shadow-2xl w-56 py-2 border border-[#1e3a5f] transition-all">
+            <a href="/" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📊 Panel Principal</a>
+            <a href="/avances" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📋 Avances</a>
+            <a href="/trabajadores" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">👥 Trabajadores</a>
+            <a href="/clientes" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💼 Clientes</a>
+            <a href="/comparacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💵 Comparación</a>
+            {% if request.state.user and request.state.user.es_admin_superior %}
+            <a href="/simulacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💻 Simulación</a>
+            {% endif %}
+            <a href="/productos" class="block px-5 py-3 text-[#0b192c] font-black bg-[#38bdf8] uppercase tracking-wider text-sm shadow-inner">⭐ Más Vendidos</a>
+            <a href="/asistente" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">🤖 Asistente IA</a>
+        </nav>
+
+        {% include "_menu_soporte.html" %}
+    </header>
+
+    <main class="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+        <!-- ENCABEZADO Y TÍTULO -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-5 pb-4 border-b border-[#cbd5e1] gap-3">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-black text-[#0b192c] uppercase tracking-wider">Top 10 Más Vendidos</h2>
+                <p class="text-xs sm:text-sm text-[#1e3a5f] opacity-80 uppercase tracking-widest mt-1">
+                    Dividido por Piel, Bordados y Estilos con porcentaje de ventas y desglose por punto
+                </p>
+            </div>
+            <div class="text-left sm:text-right">
+                <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest block">
+                    Volumen Total Analizado ({% if filtros.anio == 'todos' %}General{% else %}Año {{ filtros.anio }}{% endif %})
+                </span>
+                <span class="text-lg sm:text-xl font-black text-[#0b192c]">{{ "{:,}".format(totales.total_pares_acumulados) }} pares</span>
+                <span class="text-[10px] font-bold text-gray-500 uppercase block">{{ totales.total_pedidos }} pedidos contabilizados</span>
+            </div>
+        </div>
+
+        <!-- FILTRO POR AÑO Y GENERAL (SE ACTUALIZA AUTOMÁTICAMENTE CON AÑOS POSTERIORES) -->
+        <div class="bg-white p-3.5 sm:p-4 shadow-md border-t-4 border-[#0b192c] mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-black uppercase tracking-widest text-[#1e3a5f]">📅 Filtrar Estadísticas por Año:</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                {% for a in anios_disponibles %}
+                <a href="/productos?anio={{ a }}{% if filtros.q %}&q={{ filtros.q }}{% endif %}"
+                   class="px-4 py-2 text-xs font-black uppercase tracking-wider rounded-sm transition shadow-sm {% if filtros.anio == (a|string) %}bg-[#0b192c] text-[#38bdf8]{% else %}bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8]{% endif %}">
+                    📆 Año {{ a }}
+                </a>
+                {% endfor %}
+                <a href="/productos?anio=todos{% if filtros.q %}&q={{ filtros.q }}{% endif %}"
+                   class="px-4 py-2 text-xs font-black uppercase tracking-wider rounded-sm transition shadow-sm {% if filtros.anio == 'todos' %}bg-[#0b192c] text-[#38bdf8]{% else %}bg-[#f1f5f9] text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8]{% endif %}">
+                    🌐 General (Todos)
+                </a>
+            </div>
+        </div>
+
+        <!-- TARJETAS DE RESUMEN DE LÍDERES (#1 EN CADA CATEGORÍA) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            <div class="bg-white p-4 shadow-md border-l-4 border-[#38bdf8]">
+                <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-0.5">👑 Piel #1 Más Vendida</span>
+                {% if totales.lider_piel %}
+                    <span class="text-base sm:text-lg font-black text-[#0b192c] uppercase block truncate">{{ totales.lider_piel.nombre }}</span>
+                    <span class="text-xs font-bold text-[#38bdf8]">{{ "{:,}".format(totales.lider_piel.total_pares) }} prs ({{ totales.lider_piel.porcentaje }}%)</span>
+                {% else %}
+                    <span class="text-sm font-bold text-gray-400">Sin datos</span>
+                {% endif %}
+            </div>
+
+            <div class="bg-white p-4 shadow-md border-l-4 border-[#0b192c]">
+                <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-0.5">👑 Bordado #1 Más Vendido</span>
+                {% if totales.lider_grabado %}
+                    <span class="text-base sm:text-lg font-black text-[#0b192c] uppercase block truncate">{{ totales.lider_grabado.nombre }}</span>
+                    <span class="text-xs font-bold text-[#1e3a5f]">{{ "{:,}".format(totales.lider_grabado.total_pares) }} prs ({{ totales.lider_grabado.porcentaje }}%)</span>
+                {% else %}
+                    <span class="text-sm font-bold text-gray-400">Sin datos</span>
+                {% endif %}
+            </div>
+
+            <div class="bg-white p-4 shadow-md border-l-4 border-emerald-600">
+                <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-0.5">👑 Estilo #1 Más Vendido</span>
+                {% if totales.lider_estilo %}
+                    <span class="text-base sm:text-lg font-black text-emerald-800 uppercase block truncate">{{ totales.lider_estilo.nombre }}</span>
+                    <span class="text-xs font-bold text-emerald-700">{{ "{:,}".format(totales.lider_estilo.total_pares) }} prs ({{ totales.lider_estilo.porcentaje }}%)</span>
+                {% else %}
+                    <span class="text-sm font-bold text-gray-400">Sin datos</span>
+                {% endif %}
+            </div>
+
+            <div class="bg-white p-4 shadow-md border-l-4 border-[#1e3a5f]">
+                <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-0.5">👑 Conjunto #1 Más Vendido</span>
+                {% if totales.lider_conjunto %}
+                    <span class="text-xs sm:text-sm font-black text-[#0b192c] uppercase block truncate" title="{{ totales.lider_conjunto.nombre }}">{{ totales.lider_conjunto.nombre }}</span>
+                    <span class="text-xs font-bold text-[#38bdf8]">{{ "{:,}".format(totales.lider_conjunto.total_pares) }} prs ({{ totales.lider_conjunto.porcentaje }}%)</span>
+                {% else %}
+                    <span class="text-sm font-bold text-gray-400">Sin datos</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- SELECTOR DE PESTAÑAS (DIVISIÓN EN PIEL, BORDADOS, ESTILOS Y CONJUNTOS) -->
+        <div class="flex flex-wrap gap-2 mb-6 border-b-2 border-[#cbd5e1] pb-3">
+            <button type="button" onclick="cambiarSeccion('todos')" id="btn-tab-todos"
+                    class="px-4 py-2.5 text-xs font-black uppercase tracking-wider rounded-sm transition shadow-sm bg-[#0b192c] text-[#38bdf8]">
+                📊 Ver Todos
+            </button>
+            <button type="button" onclick="cambiarSeccion('piel')" id="btn-tab-piel"
+                    class="px-4 py-2.5 text-xs font-black uppercase tracking-wider rounded-sm transition shadow-sm bg-white text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8]">
+                🐄 1. Top 10 Piel
+            </button>
+            <button type="button" onclick="cambiarSeccion('grabados')" id="btn-tab-grabados"
+                    class="px-4 py-2.5 text-xs font-black uppercase tracking-wider rounded-sm transition shadow-sm bg-white text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8]">
+                🧵 2. Top 10 Bordados
+            </button>
+            <button type="button" onclick="cambiarSeccion('estilos')" id="btn-tab-estilos"
+                    class="px-4 py-2.5 text-xs font-black uppercase tracking-wider rounded-sm transition shadow-sm bg-white text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8]">
+                👢 3. Top 10 Estilos
+            </button>
+            <button type="button" onclick="cambiarSeccion('conjuntos')" id="btn-tab-conjuntos"
+                    class="px-4 py-2.5 text-xs font-black uppercase tracking-wider rounded-sm transition shadow-sm bg-white text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8]">
+                📦 4. Top 10 Conjuntos
+            </button>
+        </div>
+
+        {% macro render_categoria(id_sec, titulo, subtitulo, icono, items, color_borde) %}
+        <section id="seccion-{{ id_sec }}" class="seccion-ranking bg-white shadow-xl border-t-4 {{ color_borde }} p-4 sm:p-6 mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-5 pb-3 border-b border-[#cbd5e1] gap-2">
+                <div>
+                    <h3 class="text-base sm:text-xl font-black text-[#0b192c] uppercase tracking-[0.15em] flex items-center gap-2">
+                        <span>{{ icono }}</span> {{ titulo }}
+                    </h3>
+                    <p class="text-xs text-gray-500 uppercase tracking-wider mt-0.5">
+                        {{ subtitulo }}
+                    </p>
+                </div>
+                <span class="text-xs font-black text-[#0b192c] bg-[#f1f5f9] px-3 py-1 border border-[#38bdf8] rounded-sm self-start sm:self-auto uppercase">
+                    Top {{ items|length }} Más Vendidos
+                </span>
+            </div>
+
+            {% if items %}
+            <div class="space-y-5">
+                {% for item in items %}
+                <div class="border {% if item.rank == 1 %}border-[#38bdf8] bg-[#f1f5f9]/70 ring-1 ring-[#38bdf8]/40{% else %}border-[#cbd5e1] bg-white{% endif %} p-4 sm:p-5 rounded-sm shadow-sm transition hover:border-[#38bdf8]">
+                    <!-- Encabezado del Item: Posición + Nombre + Pares + Porcentaje -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#cbd5e1]">
+                        <div class="flex items-center gap-3">
+                            {% if item.rank == 1 %}
+                                <span class="inline-flex items-center justify-center w-8 h-8 bg-[#38bdf8] text-[#0b192c] font-black rounded-full text-xs shadow-sm shrink-0">👑 1</span>
+                            {% elif item.rank == 2 %}
+                                <span class="inline-flex items-center justify-center w-7 h-7 bg-slate-300 text-[#0b192c] font-black rounded-full text-xs shrink-0">2</span>
+                            {% elif item.rank == 3 %}
+                                <span class="inline-flex items-center justify-center w-7 h-7 bg-amber-700 text-white font-black rounded-full text-xs shrink-0">3</span>
+                            {% else %}
+                                <span class="inline-flex items-center justify-center w-7 h-7 bg-[#0b192c] text-[#38bdf8] font-black rounded-full text-xs shrink-0">#{{ item.rank }}</span>
+                            {% endif %}
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h4 class="font-black text-base sm:text-lg text-[#0b192c] uppercase tracking-wide">{{ item.nombre }}</h4>
+                                    <span class="bg-[#0b192c] text-[#38bdf8] text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-sm uppercase">
+                                        {{ item.porcentaje }}% del total
+                                    </span>
+                                </div>
+                                {% if item.subtitulo %}
+                                <p class="text-[11px] text-gray-500 font-bold uppercase mt-0.5">{{ item.subtitulo }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#cbd5e1]">
+                            <div class="text-left sm:text-right">
+                                <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest block">Pares Vendidos</span>
+                                <span class="text-xl sm:text-2xl font-black text-[#0b192c]">{{ "{:,}".format(item.total_pares) }}</span>
+                                <span class="text-[10px] font-bold text-gray-500 uppercase">prs ({{ item.total_pedidos }} ped.)</span>
+                            </div>
+                            {% if item.puntos_estrella %}
+                            <div class="bg-[#f1f5f9] border border-[#38bdf8] px-2.5 py-1 rounded-sm text-[10px] font-black text-[#0b192c] uppercase tracking-wider hidden md:inline-flex items-center gap-1">
+                                <span class="text-amber-600">★</span>
+                                <span>Pto Líder: <strong class="text-[#38bdf8]">{{ item.puntos_estrella }}</strong></span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Barra de porcentaje relativo -->
+                    <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden my-3">
+                        <div class="h-full {% if item.rank == 1 %}bg-[#38bdf8]{% else %}bg-[#0b192c]{% endif %}" style="width: {{ item.porcentaje_relativo }}%;"></div>
+                    </div>
+
+                    <!-- Desglose de Pares por Punto (Numeración) con su porcentaje -->
+                    {% if item.puntos_detalle %}
+                    <div class="mt-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-black text-[#1e3a5f] uppercase tracking-widest">
+                                Desglose por Punto (Numeración y Porcentaje):
+                            </span>
+                            {% if item.puntos_estrella %}
+                            <span class="text-[10px] font-black text-[#0b192c] uppercase md:hidden">
+                                ★ Pto Líder: <strong class="text-[#38bdf8]">{{ item.puntos_estrella }}</strong>
+                            </span>
+                            {% endif %}
+                        </div>
+                        <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
+                            {% for pto in item.puntos_detalle %}
+                            <div class="border {% if pto.es_max %}border-[#38bdf8] bg-amber-50 shadow-sm ring-1 ring-[#38bdf8]/40{% else %}border-[#cbd5e1] bg-[#f1f5f9]{% endif %} p-2 text-center rounded-sm">
+                                <span class="text-[9px] font-black uppercase tracking-wider block {% if pto.es_max %}text-amber-800{% else %}text-gray-400{% endif %}">
+                                    PTO {{ pto.punto }}
+                                </span>
+                                <span class="text-sm sm:text-base font-black text-[#0b192c] block my-0.5">
+                                    {{ pto.pares }}
+                                </span>
+                                <span class="text-[9px] font-bold text-[#1e3a5f] block">
+                                    {{ pto.porcentaje }}%
+                                </span>
+                                <div class="w-full bg-gray-200 h-1 mt-1 rounded-full overflow-hidden">
+                                    <div class="h-full {% if pto.es_max %}bg-[#38bdf8]{% else %}bg-[#0b192c]{% endif %}" style="width: {{ pto.porcentaje * 2 }}%"></div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-xs text-gray-400 uppercase font-bold text-center py-6">Sin registros disponibles en esta categoría</p>
+            {% endif %}
+        </section>
+        {% endmacro %}
+
+        <!-- 1. TOP 10 PIEL -->
+        {{ render_categoria('piel', 'Top 10 Pieles Más Vendidas', 'Ranking de demanda por tipo de piel con porcentaje y puntos', '🐄', top_pieles, 'border-[#38bdf8]') }}
+
+        <!-- 2. TOP 10 BORDADOS -->
+        {{ render_categoria('grabados', 'Top 10 Bordados Más Vendidos', 'Ranking de demanda por código de bordado con porcentaje y puntos', '🧵', top_grabados, 'border-[#0b192c]') }}
+
+        <!-- 3. TOP 10 ESTILOS -->
+        {{ render_categoria('estilos', 'Top 10 Estilos Más Vendidos', 'Ranking de demanda por estilo / modelo base con porcentaje y puntos', '👢', top_estilos, 'border-[#1e3a5f]') }}
+
+        <!-- 4. TOP 10 CONJUNTOS ARMADOS -->
+        {{ render_categoria('conjuntos', 'Top 10 Conjuntos Armados Más Vendidos', 'Ranking de combinaciones completas (estilo + piel + bordado + suela) con porcentaje y puntos', '📦', top_conjuntos, 'border-emerald-700') }}
+
+    </main>
+
+    <!-- FOOTER ESTANDARIZADO -->
+    <footer class="bg-[#0b192c] text-gray-400 text-center py-4 text-xs border-t border-[#1e3a5f] mt-auto">
+        <p class="font-bold text-gray-300 uppercase tracking-widest text-[10px]">
+            CALZADO ARBG &copy; 2026 &bull; CALZADO INDUSTRIAL Y FINO
+        </p>
+    </footer>
+
+    <!-- Scripts Interactivos -->
+    <script>
+        const botonMenu = document.getElementById('boton-menu');
+        const menuDesplegable = document.getElementById('menu-desplegable');
+        
+        botonMenu.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menuDesplegable.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!botonMenu.contains(event.target) && !menuDesplegable.contains(event.target)) {
+                menuDesplegable.classList.add('hidden');
+            }
+        });
+
+        function cambiarSeccion(sec) {
+            const ids = ['piel', 'grabados', 'estilos', 'conjuntos'];
+            const btns = ['todos', 'piel', 'grabados', 'estilos', 'conjuntos'];
+
+            ids.forEach(id => {
+                const el = document.getElementById('seccion-' + id);
+                if (el) {
+                    if (sec === 'todos' || sec === id) {
+                        el.classList.remove('hidden');
+                    } else {
+                        el.classList.add('hidden');
+                    }
+                }
+            });
+
+            btns.forEach(b => {
+                const btn = document.getElementById('btn-tab-' + b);
+                if (btn) {
+                    if (b === sec) {
+                        btn.className = 'px-4 py-2.5 text-xs font-black uppercase tracking-wider rounded-sm transition shadow-sm bg-[#0b192c] text-[#38bdf8]';
+                    } else {
+                        btn.className = 'px-4 py-2.5 text-xs font-black uppercase tracking-wider rounded-sm transition shadow-sm bg-white text-[#0b192c] border border-[#cbd5e1] hover:border-[#38bdf8]';
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

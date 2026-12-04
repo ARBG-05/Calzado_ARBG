@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALZADO ARBG | Asistente IA</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-light.png?v=arbg2" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-dark.png?v=arbg2" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=arbg2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=arbg2">
+    <link rel="manifest" href="/manifest.json?v=arbg2">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 4px;
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #38bdf8;
+            border-radius: 2px;
+        }
+        @keyframes pulse-fast {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .animate-pulse-fast {
+            animation: pulse-fast 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="bg-[#f1f5f9] text-[#0b192c] flex flex-col min-h-screen font-sans">
+
+    <!-- Header Estandarizado -->
+    <header class="bg-[#0b192c] text-[#f1f5f9] h-16 flex items-center px-6 shadow-2xl border-b-2 border-[#1e3a5f] relative z-20">
+        <button id="boton-menu" class="p-2 focus:outline-none hover:text-[#38bdf8] transition rounded-lg hover:bg-[#1e3a5f]">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+            </svg>
+        </button>
+
+        <div class="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+            <img src="/logo-arbg-light.png" alt="Calzado ARBG" class="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0">
+            <h1 class="text-base sm:text-xl font-black uppercase tracking-[0.18em] text-white whitespace-nowrap">CALZADO <span class="text-[#38bdf8]">ARBG</span></h1>
+        </div>
+
+        <nav id="menu-desplegable" class="hidden absolute top-16 left-4 bg-[#0b192c] text-white rounded-sm shadow-2xl w-56 py-2 border border-[#1e3a5f] transition-all">
+            <a href="/" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📊 Panel Principal</a>
+            <a href="/avances" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📋 Avances</a>
+            <a href="/trabajadores" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">👥 Trabajadores</a>
+            <a href="/clientes" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💼 Clientes</a>
+            <a href="/comparacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💵 Comparación</a>
+            {% if request.state.user and request.state.user.es_admin_superior %}
+            <a href="/simulacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💻 Simulación</a>
+            {% endif %}
+            <a href="/productos" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">⭐ Más Vendidos</a>
+            <a href="/asistente" class="block px-5 py-3 text-[#0b192c] font-black bg-[#38bdf8] uppercase tracking-wider text-sm shadow-inner">🤖 Asistente IA</a>
+        </nav>
+
+        {% include "_menu_soporte.html" %}
+    </header>
+
+    <main class="flex-1 flex flex-col p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+        <!-- ENCABEZADO Y TÍTULO -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 pb-3 border-b border-[#cbd5e1] gap-2">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-black text-[#0b192c] uppercase tracking-wider flex items-center gap-2">
+                    <span>🤖</span> Asistente Analítico IA
+                </h2>
+                <p class="text-xs sm:text-sm text-[#1e3a5f] opacity-80 uppercase tracking-widest mt-1">Consultas inteligentes en lenguaje natural sobre producción, clientes y ventas</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] font-black px-2.5 py-1 uppercase rounded-sm">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Gemini Activo
+                </span>
+                <button type="button" onclick="limpiarChat()" class="text-xs font-black text-gray-400 hover:text-red-700 uppercase tracking-wider px-2 py-1 border border-gray-200 hover:border-red-300 rounded-sm bg-white transition">
+                    Limpiar Chat
+                </button>
+            </div>
+        </div>
+
+        <!-- SUGERENCIAS RÁPIDAS (CHIPS INTERACTIVOS) -->
+        <div class="bg-white p-3 sm:p-4 shadow-md border-t-4 border-[#38bdf8] mb-4">
+            <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Preguntas Frecuentes:</span>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="usarSugerencia('¿Cuáles lotes llevan más de 2 días estancados en algún departamento y cuántos pares son?')"
+                        class="bg-[#f1f5f9] border border-[#cbd5e1] hover:border-[#38bdf8] hover:bg-amber-50 text-[#0b192c] text-xs font-bold px-3 py-1.5 rounded-sm transition text-left">
+                    🚨 Lotes estancados (+2 días)
+                </button>
+                <button type="button" onclick="usarSugerencia('¿Cuáles son los 5 clientes con más pares de calzado pedidos en el historial?')"
+                        class="bg-[#f1f5f9] border border-[#cbd5e1] hover:border-[#38bdf8] hover:bg-amber-50 text-[#0b192c] text-xs font-bold px-3 py-1.5 rounded-sm transition text-left">
+                    👑 Top 5 clientes por pares
+                </button>
+                <button type="button" onclick="usarSugerencia('¿Cuántos pares de calzado están en cada departamento en este momento?')"
+                        class="bg-[#f1f5f9] border border-[#cbd5e1] hover:border-[#38bdf8] hover:bg-amber-50 text-[#0b192c] text-xs font-bold px-3 py-1.5 rounded-sm transition text-left">
+                    👢 Pares por departamento
+                </button>
+                {% if not request.state.user or request.state.user.es_admin %}
+                <button type="button" onclick="usarSugerencia('¿Qué clientes tienen saldo pendiente de pago y cuánto deben en total?')"
+                        class="bg-[#f1f5f9] border border-[#cbd5e1] hover:border-[#38bdf8] hover:bg-amber-50 text-[#0b192c] text-xs font-bold px-3 py-1.5 rounded-sm transition text-left">
+                    💰 Clientes con saldo pendiente
+                </button>
+                {% endif %}
+                <button type="button" onclick="usarSugerencia('¿Cuál es el modelo o estilo de bota más vendido y en qué piel?')"
+                        class="bg-[#f1f5f9] border border-[#cbd5e1] hover:border-[#38bdf8] hover:bg-amber-50 text-[#0b192c] text-xs font-bold px-3 py-1.5 rounded-sm transition text-left">
+                    ⭐ Producto más vendido
+                </button>
+            </div>
+        </div>
+
+        <!-- CONTENEDOR DE CONVERSACIÓN / CHAT -->
+        <div id="contenedor-chat" class="flex-1 overflow-y-auto space-y-4 mb-4 pr-1 min-h-[360px] max-h-[620px]">
+            <!-- Mensaje Inicial de Bienvenida -->
+            <div class="flex items-start gap-3 bg-white p-4 sm:p-5 shadow-lg border-l-4 border-[#38bdf8] rounded-sm">
+                <div class="w-9 h-9 rounded-full bg-[#0b192c] p-1.5 flex items-center justify-center shrink-0">
+                    <img src="/logo-arbg-light.png" alt="ARBG" class="w-full h-full object-contain">
+                </div>
+                <div class="flex-1 space-y-2 text-xs sm:text-sm text-[#0b192c]">
+                    <div class="flex items-center justify-between">
+                        <span class="font-black uppercase tracking-wider text-xs text-[#1e3a5f]">Asistente Analítico ARBG</span>
+                        <span class="text-[10px] text-gray-400">En línea</span>
+                    </div>
+                    <p class="leading-relaxed">
+                        ¡Hola! Soy tu asistente analítico de <strong>Calzado ARBG</strong>. Puedo responder al instante sobre avances de producción, lotes estancados, clientes, cobranza, especificaciones de calzado y estadísticas.
+                    </p>
+                    <p class="text-xs text-gray-500">
+                        Escribe cualquier pregunta o presiona una de las sugerencias rápidas arriba para comenzar.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- INDICADOR DE CARGA (ANIMACIÓN DE PENSAMIENTO) -->
+        <div id="indicador-carga" class="hidden mb-4 p-4 bg-white border-l-4 border-[#0b192c] shadow-md rounded-sm animate-pulse-fast">
+            <div class="flex items-center gap-3">
+                <div class="w-7 h-7 rounded-full bg-[#0b192c] text-[#38bdf8] flex items-center justify-center font-black text-xs shrink-0 animate-spin">
+                    ⚙
+                </div>
+                <div>
+                    <span class="font-black uppercase tracking-wider text-xs text-[#0b192c] block">Procesando respuesta...</span>
+                    <span class="text-[11px] text-gray-500">Analizando información solicitada</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- BARRA DE ENTRADA DE TEXTO -->
+        <div class="bg-white p-3 sm:p-4 shadow-xl border-t-4 border-[#0b192c]">
+            <form id="formulario-chat" onsubmit="enviarPregunta(event)" class="flex items-center gap-2">
+                <div class="relative flex-1">
+                    <input type="text" id="input-pregunta" 
+                           placeholder="Pregunta algo sobre la fábrica (ej. ¿Cuántos lotes hay en pespunte?)" 
+                           autocomplete="off"
+                           class="w-full bg-[#f1f5f9] border-2 border-[#cbd5e1] focus:border-[#38bdf8] text-[#0b192c] px-3.5 py-3 text-xs sm:text-sm font-bold focus:outline-none transition rounded-sm pr-10">
+                    <button type="button" onclick="document.getElementById('input-pregunta').value=''" class="absolute right-3 top-3 text-gray-400 hover:text-gray-600 font-bold text-xs">
+                        ✕
+                    </button>
+                </div>
+                <button type="submit" id="boton-enviar"
+                        class="bg-[#0b192c] text-[#38bdf8] px-5 sm:px-7 py-3 text-xs sm:text-sm font-black uppercase tracking-wider hover:bg-[#38bdf8] hover:text-[#0b192c] transition shadow-md rounded-sm shrink-0 flex items-center gap-1.5">
+                    <span>Consultar</span>
+                    <span>→</span>
+                </button>
+            </form>
+        </div>
+
+    </main>
+
+    <!-- FOOTER ESTANDARIZADO -->
+    <footer class="bg-[#0b192c] text-gray-400 text-center py-4 text-xs border-t border-[#1e3a5f] mt-auto">
+        <p class="font-bold text-gray-300 uppercase tracking-widest text-[10px]">
+            CALZADO ARBG &copy; 2026 &bull; CALZADO INDUSTRIAL Y FINO
+        </p>
+    </footer>
+
+    <!-- Scripts del Asistente -->
+    <script>
+        // Menú hamburguesa
+        const botonMenu = document.getElementById('boton-menu');
+        const menuDesplegable = document.getElementById('menu-desplegable');
+        
+        botonMenu.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menuDesplegable.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!botonMenu.contains(event.target) && !menuDesplegable.contains(event.target)) {
+                menuDesplegable.classList.add('hidden');
+            }
+        });
+
+        const chatBox = document.getElementById('contenedor-chat');
+        const inputPregunta = document.getElementById('input-pregunta');
+        const indicadorCarga = document.getElementById('indicador-carga');
+        const botonEnviar = document.getElementById('boton-enviar');
+
+        function usarSugerencia(texto) {
+            inputPregunta.value = texto;
+            enviarPregunta();
+        }
+
+        function scrollAbajo() {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function formatearTextoMarkdown(texto) {
+            if (!texto) return '';
+            // Negritas
+            let html = texto.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            // Saltos de línea
+            html = html.replace(/\n/g, '<br>');
+            return html;
+        }
+
+        async function enviarPregunta(e) {
+            if (e) e.preventDefault();
+            const pregunta = inputPregunta.value.trim();
+            if (!pregunta) return;
+
+            // 1. Mostrar mensaje del usuario
+            const userMsgDiv = document.createElement('div');
+            userMsgDiv.className = 'flex justify-end';
+            userMsgDiv.innerHTML = `
+                <div class="max-w-[85%] bg-[#0b192c] text-[#f1f5f9] p-3.5 sm:p-4 rounded-sm shadow-md">
+                    <span class="text-[10px] font-black text-[#38bdf8] uppercase tracking-widest block mb-1">Tú</span>
+                    <p class="text-xs sm:text-sm font-semibold">${pregunta}</p>
+                </div>
+            `;
+            chatBox.appendChild(userMsgDiv);
+            inputPregunta.value = '';
+            scrollAbajo();
+
+            // 2. Activar indicador de carga
+            indicadorCarga.classList.remove('hidden');
+            botonEnviar.disabled = true;
+            scrollAbajo();
+
+            try {
+                const response = await fetch('/api/asistente/consulta', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pregunta: pregunta })
+                });
+
+                const data = await response.json();
+                indicadorCarga.classList.add('hidden');
+                botonEnviar.disabled = false;
+
+                // 3. Renderizar respuesta del Asistente
+                const aiMsgDiv = document.createElement('div');
+                aiMsgDiv.className = 'bg-white p-4 sm:p-5 shadow-lg border-l-4 border-[#38bdf8] rounded-sm space-y-3';
+
+                // Encabezado del mensaje
+                let htmlContenido = `
+                    <div class="flex items-center justify-between pb-2 border-b border-[#cbd5e1]">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-[#0b192c] p-1 flex items-center justify-center shrink-0"><img src="/logo-arbg-light.png" alt="ARBG" class="w-full h-full object-contain"></span>
+                            <span class="font-black uppercase tracking-wider text-xs text-[#0b192c]">Respuesta Analítica</span>
+                        </div>
+                        <span class="text-[10px] text-gray-400 font-bold uppercase">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                    </div>
+                    <div class="text-xs sm:text-sm leading-relaxed text-[#0b192c]">
+                        ${formatearTextoMarkdown(data.respuesta)}
+                    </div>
+                `;
+
+                // Tabla de datos interactiva si hay filas
+                if (data.filas && data.filas.length > 0 && data.columnas && data.columnas.length > 0) {
+                    const idTabla = 'tabla-' + Math.random().toString(36).substr(2, 9);
+                    htmlContenido += `
+                        <div class="pt-2 border-t border-[#cbd5e1]">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[10px] font-black uppercase tracking-widest text-gray-500">
+                                    Registros obtenidos (${data.filas.length}):
+                                </span>
+                            </div>
+                            <div class="overflow-x-auto custom-scrollbar border border-[#cbd5e1] max-h-60 rounded-sm">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-gray-100 border-b border-[#cbd5e1] text-[10px] font-black uppercase text-[#0b192c]">
+                                            ${data.columnas.map(col => `<th class="py-2 px-3">${col}</th>`).join('')}
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-[#cbd5e1]">
+                                        ${data.filas.slice(0, 20).map(f => `
+                                            <tr class="hover:bg-[#f1f5f9] transition">
+                                                ${data.columnas.map(col => `<td class="py-2 px-3 font-medium text-[#0b192c]">${f[col] !== undefined ? f[col] : ''}</td>`).join('')}
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                aiMsgDiv.innerHTML = htmlContenido;
+                chatBox.appendChild(aiMsgDiv);
+                scrollAbajo();
+
+            } catch (err) {
+                indicadorCarga.classList.add('hidden');
+                botonEnviar.disabled = false;
+                const errDiv = document.createElement('div');
+                errDiv.className = 'bg-red-50 p-4 border-l-4 border-red-600 rounded-sm text-xs text-red-800';
+                errDiv.innerHTML = `<strong>Error en la consulta:</strong> No fue posible procesar la solicitud (${err.message}). Por favor intenta de nuevo.`;
+                chatBox.appendChild(errDiv);
+                scrollAbajo();
+            }
+        }
+
+        function limpiarChat() {
+            if (confirm('¿Deseas reiniciar la conversación del asistente?')) {
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>

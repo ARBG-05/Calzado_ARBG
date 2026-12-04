@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALZADO ARBG | Detalle Trabajador - {{ trabajador.nombre }}</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-light.png?v=arbg2" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-dark.png?v=arbg2" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=arbg2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=arbg2">
+    <link rel="manifest" href="/manifest.json?v=arbg2">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-[#f1f5f9] text-[#0b192c] flex flex-col min-h-screen font-sans">
+
+    <!-- Header Estandarizado -->
+    <header class="bg-[#0b192c] text-[#f1f5f9] h-16 flex items-center px-6 shadow-2xl border-b-2 border-[#1e3a5f] relative z-20">
+        <button id="boton-menu" class="p-2 focus:outline-none hover:text-[#38bdf8] transition rounded-lg hover:bg-[#1e3a5f]">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+            </svg>
+        </button>
+
+        <div class="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+            <img src="/logo-arbg-light.png" alt="Calzado ARBG" class="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0">
+            <h1 class="text-base sm:text-xl font-black uppercase tracking-[0.18em] text-white whitespace-nowrap">CALZADO <span class="text-[#38bdf8]">ARBG</span></h1>
+        </div>
+
+        <nav id="menu-desplegable" class="hidden absolute top-16 left-4 bg-[#0b192c] text-white rounded-sm shadow-2xl w-56 py-2 border border-[#1e3a5f] transition-all">
+            <a href="/" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📊 Panel Principal</a>
+            <a href="/avances" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📋 Avances</a>
+            <a href="/trabajadores" class="block px-5 py-3 text-[#0b192c] font-black bg-[#38bdf8] uppercase tracking-wider text-sm shadow-inner">👥 Trabajadores</a>
+            <a href="/clientes" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💼 Clientes</a>
+            <a href="/comparacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💵 Comparación</a>
+            {% if request.state.user and request.state.user.es_admin_superior %}
+            <a href="/simulacion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">💻 Simulación</a>
+            {% endif %}
+            <a href="/productos" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">⭐ Más Vendidos</a>
+            <a href="/asistente" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">🤖 Asistente IA</a>
+        </nav>
+
+        {% include "_menu_soporte.html" %}
+    </header>
+
+    <main class="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+        <!-- BREADCRUMB & REGRESAR -->
+        <div class="flex items-center justify-between mb-6">
+            <a href="/trabajadores?anio={{ stats.filtros.anio }}" class="inline-flex items-center text-xs font-black uppercase tracking-wider text-[#1e3a5f] hover:text-[#38bdf8] transition">
+                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Volver a Trabajadores
+            </a>
+            <span class="text-xs font-bold text-gray-500 uppercase tracking-widest">Año: {{ stats.filtros.anio }}</span>
+        </div>
+
+        <!-- TARJETA PRINCIPAL DEL TRABAJADOR -->
+        <div class="bg-white shadow-xl border-t-4 border-[#0b192c] p-6 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-[#0b192c] uppercase tracking-wide">
+                        {{ trabajador.nombre }}
+                    </h2>
+                    <div class="mt-2.5">
+                        <span class="text-[10px] font-black uppercase text-gray-400 tracking-wider block mb-1.5">
+                            Departamentos en los que opera{% if stats.deptos_disponibles|length > 1 %} (clic para filtrar){% endif %}:
+                        </span>
+                        <div class="flex flex-wrap gap-1.5">
+                            {% if stats.deptos_disponibles|length > 1 %}
+                                <button type="button"
+                                        data-depto=""
+                                        onclick="filtrarPorDepto('')"
+                                        class="text-xs font-black px-2.5 py-1 uppercase tracking-wider rounded-sm border transition cursor-pointer {% if not stats.filtros.depto %}bg-[#0b192c] text-[#38bdf8] border-[#0b192c] shadow-sm{% else %}bg-[#f1f5f9] border-[#38bdf8] text-[#0b192c] hover:bg-[#0b192c] hover:text-[#38bdf8]{% endif %}">
+                                    Todos <span class="text-[10px] opacity-80">({{ "{:,}".format(stats.total_pares_periodo) }}p)</span>
+                                </button>
+                            {% endif %}
+                            {% for d in stats.deptos_disponibles %}
+                                <button type="button"
+                                        data-depto="{{ d.depto }}"
+                                        onclick="filtrarPorDepto(this.dataset.depto)"
+                                        class="text-xs font-black px-2.5 py-1 uppercase tracking-wider rounded-sm border transition cursor-pointer {% if stats.filtros.depto == d.depto %}bg-[#0b192c] text-[#38bdf8] border-[#0b192c] shadow-sm{% else %}bg-[#f1f5f9] border-[#38bdf8] text-[#0b192c] hover:bg-[#0b192c] hover:text-[#38bdf8]{% if d.pares == 0 %} opacity-60{% endif %}{% endif %}">
+                                    {{ d.depto }} <span class="text-[10px] opacity-80">({{ "{:,}".format(d.pares) }}p)</span>
+                                </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    {% if stats.filtros.depto %}
+                        <span class="bg-[#38bdf8] text-[#0b192c] px-4 py-2 text-xs font-black uppercase tracking-wider rounded-sm shadow-sm">
+                            Depto: {{ stats.filtros.depto }}
+                        </span>
+                    {% else %}
+                        <span class="bg-[#0b192c] text-[#38bdf8] px-4 py-2 text-xs font-black uppercase tracking-wider rounded-sm shadow-sm">
+                            Producción en Fábrica
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- BARRA DE FILTROS TEMPORALES (AÑO, DEPARTAMENTO, MES, SEMANA) -->
+        <div class="bg-white p-5 shadow-xl border-t-4 border-[#38bdf8] mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-[#cbd5e1]">
+                <h3 class="text-xs font-black text-[#0b192c] uppercase tracking-widest flex items-center">
+                    <svg class="w-4 h-4 mr-1.5 text-[#38bdf8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+                    </svg>
+                    Filtros de Producción Individual
+                </h3>
+                <div class="flex flex-wrap items-center gap-3">
+                    {% if stats.inicio_actividad %}
+                        <span class="text-[10px] font-black uppercase tracking-wider bg-[#f1f5f9] border border-[#cbd5e1] text-[#1e3a5f] px-2.5 py-1 rounded-sm">
+                            Inicio {{ stats.filtros.anio }}: {{ stats.inicio_actividad }}
+                        </span>
+                    {% endif %}
+                    {% if stats.filtros.mes or stats.filtros.semana or stats.filtros.depto or stats.filtros.anio != 2026 %}
+                        <a href="/trabajador/{{ identificador }}?anio={{ stats.filtros.anio }}" class="text-[11px] font-bold text-red-600 hover:underline uppercase tracking-wider">
+                            ✕ Quitar Filtros
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <form id="form-filtros-trabajador" method="GET" action="/trabajador/{{ identificador }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <!-- Selector de Año (Histórico de años pasados) -->
+                <div>
+                    <label class="block text-[10px] font-black uppercase tracking-wider text-[#1e3a5f] mb-1">Año</label>
+                    <select name="anio" class="w-full bg-gray-50 border border-[#cbd5e1] p-2.5 text-xs font-bold uppercase focus:outline-none focus:border-[#38bdf8]">
+                        {% for y in stats.anios_disponibles %}
+                            <option value="{{ y }}" {% if y == stats.filtros.anio %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Selector de Departamento -->
+                <div>
+                    <label class="block text-[10px] font-black uppercase tracking-wider text-[#1e3a5f] mb-1">Departamento</label>
+                    <select id="filtro-depto-trabajador" name="depto" onchange="document.getElementById('form-filtros-trabajador').submit()" class="w-full bg-gray-50 border border-[#cbd5e1] p-2.5 text-xs font-bold uppercase focus:outline-none focus:border-[#38bdf8]">
+                        <option value="">TODOS LOS DEPTOS</option>
+                        {% for d in stats.deptos_disponibles %}
+                            <option value="{{ d.depto }}" {% if stats.filtros.depto == d.depto %}selected{% endif %}>{{ d.depto }} ({{ "{:,}".format(d.pares) }}p)</option>
+                        {% endfor %}
+                        {% if stats.filtros.depto and stats.filtros.depto not in (stats.deptos_disponibles|map(attribute='depto')|list) %}
+                            <option value="{{ stats.filtros.depto }}" selected>{{ stats.filtros.depto }}</option>
+                        {% endif %}
+                    </select>
+                </div>
+
+                <!-- Selector de Mes -->
+                <div>
+                    <label class="block text-[10px] font-black uppercase tracking-wider text-[#1e3a5f] mb-1">Mes</label>
+                    <select id="filtro-mes-trabajador"
+                            name="mes"
+                            onchange="alCambiarMes()"
+                            {% if stats.mes_bloqueado %}disabled{% endif %}
+                            class="w-full border border-[#cbd5e1] p-2.5 text-xs font-bold uppercase focus:outline-none focus:border-[#38bdf8] transition {% if stats.mes_bloqueado %}bg-gray-100 text-gray-400 cursor-not-allowed opacity-70{% else %}bg-gray-50 text-[#0b192c]{% endif %}">
+                        {% if stats.mes_bloqueado %}
+                            <option value="">BLOQUEADO{% if stats.mes_de_semana %} ({{ stats.mes_de_semana }}){% endif %}</option>
+                        {% else %}
+                            <option value="">TODOS LOS MESES</option>
+                            {% for num, nombre in stats.meses_disponibles %}
+                                <option value="{{ nombre }}" {% if stats.filtros.mes == nombre %}selected{% endif %}>{{ nombre }}</option>
+                            {% endfor %}
+                            {% if stats.filtros.mes and stats.filtros.mes not in (stats.meses_disponibles|map(attribute=1)|list) %}
+                                <option value="{{ stats.filtros.mes }}" selected>{{ stats.filtros.mes }}</option>
+                            {% endif %}
+                        {% endif %}
+                    </select>
+                </div>
+
+                <!-- Selector de Semana -->
+                <div>
+                    <label class="block text-[10px] font-black uppercase tracking-wider text-[#1e3a5f] mb-1">Semana</label>
+                    <select id="filtro-semana-trabajador"
+                            name="semana"
+                            onchange="alCambiarSemana()"
+                            class="w-full bg-gray-50 text-[#0b192c] border border-[#cbd5e1] p-2.5 text-xs font-bold uppercase focus:outline-none focus:border-[#38bdf8] transition">
+                        <option value="">TODAS LAS SEMANAS</option>
+                        {% for sem in stats.semanas_disponibles %}
+                            <option value="{{ sem }}" {% if stats.filtros.semana == sem %}selected{% endif %}>{{ sem }}</option>
+                        {% endfor %}
+                        {% if stats.filtros.semana and stats.filtros.semana not in stats.semanas_disponibles %}
+                            <option value="{{ stats.filtros.semana }}" selected>{{ stats.filtros.semana }}</option>
+                        {% endif %}
+                    </select>
+                </div>
+
+                <!-- Botón Aplicar Filtro -->
+                <div class="flex items-end">
+                    <button type="submit" class="w-full bg-[#0b192c] text-[#38bdf8] p-2.5 text-xs font-black uppercase tracking-widest hover:bg-[#38bdf8] hover:text-[#0b192c] transition">
+                        Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- TARJETAS DE ESTADÍSTICAS DEL TRABAJADOR -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white p-5 shadow-lg border-l-4 border-[#38bdf8]">
+                <p class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">Total Pares</p>
+                <p class="text-2xl sm:text-3xl font-black text-[#0b192c]">{{ "{:,}".format(stats.total_pares) }}</p>
+                <p class="text-[10px] text-gray-500 font-bold uppercase mt-1">{% if stats.filtros.depto %}Depto: {{ stats.filtros.depto }}{% else %}Periodo seleccionado{% endif %}</p>
+            </div>
+
+            <div class="bg-white p-5 shadow-lg border-l-4 border-[#0b192c]">
+                <p class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">Jornadas Trabajadas</p>
+                <p class="text-2xl sm:text-3xl font-black text-[#0b192c]">{{ stats.total_dias }}</p>
+                <p class="text-[10px] text-gray-500 font-bold uppercase mt-1">Días con producción</p>
+            </div>
+
+            <div class="bg-white p-5 shadow-lg border-l-4 border-[#38bdf8]">
+                <p class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">Promedio Diario</p>
+                <p class="text-2xl sm:text-3xl font-black text-[#0b192c]">{{ stats.promedio_diario }}</p>
+                <p class="text-[10px] text-gray-500 font-bold uppercase mt-1">Pares por jornada</p>
+            </div>
+
+            <div class="bg-white p-5 shadow-lg border-l-4 border-emerald-600">
+                <p class="text-[#1e3a5f] text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1">Día Récord</p>
+                <p class="text-2xl sm:text-3xl font-black text-emerald-700">{{ "{:,}".format(stats.dia_record.pares) }}</p>
+                <p class="text-[10px] text-gray-600 font-bold uppercase mt-1 truncate" title="{{ stats.dia_record.detalle }}">
+                    {{ stats.dia_record.dia }} ({{ stats.dia_record.detalle }})
+                </p>
+            </div>
+        </div>
+
+        <!-- DESGLOSE POR DEPARTAMENTO / FRACCIÓN (SI TIENE MÚLTIPLES OPERACIONES) -->
+        {% if stats.desglose_deptos|length > 1 or stats.desglose_fracciones|length > 1 %}
+        <div class="bg-white shadow-xl border-t-4 border-[#0b192c] p-5 mb-6">
+            <h3 class="text-xs font-black text-[#0b192c] uppercase tracking-widest mb-3 pb-2 border-b border-[#cbd5e1]">
+                Desglose Operativo por Departamento y Fracción
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Desglose por departamentos -->
+                {% if stats.desglose_deptos|length > 1 %}
+                <div>
+                    <h4 class="text-[11px] font-black uppercase text-[#1e3a5f] mb-3">Distribución por Departamento</h4>
+                    <div class="space-y-2.5">
+                        {% for d in stats.desglose_deptos %}
+                        <div role="button"
+                             tabindex="0"
+                             data-depto="{{ d.depto }}"
+                             onclick="filtrarPorDepto(this.dataset.depto)"
+                             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filtrarPorDepto(this.dataset.depto);}"
+                             class="cursor-pointer hover:bg-[#f1f5f9] p-1.5 -mx-1.5 rounded-sm transition">
+                            <div class="flex justify-between text-xs font-bold uppercase mb-1">
+                                <span class="text-[#0b192c]">{{ d.depto }}</span>
+                                <span class="font-black">{{ "{:,}".format(d.pares) }} pares ({{ d.pct }}%)</span>
+                            </div>
+                            <div class="w-full bg-[#f1f5f9] border border-[#cbd5e1] h-3 rounded-sm overflow-hidden">
+                                <div class="bg-[#38bdf8] h-full" style="width: {{ d.pct }}%;"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Desglose por fracciones -->
+                {% if stats.desglose_fracciones|length > 1 %}
+                <div>
+                    <h4 class="text-[11px] font-black uppercase text-[#1e3a5f] mb-3">Distribución por Fracción (A / B / C)</h4>
+                    <div class="space-y-2.5">
+                        {% for f in stats.desglose_fracciones %}
+                        <div>
+                            <div class="flex justify-between text-xs font-bold uppercase mb-1">
+                                <span class="text-[#0b192c]">Fracción {{ f.fraccion }}</span>
+                                <span class="font-black">{{ "{:,}".format(f.pares) }} pares ({{ f.pct }}%)</span>
+                            </div>
+                            <div class="w-full bg-[#f1f5f9] border border-[#cbd5e1] h-3 rounded-sm overflow-hidden">
+                                <div class="bg-[#0b192c] h-full" style="width: {{ f.pct }}%;"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- GRÁFICA INTERACTIVA CON CHART.JS -->
+        <div class="bg-white shadow-xl border-t-4 border-[#38bdf8] p-5 mb-6">
+            <h3 class="text-xs font-black text-[#0b192c] uppercase tracking-widest mb-4">
+                📈 Curva Histórica de Producción Diaria{% if stats.filtros.depto %} · {{ stats.filtros.depto }}{% endif %}
+            </h3>
+            <div class="h-64 sm:h-80 w-full relative">
+                <canvas id="grafica-produccion"></canvas>
+            </div>
+        </div>
+
+        <!-- TABLA DETALLADA DE PRODUCCIÓN DIARIA -->
+        <div class="bg-white shadow-xl border-t-4 border-[#0b192c] p-4 sm:p-6 mb-8">
+            <div class="flex items-center justify-between mb-4 pb-2 border-b border-[#cbd5e1]">
+                <div>
+                    <h3 class="text-sm font-black text-[#0b192c] uppercase tracking-widest">
+                        Registros Diarios de Producción
+                    </h3>
+                    <p class="text-[11px] text-[#1e3a5f] opacity-80 uppercase tracking-wider font-semibold">
+                        Mostrando {{ stats.tabla_diaria|length }} registros diarios{% if stats.filtros.depto %} · Depto: {{ stats.filtros.depto }}{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            {% if stats.tabla_diaria %}
+                <!-- VISTA DE TABLA PARA DESKTOP -->
+                <div class="hidden sm:block overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b-2 border-[#0b192c] text-xs font-black uppercase tracking-widest text-[#0b192c]">
+                                <th class="py-3 px-3">Fecha</th>
+                                <th class="py-3 px-3">Día</th>
+                                <th class="py-3 px-3">Semana</th>
+                                <th class="py-3 px-3">Mes</th>
+                                <th class="py-3 px-3">Departamento</th>
+                                <th class="py-3 px-3">Fracción</th>
+                                <th class="py-3 px-3 text-right">Pares</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#cbd5e1] text-xs sm:text-sm">
+                            {% for r in stats.tabla_diaria %}
+                            <tr class="hover:bg-[#f1f5f9] transition">
+                                <td class="py-3 px-3 font-bold text-[#0b192c]">{{ r.fecha_str }}</td>
+                                <td class="py-3 px-3 text-[#1e3a5f] uppercase font-semibold text-xs">{{ r.dia }}</td>
+                                <td class="py-3 px-3">
+                                    <span class="bg-[#f1f5f9] border border-[#cbd5e1] text-[#0b192c] text-[10px] font-black px-2 py-0.5 uppercase tracking-wider rounded-sm">
+                                        {{ r.semana }}
+                                    </span>
+                                </td>
+                                <td class="py-3 px-3 text-[#1e3a5f] font-bold text-xs uppercase">{{ r.mes }}</td>
+                                <td class="py-3 px-3 text-[#0b192c] font-black text-xs uppercase">{{ r.depto }}</td>
+                                <td class="py-3 px-3 text-center text-xs font-bold text-[#1e3a5f]">
+                                    {% if r.fraccion %}
+                                        <span class="bg-white border border-[#38bdf8] text-[#0b192c] text-[10px] font-black px-1.5 py-0.5 rounded-sm">
+                                            {{ r.fraccion }}
+                                        </span>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td class="py-3 px-3 text-right font-black text-sm text-[#0b192c]">
+                                    <span class="bg-[#f1f5f9] border border-[#38bdf8] px-2.5 py-1 rounded-sm text-[#0b192c]">
+                                        {{ "{:,}".format(r.pares) }} pares
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- VISTA DE TARJETAS PARA CELULAR (Sin scroll horizontal) -->
+                <div class="sm:hidden space-y-2.5">
+                    {% for r in stats.tabla_diaria %}
+                    <div class="border border-[#cbd5e1] p-3 bg-[#f1f5f9] rounded-sm shadow-sm">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-black text-xs text-[#0b192c]">
+                                {{ r.fecha_str }} <span class="text-gray-400 font-bold uppercase text-[10px]">· {{ r.dia }}</span>
+                            </span>
+                            <span class="bg-white border border-[#cbd5e1] text-[#0b192c] text-[9px] font-black px-2 py-0.5 uppercase rounded-sm">
+                                {{ r.semana }}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between pt-1.5 border-t border-[#cbd5e1]">
+                            <span class="text-xs font-bold text-[#1e3a5f] uppercase">
+                                {{ r.depto }} {% if r.fraccion %}({{ r.fraccion }}){% endif %}
+                            </span>
+                            <span class="bg-white border border-[#38bdf8] text-[#0b192c] font-black text-xs px-2.5 py-0.5 rounded-sm">
+                                {{ "{:,}".format(r.pares) }} pares
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-10 text-gray-400 font-bold uppercase text-xs tracking-wider">
+                    No hay registros diarios de producción para los filtros seleccionados.
+                </div>
+            {% endif %}
+        </div>
+
+    </main>
+
+    <!-- FOOTER ESTANDARIZADO -->
+    <footer class="bg-[#0b192c] text-gray-400 text-center py-4 text-xs border-t border-[#1e3a5f] mt-auto">
+        <p class="font-bold text-gray-300 uppercase tracking-widest text-[10px]">
+            CALZADO ARBG &copy; 2026 &bull; CALZADO INDUSTRIAL Y FINO
+        </p>
+    </footer>
+
+    <!-- RENDERIZADO DEL GRÁFICO CON CHART.JS -->
+    <script>
+        const botonMenu = document.getElementById('boton-menu');
+        const menuDesplegable = document.getElementById('menu-desplegable');
+        botonMenu.addEventListener('click', () => {
+            menuDesplegable.classList.toggle('hidden');
+        });
+        document.addEventListener('click', (e) => {
+            if (!botonMenu.contains(e.target) && !menuDesplegable.contains(e.target)) {
+                menuDesplegable.classList.add('hidden');
+            }
+        });
+
+        const DEPTO_ACTIVO = {{ stats.filtros.depto|tojson }};
+        const MESES_DISPONIBLES = {{ stats.meses_disponibles|tojson }};
+        const SEMANAS_TODAS = {{ stats.semanas_todas|tojson }};
+        const SEMANAS_POR_MES = {{ stats.semanas_por_mes|tojson }};
+        const SEM_A_MES = {{ stats.sem_a_mes|tojson }};
+
+        function poblarSelectMes(valorSeleccionado) {
+            const selMes = document.getElementById('filtro-mes-trabajador');
+            if (!selMes) return;
+            selMes.innerHTML = '';
+
+            const optAll = document.createElement('option');
+            optAll.value = '';
+            optAll.textContent = 'TODOS LOS MESES';
+            selMes.appendChild(optAll);
+
+            for (const par of MESES_DISPONIBLES) {
+                const nombre = Array.isArray(par) ? par[1] : par;
+                const opt = document.createElement('option');
+                opt.value = nombre;
+                opt.textContent = nombre;
+                selMes.appendChild(opt);
+            }
+
+            selMes.disabled = false;
+            selMes.classList.remove('bg-gray-100', 'text-gray-400', 'cursor-not-allowed', 'opacity-70');
+            selMes.classList.add('bg-gray-50', 'text-[#0b192c]');
+            selMes.value = valorSeleccionado || '';
+        }
+
+        function bloquearSelectMes(semanaSel) {
+            const selMes = document.getElementById('filtro-mes-trabajador');
+            if (!selMes) return;
+            const mesRef = SEM_A_MES[semanaSel] || '';
+            selMes.innerHTML = '';
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = mesRef ? `BLOQUEADO (${mesRef})` : 'BLOQUEADO';
+            selMes.appendChild(opt);
+            selMes.value = '';
+            selMes.disabled = true;
+            selMes.classList.remove('bg-gray-50', 'text-[#0b192c]');
+            selMes.classList.add('bg-gray-100', 'text-gray-400', 'cursor-not-allowed', 'opacity-70');
+        }
+
+        function poblarSelectSemana(listaSemanas, valorSeleccionado) {
+            const selSem = document.getElementById('filtro-semana-trabajador');
+            if (!selSem) return;
+            selSem.innerHTML = '';
+
+            const optAll = document.createElement('option');
+            optAll.value = '';
+            optAll.textContent = 'TODAS LAS SEMANAS';
+            selSem.appendChild(optAll);
+
+            for (const s of (listaSemanas || [])) {
+                const opt = document.createElement('option');
+                opt.value = s;
+                opt.textContent = s;
+                selSem.appendChild(opt);
+            }
+            selSem.value = (valorSeleccionado && (listaSemanas || []).includes(valorSeleccionado)) ? valorSeleccionado : '';
+        }
+
+        function alCambiarMes() {
+            const selMes = document.getElementById('filtro-mes-trabajador');
+            if (!selMes || selMes.disabled) return;
+            const mesSel = (selMes.value || '').trim().toUpperCase();
+            const sems = mesSel ? (SEMANAS_POR_MES[mesSel] || []) : SEMANAS_TODAS;
+            poblarSelectSemana(sems, '');
+        }
+
+        function alCambiarSemana() {
+            const selMes = document.getElementById('filtro-mes-trabajador');
+            const selSem = document.getElementById('filtro-semana-trabajador');
+            if (!selMes || !selSem) return;
+
+            const semSel = (selSem.value || '').trim().toUpperCase();
+            const mesActivo = (!selMes.disabled && selMes.value) ? selMes.value.trim().toUpperCase() : '';
+
+            if (semSel && !mesActivo) {
+                bloquearSelectMes(semSel);
+            } else if (!semSel && selMes.disabled) {
+                poblarSelectMes('');
+                poblarSelectSemana(SEMANAS_TODAS, '');
+            }
+        }
+
+        function filtrarPorDepto(deptoVal) {
+            const form = document.getElementById('form-filtros-trabajador');
+            const select = document.getElementById('filtro-depto-trabajador');
+            if (!form || !select) return;
+
+            const elegido = (deptoVal || '').trim();
+            const nuevoVal = (elegido && elegido === DEPTO_ACTIVO) ? '' : elegido;
+
+            if (nuevoVal && !Array.from(select.options).some(o => o.value === nuevoVal)) {
+                const opt = document.createElement('option');
+                opt.value = nuevoVal;
+                opt.textContent = nuevoVal;
+                select.appendChild(opt);
+            }
+            select.value = nuevoVal;
+            form.submit();
+        }
+
+        // Configuración de Chart.js
+        const labels = {{ stats.chart_labels|tojson }};
+        const dataValues = {{ stats.chart_values|tojson }};
+
+        const ctx = document.getElementById('grafica-produccion');
+        if (ctx && labels.length > 0) {
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Pares Producidos',
+                        data: dataValues,
+                        backgroundColor: '#38bdf8',
+                        borderColor: '#0b192c',
+                        borderWidth: 1.5,
+                        borderRadius: 2,
+                        hoverBackgroundColor: '#0b192c'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0b192c',
+                            titleColor: '#38bdf8',
+                            bodyColor: '#ffffff',
+                            padding: 10,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + ' pares';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 0,
+                                font: { size: 10, weight: 'bold' },
+                                color: '#1e3a5f'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#cbd5e1' },
+                            ticks: {
+                                font: { size: 10, weight: 'bold' },
+                                color: '#1e3a5f'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

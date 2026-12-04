@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CALZADO ARBG | Producción</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-light.png?v=arbg2" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-dark.png?v=arbg2" media="(prefers-color-scheme: dark)">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=arbg2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=arbg2">
+    <link rel="manifest" href="/manifest.json?v=arbg2">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#f1f5f9] text-[#0b192c] flex flex-col min-h-screen font-sans">
+
+    <!-- Header Estandarizado con Menú -->
+    <header class="bg-[#0b192c] text-[#f1f5f9] h-16 flex items-center px-6 shadow-2xl border-b-2 border-[#1e3a5f] relative z-20">
+        
+        <!-- Botón de Menú (Hamburguesa) -->
+        <button id="boton-menu" class="p-2 focus:outline-none hover:text-[#38bdf8] transition rounded-lg hover:bg-[#1e3a5f]">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+            </svg>
+        </button>
+
+        <!-- Título centrado -->
+        <div class="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+            <img src="/logo-arbg-light.png" alt="Calzado ARBG" class="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0">
+            <h1 class="text-base sm:text-xl font-black uppercase tracking-[0.18em] text-white whitespace-nowrap">CALZADO <span class="text-[#38bdf8]">ARBG</span></h1>
+        </div>
+
+        <!-- Menú Desplegable -->
+        <nav id="menu-desplegable" class="hidden absolute top-16 left-4 bg-[#0b192c] text-white rounded-sm shadow-2xl w-56 py-2 border border-[#1e3a5f] transition-all">
+            <a href="/" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📊 Panel Principal</a>
+            <a href="/avances" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">📋 Avances</a>
+            <a href="/produccion" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">🏭 Producción</a>
+            <a href="#" class="block px-5 py-3 text-gray-300 hover:text-[#38bdf8] hover:bg-[#1e3a5f] transition-colors uppercase tracking-wider text-sm">⚙️ Configuración</a>
+        </nav>
+
+        {% include "_menu_soporte.html" %}
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        <!-- Título y Filtros de Tiempo -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+            <h2 class="text-2xl font-black text-[#0b192c] uppercase tracking-[0.2em] border-l-8 border-[#38bdf8] pl-4">
+                Control de Producción
+            </h2>
+            
+            <!-- Botones de Filtro -->
+            <div class="flex bg-white shadow-sm border border-[#cbd5e1] rounded-sm overflow-hidden">
+                <button class="px-6 py-2 bg-[#38bdf8] text-[#0b192c] font-black uppercase text-xs tracking-wider">Por Día</button>
+                <button class="px-6 py-2 hover:bg-[#f1f5f9] font-bold uppercase text-xs tracking-wider text-gray-500 transition">Por Semana</button>
+                <button class="px-6 py-2 hover:bg-[#f1f5f9] font-bold uppercase text-xs tracking-wider text-gray-500 transition">Por Mes</button>
+                <button class="px-6 py-2 hover:bg-[#f1f5f9] font-bold uppercase text-xs tracking-wider text-gray-500 transition">Por Año</button>
+            </div>
+        </div>
+
+        <!-- Contenedor a dos columnas -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Columna Izquierda: REGISTRADOS -->
+            <div class="bg-white p-6 shadow-xl border-t-4 border-[#0b192c]">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-black uppercase tracking-widest">Pares Registrados</h3>
+                    <span class="bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-sm">COMPLETADO</span>
+                </div>
+                
+                <!-- Lista de trabajadores (Ejemplo visual) -->
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                        <div>
+                            <p class="font-bold text-[#0b192c]">Juan Pérez</p>
+                            <p class="text-xs text-gray-500 uppercase">Montado - Lote #4502</p>
+                        </div>
+                        <p class="text-2xl font-black text-[#38bdf8]">120 <span class="text-sm text-gray-500">prs</span></p>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                        <div>
+                            <p class="font-bold text-[#0b192c]">Carlos Gómez</p>
+                            <p class="text-xs text-gray-500 uppercase">Pespunte - Lote #4503</p>
+                        </div>
+                        <p class="text-2xl font-black text-[#38bdf8]">85 <span class="text-sm text-gray-500">prs</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: POR REGISTRAR -->
+            <div class="bg-white p-6 shadow-xl border-t-4 border-[#38bdf8]">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-black uppercase tracking-widest text-gray-500">Por Registrar</h3>
+                    <span class="bg-orange-100 text-orange-800 text-xs font-bold px-3 py-1 rounded-sm">PENDIENTE</span>
+                </div>
+                
+                <div class="space-y-4 opacity-70">
+                    <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                        <div>
+                            <p class="font-bold text-gray-600">Miguel Ángel</p>
+                            <p class="text-xs text-gray-500 uppercase">Adorno - Lote #4505</p>
+                        </div>
+                        <p class="text-2xl font-black text-gray-400">---</p>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                        <div>
+                            <p class="font-bold text-gray-600">Roberto Silva</p>
+                            <p class="text-xs text-gray-500 uppercase">Cortado - Lote #4508</p>
+                        </div>
+                        <p class="text-2xl font-black text-gray-400">---</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER ESTANDARIZADO -->
+    <footer class="bg-[#0b192c] text-gray-400 text-center py-4 text-xs border-t border-[#1e3a5f] mt-auto">
+        <p class="font-bold text-gray-300 uppercase tracking-widest text-[10px]">
+            CALZADO ARBG &copy; 2026 &bull; CALZADO INDUSTRIAL Y FINO
+        </p>
+    </footer>
+
+    <script>
+        const boton = document.getElementById('boton-menu');
+        const menu = document.getElementById('menu-desplegable');
+        
+        if (boton && menu) {
+            boton.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!boton.contains(event.target) && !menu.contains(event.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
