@@ -62,7 +62,7 @@ El modelo relacional se encuentra normalizado hasta **Tercera Forma Normal (3FN)
    ```
 5. **Iniciar la aplicación**:
    ```bash
-   python -m uvicorn main:app --host 127.0.0.1 --port 8002
+   python -m uvicorn main:app --host 0.0.0.0 --port 8002
    ```
    Abre `http://127.0.0.1:8002` en tu navegador.
 
